@@ -66,18 +66,21 @@
 
       <!-- Desktop Tabs -->
       <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-        <button data-tab="matrix" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Ma trận &amp; Sinh đề
+        <button data-tab="matrix" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Ma trận
         </button>
-        <button data-tab="exam" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="file-text" class="w-4 h-4"></i> Đề xem thử
+        <button data-tab="exam" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Đề thi
           <span id="examBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-indigo-600 text-white font-bold">0</span>
         </button>
-        <button data-tab="bank" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="database" class="w-4 h-4"></i> Kho câu hỏi
+        <button data-tab="scan" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="scan-line" class="w-4 h-4"></i> Quét OMR
         </button>
-        <button data-tab="sync" class="nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="cloud" class="w-4 h-4"></i> Kết nối Sheet
+        <button data-tab="bank" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="database" class="w-4 h-4"></i> Kho đề
+        </button>
+        <button data-tab="sync" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="cloud" class="w-4 h-4"></i> Sheet
         </button>
       </nav>
 
@@ -106,6 +109,9 @@
       </button>
       <button data-tab="bank" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
         <i data-lucide="database" class="w-4 h-4"></i> Kho câu hỏi
+      </button>
+      <button data-tab="scan" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
+        <i data-lucide="scan-line" class="w-4 h-4"></i> Quét đáp án OMR
       </button>
       <button data-tab="sync" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
         <i data-lucide="cloud" class="w-4 h-4"></i> Kết nối Sheet
@@ -315,6 +321,29 @@
                   <span>Tự động đảo đáp án A-B-C-D</span>
                 </label>
               </div>
+
+              <!-- Multi-code generation selector -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-extrabold text-slate-800">Số mã đề cần xuất:</span>
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" data-code-preset="1" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">1 mã</button>
+                    <button type="button" data-code-preset="2" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">2 mã</button>
+                    <button type="button" data-code-preset="4" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">4 mã</button>
+                    <button type="button" data-code-preset="6" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">6 mã</button>
+                    <button type="button" data-code-preset="8" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">8 mã</button>
+                  </div>
+                  <input id="matrixCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-slate-300 bg-white font-extrabold text-indigo-700" title="Nhập số lượng mã đề (1–24)" />
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-semibold text-slate-600">Kiểu trộn:</span>
+                  <select id="matrixMultiModeSelect" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-white font-semibold text-indigo-900">
+                    <option value="parametric">Tự sinh số khác nhau từng mã (Bài 11 – Đổi số)</option>
+                    <option value="shuffle_same">Trộn cùng bộ câu hỏi (đều độ khó)</option>
+                    <option value="independent">Bốc câu độc lập từ kho cho từng mã</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <!-- Action buttons -->
@@ -374,6 +403,10 @@
               <input id="toggleMcqOneRow" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600" />
               <span>TN 4 đáp án / 1 dòng</span>
             </label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200 cursor-pointer" title="In kèm khung phiếu tô tròn có 4 mốc góc để quét chấm điểm bằng camera điện thoại">
+              <input id="toggleOmrSheet" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600" />
+              <span>Kèm phiếu tô OMR</span>
+            </label>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
@@ -402,24 +435,40 @@
         </div>
       </div>
 
-      <!-- Print Layout Bar: 1 đề/A4 vs 2 đề/A4 tiết kiệm giấy -->
-      <div class="no-print bg-indigo-50/70 rounded-2xl border border-indigo-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
-            <i data-lucide="columns-2" class="w-4 h-4 text-indigo-600"></i> Khổ giấy in A4:
-          </span>
-          <div class="inline-flex rounded-xl bg-white p-1 border border-indigo-200 text-xs font-bold">
-            <button type="button" id="btnLayout1Up" class="layout-mode-btn px-3 py-1 rounded-lg transition">1 đề / 1 tờ A4 (Dọc)</button>
-            <button type="button" id="btnLayout2Up" class="layout-mode-btn px-3 py-1 rounded-lg transition">2 đề / 1 tờ A4 (Ngang · Tiết kiệm giấy)</button>
+      <!-- Print Layout & Multi-Code Bar -->
+      <div class="no-print bg-indigo-50/70 rounded-2xl border border-indigo-200/80 px-4 py-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+              <i data-lucide="columns-2" class="w-4 h-4 text-indigo-600"></i> Khổ giấy in A4:
+            </span>
+            <div class="inline-flex rounded-xl bg-white p-1 border border-indigo-200 text-xs font-bold">
+              <button type="button" id="btnLayout1Up" class="layout-mode-btn px-3 py-1 rounded-lg transition">1 đề / 1 tờ A4 (Dọc)</button>
+              <button type="button" id="btnLayout2Up" class="layout-mode-btn px-3 py-1 rounded-lg transition">2 đề / 1 tờ A4 (Ngang · Tiết kiệm giấy)</button>
+            </div>
+            <div id="twoUpSubOptions" class="hidden flex items-center gap-2 text-xs">
+              <select id="twoUpVariantSelect" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white font-semibold text-indigo-900">
+                <option value="different">Ghép cặp các mã đề khác nhau</option>
+                <option value="same">2 bản giống nhau mỗi mã (cắt đôi)</option>
+              </select>
+            </div>
           </div>
-          <div id="twoUpSubOptions" class="hidden flex items-center gap-2 text-xs">
-            <select id="twoUpVariantSelect" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white font-semibold text-indigo-900">
-              <option value="different">2 mã đề khác nhau (trộn sẵn chống nhìn bài)</option>
-              <option value="same">2 bản giống nhau (cắt đôi phát 2 HS)</option>
+
+          <!-- Quick Number of Codes Control in Exam Tab -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-extrabold text-indigo-900">Xuất số mã:</span>
+            <input id="examCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-indigo-300 bg-white font-extrabold text-indigo-700" />
+            <select id="examMultiModeSelect" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white font-semibold text-indigo-900">
+              <option value="parametric">Tự đổi số (Bài 11)</option>
+              <option value="shuffle_same">Trộn cùng bộ câu</option>
+              <option value="independent">Bốc độc lập</option>
             </select>
+            <button type="button" id="btnBuildMultiCodes" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition">Tạo lại bộ mã</button>
           </div>
         </div>
-        <div id="printLayoutHint" class="text-xs text-indigo-700 font-medium">4 phương án TN xếp gọn trên 1 dòng · Tự đặt khổ giấy khi bấm In / PDF</div>
+
+        <!-- Code Tabs Bar (All codes vs individual code) -->
+        <div id="examCodeTabsBar" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-indigo-200/70"></div>
       </div>
 
       <!-- Collapsible Matrix Summary of Current Exam -->
@@ -427,6 +476,143 @@
 
       <!-- Exam Paper Container -->
       <div id="examPaperContainer" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 max-w-4xl mx-auto"></div>
+    </section>
+
+
+    <!-- ==================== TAB 5: QUÉT ĐÁP ÁN BẰNG CAMERA (OMR) ==================== -->
+    <section id="view-scan" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="scan-line" class="w-5 h-5 text-emerald-600"></i> Chấm bài nhanh bằng Camera điện thoại (OMR)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Đưa 4 chấm vuông đen trên <strong>Phiếu tô OMR</strong> khớp vào khung xanh, bấm chụp để tự động chấm điểm theo đúng Mã đề vừa sinh.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="scanCodeSelect" class="text-xs font-bold text-slate-700">Chấm mã đề:</label>
+          <select id="scanCodeSelect" class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-900 text-sm font-extrabold"></select>
+          <button type="button" id="btnSimOmrDemo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition" title="Tạo 1 phiếu tô mẫu có học sinh tô sẵn để thử chấm OMR ngay">
+            <i data-lucide="wand-2" class="w-4 h-4"></i> Chấm thử phiếu mẫu
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- LEFT: CAMERA / IMAGE SCANNER -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnStartCamera" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera sau
+              </button>
+              <button type="button" id="btnCaptureScan" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                <i data-lucide="aperture" class="w-4 h-4"></i> Chụp &amp; Chấm ngay
+              </button>
+              <button type="button" id="btnStopCamera" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+                Tắt Cam
+              </button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">
+              <i data-lucide="image-plus" class="w-4 h-4 text-indigo-600"></i> Tải ảnh phiếu tô
+              <input id="scanImageUpload" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Camera / Result Viewport -->
+          <div class="relative rounded-2xl bg-slate-900 overflow-hidden border-2 border-slate-800 aspect-[4/3] flex items-center justify-center">
+            <video id="scanVideo" playsinline autoplay muted class="hidden w-full h-full object-cover"></video>
+            <canvas id="scanCanvas" class="hidden max-w-full max-h-full object-contain"></canvas>
+
+            <!-- Alignment Guide Overlay when Camera Active -->
+            <div id="scanGuideOverlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div class="w-[84%] h-[78%] border-2 border-dashed border-emerald-400 rounded-xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
+                <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl"></div>
+                <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr"></div>
+                <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl"></div>
+                <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br"></div>
+                <div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-emerald-600/90 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">Căn 4 chấm vuông đen khớp 4 góc khung</div>
+              </div>
+            </div>
+
+            <div id="scanPlaceholder" class="text-center p-6 text-slate-300 space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-slate-800 text-emerald-400 flex items-center justify-center mx-auto">
+                <i data-lucide="camera" class="w-6 h-6"></i>
+              </div>
+              <div class="text-sm font-bold text-white">Sẵn sàng quét phiếu tô đáp án</div>
+              <p class="text-xs text-slate-400 max-w-xs mx-auto">Bấm <strong>Mở Camera sau</strong> trên điện thoại, <strong>Tải ảnh phiếu tô</strong>, hoặc bấm <strong>Chấm thử phiếu mẫu</strong> để xem nhận diện OMR ngay.</p>
+            </div>
+          </div>
+
+          <!-- 4-Corner Fiducial Status Bar -->
+          <div id="scanCornerStatus" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-bold"></div>
+
+          <!-- Sensitivity Slider -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Độ nhạy nhận diện bút chì/bút mực:</span>
+              <input id="scanThresholdSlider" type="range" min="15" max="60" value="32" class="w-28 accent-emerald-600" />
+              <span id="scanThresholdVal" class="font-mono font-bold text-emerald-700">32%</span>
+            </div>
+            <button type="button" id="btnReanalyzeScan" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">Quét lại ảnh này</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: INSTANT GRADE RESULT & CLASS GRADEBOOK -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Current Scanned Student Result -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kết quả chấm hiện tại</div>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span id="scanScoreBig" class="text-3xl font-extrabold text-emerald-600">--</span>
+                  <span class="text-sm font-bold text-slate-500">/ 10 điểm</span>
+                  <span id="scanCorrectRatio" class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Chưa quét</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="scanStudentName" type="text" placeholder="Họ tên / SBD học sinh..." class="px-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 w-40 sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" id="btnSaveScanScore" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">Lưu điểm</button>
+              </div>
+            </div>
+
+            <!-- Interactive Answer Review Grid (1-click manual override) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span class="font-bold text-slate-700">Chi tiết từng câu (chạm ô đáp án nếu cần sửa tay):</span>
+                <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>Đúng · <span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>Sai</span>
+              </div>
+              <div id="scanDetailGrid" class="space-y-3 max-h-72 overflow-y-auto custom-scroll p-1"></div>
+            </div>
+          </div>
+
+          <!-- Class Gradebook Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-slate-900">Bảng điểm đã chấm (<span id="scanGradebookCount">0</span> bài)</h3>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnExportGradesCSV" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">Xuất CSV Excel</button>
+                <button type="button" id="btnClearGradebook" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold">Xóa bảng</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-52 custom-scroll">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="px-2.5 py-2">#</th>
+                    <th class="px-2.5 py-2">Học sinh / SBD</th>
+                    <th class="px-2 py-2 text-center">Mã đề</th>
+                    <th class="px-2 py-2 text-center">Đúng</th>
+                    <th class="px-2.5 py-2 text-center font-bold">Điểm</th>
+                    <th class="px-2 py-2 text-right">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody id="scanGradebookBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 3: KHO CÂU HỎI HK2 ==================== -->
@@ -914,12 +1100,25 @@ function doPost(e) {
       matrixCounts: {},
       matrixActivePreset: "full_2025",
       // Exam state
-      examItems: [], // array of { id, shuffledOptions: [...]|null, correctKey: "..." }
-      examItemsB: [], // second variant for 2-up A4 different-code printing
+      examItems: [], // base code items: array of { id, shuffledOptions: [...]|null, correctKey: "..." }
+      examItemsB: [], // legacy compat
+      examVariants: [], // array of { code: "121", items: [...] }
+      examCodeCount: 4, // 1..24
+      examMultiMode: "parametric", // "parametric" | "shuffle_same" | "independent"
+      activeExamVariantIdx: "ALL", // "ALL" | number (0..N-1)
       examViewMode: "key", // "paper" | "key" | "solution"
       examLayoutMode: "1up", // "1up" | "2up"
       examTwoUpVariant: "different", // "different" | "same"
-      showExamMatrixSummary: false
+      showExamMatrixSummary: false,
+      // OMR Scanner & Gradebook state
+      scanStream: null,
+      scanSelectedCode: "",
+      scanDetectedAnswers: [], // TN: array of "A"|"B"|"C"|"D"|""
+      scanDetectedDS: [], // Đ/S: array of ["Đ"|"S"|"", ...] (len 4 each)
+      scanDetectedTLN: [], // TLN: array of strings e.g. "285"
+      scanCurrentScore: null,
+      scanLastImageSource: null,
+      scanGradebook: [] // { id, name, code, correct, total, score, time }
     };
 
     // =========================================================================
@@ -1034,7 +1233,8 @@ function doPost(e) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           questions: state.questions,
           gasUrl: state.gasUrl,
-          examItems: state.examItems
+          examItems: state.examItems,
+          scanGradebook: state.scanGradebook
         }));
       } catch (e) {}
     }
@@ -1049,6 +1249,7 @@ function doPost(e) {
         state.questions = loaded.questions;
         state.gasUrl = loaded.gasUrl || "";
         state.examItems = Array.isArray(loaded.examItems) ? loaded.examItems : [];
+        state.scanGradebook = Array.isArray(loaded.scanGradebook) ? loaded.scanGradebook : [];
       } else {
         state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
         state.gasUrl = loaded?.gasUrl || "";
@@ -1130,6 +1331,379 @@ function doPost(e) {
           body: JSON.stringify({ action, ...payload })
         });
       } catch (e) {}
+    }
+
+
+    // =========================================================================
+    // 4B. BỘ TỰ SINH CÂU HỎI ĐỔI SỐ (PARAMETRIC ENGINE) – BÀI 11 NGUYÊN HÀM
+    // =========================================================================
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = b; b = a % b; a = t; } return a || 1; }
+    function fmtFrac(num, den) {
+      if (den < 0) { num = -num; den = -den; }
+      const g = gcd(num, den);
+      num /= g; den /= g;
+      if (den === 1) return String(num);
+      return num < 0 ? `-\\frac{${-num}}{${den}}` : `\\frac{${num}}{${den}}`;
+    }
+    function fmtTerm(c, varStr, isFirst) {
+      if (c === 0) return "";
+      const absC = Math.abs(c);
+      const sign = c < 0 ? (isFirst ? "-" : " - ") : (isFirst ? "" : " + ");
+      if (!varStr) return sign + String(absC);
+      return sign + (absC === 1 ? "" : String(absC)) + varStr;
+    }
+    function fmtPoly(terms) {
+      let out = "";
+      terms.forEach(([c, v]) => {
+        if (c === 0) return;
+        out += fmtTerm(c, v, out === "");
+      });
+      return out || "0";
+    }
+    function buildParamMcq(meta, cauHoi, correctTex, distractorsTex, loiGiai) {
+      const uniq = [correctTex];
+      for (const d of distractorsTex) {
+        if (d && !uniq.includes(d)) uniq.push(d);
+        if (uniq.length === 4) break;
+      }
+      let pad = 1;
+      while (uniq.length < 4) {
+        const extra = `${correctTex} + ${pad}`;
+        if (!uniq.includes(extra)) uniq.push(extra);
+        pad++;
+      }
+      const order = shuffleArray([0, 1, 2, 3]);
+      const labels = ["A", "B", "C", "D"];
+      let ansLabel = "A";
+      const opts = order.map((origIdx, i) => {
+        if (origIdx === 0) ansLabel = labels[i];
+        return `${labels[i]}. $${uniq[origIdx]}$`;
+      });
+      return {
+        ID: `GEN12_C4B11_${Date.now().toString(36).slice(-4)}_${Math.floor(Math.random()*900+100)}`,
+        Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+        Loai: "trac_nghiem", MucDo: meta.level, CauHoi: cauHoi,
+        DapAn: opts.join("||"), DapAnDung: ansLabel, LoiGiai: loiGiai, HinhAnh: "",
+        GhiChu: `${meta.dang} - Tự sinh đổi số`, TrangThai: "Hoạt động"
+      };
+    }
+
+    function genParam_12C4B11_TN(level, allowedDangs) {
+      const dangs = allowedDangs.length ? allowedDangs : ["12C4B11_D01", "12C4B11_D02", "12C4B11_D03"];
+      const d = pickOne(dangs);
+
+      if (d === "12C4B11_D01") {
+        if (level === "Biết") {
+          const variant = randInt(1, 2);
+          if (variant === 1) {
+            const a = randInt(1, 5), b = pickOne([-5,-4,-3,-2,-1,1,2,3,4,5]), c = pickOne([-7,-5,-3,-2,2,3,5,7]);
+            const fx = fmtPoly([[3*a, "x^2"], [2*b, "x"], [c, ""]]);
+            const ans = `${fmtPoly([[a, "x^3"], [b, "x^2"], [c, "x"]])} + C`;
+            const d1 = `${fmtPoly([[3*a, "x^3"], [2*b, "x^2"], [c, "x"]])} + C`;
+            const d2 = `${fmtPoly([[a, "x^3"], [-b, "x^2"], [c, "x"]])} + C`;
+            const d3 = `${fmtPoly([[6*a, "x"], [2*b, ""]])} + C`;
+            return buildParamMcq({ level, dang: d },
+              `Họ tất cả các nguyên hàm của hàm số $f(x) = ${fx}$ là`,
+              ans, [d1, d2, d3],
+              `Ta có $\\int (${fx})\\,dx = ${ans}$.`
+            );
+          } else {
+            const a = randInt(1, 4), b = pickOne([-4,-3,-2,-1,1,2,3,4]), c = pickOne([-6,-4,-2,2,4,6]);
+            const fx = fmtPoly([[4*a, "x^3"], [3*b, "x^2"], [c, ""]]);
+            const ans = `${fmtPoly([[a, "x^4"], [b, "x^3"], [c, "x"]])} + C`;
+            const d1 = `${fmtPoly([[4*a, "x^4"], [3*b, "x^3"], [c, "x"]])} + C`;
+            const d2 = `${fmtPoly([[a, "x^4"], [-b, "x^3"], [c, "x"]])} + C`;
+            const d3 = `${fmtPoly([[12*a, "x^2"], [6*b, "x"]])} + C`;
+            return buildParamMcq({ level, dang: d },
+              `Tìm họ nguyên hàm của hàm số $f(x) = ${fx}$.`,
+              ans, [d1, d2, d3],
+              `Áp dụng bảng nguyên hàm cơ bản: $\\int (${fx})\\,dx = ${ans}$.`
+            );
+          }
+        } else {
+          const variant = randInt(1, 2);
+          if (variant === 1) {
+            const a = randInt(1, 5), b = pickOne([-6,-5,-4,-3,-2,2,3,4,5,6]);
+            const fx = `${2*a}x ${b > 0 ? "+" : "-"} \\frac{${Math.abs(b)}}{x}`;
+            const ans = `${fmtTerm(a, "x^2", true)} ${b > 0 ? "+" : "-"} ${Math.abs(b)}\\ln x + C`;
+            const d1 = `${fmtTerm(a, "x^2", true)} ${b > 0 ? "-" : "+"} ${Math.abs(b)}\\ln x + C`;
+            const d2 = `${fmtTerm(2*a, "x^2", true)} ${b > 0 ? "+" : "-"} ${Math.abs(b)}\\ln x + C`;
+            const d3 = `${fmtTerm(a, "x^2", true)} ${b > 0 ? "-" : "+"} \\frac{${Math.abs(b)}}{x^2} + C`;
+            return buildParamMcq({ level, dang: d },
+              `Trên khoảng $(0; +\\infty)$, họ nguyên hàm của hàm số $f(x) = ${fx}$ là`,
+              ans, [d1, d2, d3],
+              `Trên $(0;+\\infty)$ ta có $\\int \\left(${fx}\\right)dx = ${ans}$.`
+            );
+          } else {
+            const a = randInt(1, 4), b = randInt(2, 7);
+            const fx = `${3*a}x^2 - \\frac{${b}}{x^2}`;
+            const ans = `${fmtTerm(a, "x^3", true)} + \\frac{${b}}{x} + C`;
+            const d1 = `${fmtTerm(a, "x^3", true)} - \\frac{${b}}{x} + C`;
+            const d2 = `${fmtTerm(3*a, "x^3", true)} + \\frac{${b}}{x} + C`;
+            const d3 = `${fmtTerm(a, "x^3", true)} - ${b}\\ln|x| + C`;
+            return buildParamMcq({ level, dang: d },
+              `Họ nguyên hàm của hàm số $f(x) = ${fx}$ trên khoảng $(0; +\\infty)$ là`,
+              ans, [d1, d2, d3],
+              `Vì $\\int \\frac{-1}{x^2}\\,dx = \\frac{1}{x} + C$ nên $\\int \\left(${fx}\\right)dx = ${ans}$.`
+            );
+          }
+        }
+      }
+
+      if (d === "12C4B11_D02") {
+        if (level === "Biết") {
+          const variant = randInt(1, 2);
+          if (variant === 1) {
+            const a = randInt(2, 7), b = randInt(2, 7);
+            const fx = `${a}\\cos x + ${b}\\sin x`;
+            const ans = `${a}\\sin x - ${b}\\cos x + C`;
+            const d1 = `${a}\\sin x + ${b}\\cos x + C`;
+            const d2 = `-${a}\\sin x + ${b}\\cos x + C`;
+            const d3 = `-${a}\\sin x - ${b}\\cos x + C`;
+            return buildParamMcq({ level, dang: d },
+              `Họ nguyên hàm của hàm số $f(x) = ${fx}$ là`,
+              ans, [d1, d2, d3],
+              `Ta có $\\int (${fx})\\,dx = ${ans}$.`
+            );
+          } else {
+            const a = randInt(2, 8), b = pickOne([-5,-4,-3,-2,2,3,4,5]);
+            const fx = `${a}e^x ${fmtTerm(2*b, "x", false)}`;
+            const ans = `${a}e^x ${fmtTerm(b, "x^2", false)} + C`;
+            const d1 = `${a}e^x ${fmtTerm(2*b, "x^2", false)} + C`;
+            const d2 = `${a}e^x ${fmtTerm(-b, "x^2", false)} + C`;
+            const d3 = `${a}e^{x+1} ${fmtTerm(b, "x^2", false)} + C`;
+            return buildParamMcq({ level, dang: d },
+              `Tìm họ nguyên hàm của hàm số $f(x) = ${fx}$.`,
+              ans, [d1, d2, d3],
+              `Ta có $\\int (${fx})\\,dx = ${ans}$.`
+            );
+          }
+        } else {
+          const variant = randInt(1, 2);
+          if (variant === 1) {
+            const a = randInt(2, 6), b = randInt(2, 7);
+            const fx = `\\frac{${a}}{\\cos^2 x} + ${b}e^x`;
+            const ans = `${a}\\tan x + ${b}e^x + C`;
+            const d1 = `-${a}\\tan x + ${b}e^x + C`;
+            const d2 = `${a}\\cot x + ${b}e^x + C`;
+            const d3 = `-${a}\\cot x + ${b}e^x + C`;
+            return buildParamMcq({ level, dang: d },
+              `Họ nguyên hàm của hàm số $f(x) = ${fx}$ trên mỗi khoảng xác định là`,
+              ans, [d1, d2, d3],
+              `Vì $\\int \\frac{1}{\\cos^2 x}\\,dx = \\tan x + C$ nên $\\int \\left(${fx}\\right)dx = ${ans}$.`
+            );
+          } else {
+            const a = randInt(2, 5), k = pickOne([2, 3, 5, 7]);
+            const fx = `${a}\\cdot ${k}^x`;
+            const ans = `\\frac{${a}\\cdot ${k}^x}{\\ln ${k}} + C`;
+            const d1 = `${a}\\cdot ${k}^x \\ln ${k} + C`;
+            const d2 = `\\frac{${a}\\cdot ${k}^{x+1}}{x+1} + C`;
+            const d3 = `${a}\\cdot ${k}^x + C`;
+            return buildParamMcq({ level, dang: d },
+              `Họ nguyên hàm của hàm số $f(x) = ${fx}$ là`,
+              ans, [d1, d2, d3],
+              `Áp dụng $\\int k^x\\,dx = \\frac{k^x}{\\ln k} + C$ ta được $\\int ${fx}\\,dx = ${ans}$.`
+            );
+          }
+        }
+      }
+
+      // D03: Tìm nguyên hàm thỏa điều kiện ban đầu
+      if (level === "Biết") {
+        const a = randInt(1, 4), b = pickOne([-4,-3,-2,-1,1,2,3,4]), c = randInt(1, 6), y0 = pickOne([-5,-3,-2,2,3,5,7]);
+        const fx = fmtPoly([[3*a, "x^2"], [2*b, "x"], [c, ""]]);
+        const ans = fmtPoly([[a, "x^3"], [b, "x^2"], [c, "x"], [y0, ""]]);
+        const d1 = fmtPoly([[a, "x^3"], [b, "x^2"], [c, "x"], [-y0, ""]]);
+        const d2 = fmtPoly([[a, "x^3"], [b, "x^2"], [c, "x"], [y0 + 2, ""]]);
+        const d3 = fmtPoly([[3*a, "x^3"], [2*b, "x^2"], [c, "x"], [y0, ""]]);
+        return buildParamMcq({ level, dang: "12C4B11_D03" },
+          `Biết $F(x)$ là một nguyên hàm của hàm số $f(x) = ${fx}$ và thỏa mãn $F(0) = ${y0}$. Khẳng định nào sau đây đúng?`,
+          `F(x) = ${ans}`, [`F(x) = ${d1}`, `F(x) = ${d2}`, `F(x) = ${d3}`],
+          `Ta có $F(x) = ${fmtPoly([[a,"x^3"],[b,"x^2"],[c,"x"]])} + C$. Do $F(0) = ${y0}$ nên $C = ${y0}$, suy ra $F(x) = ${ans}$.`
+        );
+      } else {
+        const a = randInt(1, 4), b = pickOne([-5,-3,-2,2,3,5]), y1 = randInt(-4, 8), t = pickOne([2, 3, 4]);
+        const fx = fmtPoly([[2*a, "x"], [b, ""]]);
+        const C = y1 - (a + b);
+        const valT = a * t * t + b * t + C;
+        return buildParamMcq({ level, dang: "12C4B11_D03" },
+          `Cho $F(x)$ là một nguyên hàm của hàm số $f(x) = ${fx}$ thỏa mãn $F(1) = ${y1}$. Giá trị của $F(${t})$ bằng`,
+          String(valT), [String(valT + 2), String(valT - 2), String(valT + a * t)],
+          `Ta có $F(x) = ${fmtPoly([[a,"x^2"],[b,"x"]])} + C$. Vì $F(1) = ${a + b} + C = ${y1} \\Rightarrow C = ${C}$. Do đó $F(${t}) = ${valT}$.`
+        );
+      }
+    }
+
+    function genParam_12C4B11_DS(level, allowedDangs) {
+      const dangs = allowedDangs.length ? allowedDangs : ["12C4B11_D01", "12C4B11_D02", "12C4B11_D03"];
+      const d = pickOne(dangs);
+      const flags = [Math.random() < 0.65, Math.random() < 0.55, Math.random() < 0.55, Math.random() < 0.5];
+      const keyStr = flags.map(f => f ? "Đ" : "S").join("");
+
+      if (d === "12C4B11_D01") {
+        const a = randInt(1, 3), b = pickOne([-4,-3,-2,2,3,4]), c = randInt(1, 5), d0 = randInt(1, 6);
+        const fx = fmtPoly([[3*a, "x^2"], [2*b, "x"], [c, ""]]);
+        const f1 = 3*a + 2*b + c;
+        const F2 = a*8 + b*4 + c*2 + d0;
+        const F_1 = -a + b - c + d0;
+        const sumVal = F2 + F_1;
+
+        const optA = `a) $F'(1) = ${flags[0] ? f1 : f1 + 2}$.`;
+        const optB = `b) $\\int f(x)\\,dx = ${fmtPoly([[a, "x^3"], [flags[1] ? b : -b, "x^2"], [c, "x"]])} + C$.`;
+        const optC = `c) Với điều kiện $F(0) = ${d0}$ thì $F(x) = ${fmtPoly([[a,"x^3"],[b,"x^2"],[c,"x"],[flags[2] ? d0 : d0 + 1, ""]])}$.`;
+        const optD = `d) Giá trị biểu thức $T = F(2) + F(-1)$ bằng $${flags[3] ? sumVal : sumVal + 3}$.`;
+
+        return {
+          ID: `GEN12_C4B11_DS_${Math.floor(Math.random()*9000+1000)}`,
+          Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+          Loai: "dung_sai", MucDo: level,
+          CauHoi: `Cho hàm số $f(x) = ${fx}$ và gọi $F(x)$ là một nguyên hàm của $f(x)$ thỏa mãn $F(0) = ${d0}$. Xét tính đúng sai của các mệnh đề sau:`,
+          DapAn: [optA, optB, optC, optD].join("||"),
+          DapAnDung: keyStr,
+          LoiGiai: `a) ${flags[0]?"Đúng":"Sai"} vì $F'(1)=f(1)=${f1}$. b) ${flags[1]?"Đúng":"Sai"}. c) ${flags[2]?"Đúng":"Sai"} vì $C=F(0)=${d0}$. d) ${flags[3]?"Đúng":"Sai"} vì $F(2)=${F2}, F(-1)=${F_1} \\Rightarrow T=${sumVal}$.`,
+          HinhAnh: "", GhiChu: `${d} - Đ/S Tự sinh đổi số`, TrangThai: "Hoạt động"
+        };
+      }
+
+      if (d === "12C4B11_D02") {
+        const a = randInt(2, 6), b = randInt(2, 5), y0 = randInt(1, 9);
+        const C = y0 - b;
+        const optA = `a) $\\int ${a}\\cos x\\,dx = ${flags[0] ? `${a}\\sin x` : `-${a}\\sin x`} + C$.`;
+        const optB = `b) $\\int ${b}e^x\\,dx = ${flags[1] ? `${b}e^x` : `\\frac{${b}e^{x+1}}{x+1}`} + C$.`;
+        const optC = `c) Hằng số $C$ trong biểu thức $F(x)$ bằng $${flags[2] ? C : y0 + b}$.`;
+        const optD = `d) Giá trị $F(\\pi) = ${b}e^{\\pi} ${fmtTerm(flags[3] ? C : -C, "", false)}$.`;
+        return {
+          ID: `GEN12_C4B11_DS_${Math.floor(Math.random()*9000+1000)}`,
+          Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+          Loai: "dung_sai", MucDo: level,
+          CauHoi: `Cho hàm số $f(x) = ${a}\\cos x + ${b}e^x$ và gọi $F(x)$ là nguyên hàm của $f(x)$ thỏa mãn $F(0) = ${y0}$. Xét các mệnh đề sau:`,
+          DapAn: [optA, optB, optC, optD].join("||"),
+          DapAnDung: keyStr,
+          LoiGiai: `Ta có $F(x) = ${a}\\sin x + ${b}e^x + C$. Từ $F(0) = ${b} + C = ${y0} \\Rightarrow C = ${C}$. Do đó $F(\\pi) = ${b}e^\\pi ${fmtTerm(C, "", false)}$. Đáp án: ${keyStr}.`,
+          HinhAnh: "", GhiChu: `${d} - Đ/S Tự sinh đổi số`, TrangThai: "Hoạt động"
+        };
+      }
+
+      // D03: Chuyển động ngược
+      const k = randInt(1, 3), m = pickOne([2, 4, 6]), v0 = randInt(4, 12);
+      const v2 = k*4 + m*2 + v0;
+      const s3 = Math.round(k*9 + (m/2)*9 + v0*3); // k*t^3/3 at t=3 is 9k; m*t^2/2 at t=3 is 4.5m -> choose m even so 4.5*m is integer!
+      const optA = `a) Vận tốc $v(t)$ là một nguyên hàm của hàm gia tốc $a(t)$ (tính theo m/s).`;
+      const optB = `b) Hàm vận tốc của ô tô là $v(t) = ${fmtPoly([[k,"t^2"],[m,"t"],[flags[1]?v0:0,""]])}$ (m/s).`;
+      const optC = `c) Sau $2$ giây kể từ lúc tăng tốc, vận tốc của ô tô là $${flags[2] ? v2 : v2 + 4}\\text{ m/s}$.`;
+      const optD = `d) Quãng đường ô tô đi được trong $3$ giây đầu tiên kể từ lúc tăng tốc là $${flags[3] ? s3 : s3 + 6}\\text{ m}$.`;
+      const realKey = ["Đ", flags[1]?"Đ":"S", flags[2]?"Đ":"S", flags[3]?"Đ":"S"].join("");
+      return {
+        ID: `GEN12_C4B11_DS_${Math.floor(Math.random()*9000+1000)}`,
+        Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+        Loai: "dung_sai", MucDo: level,
+        CauHoi: `Một ô tô đang chuyển động với vận tốc $${v0}\\text{ m/s}$ thì người lái đạp ga tăng tốc với gia tốc $a(t) = ${2*k}t + ${m}\\;(\\text{m/s}^2)$, trong đó $t$ tính bằng giây. Xét các mệnh đề sau:`,
+        DapAn: [optA, optB, optC, optD].join("||"),
+        DapAnDung: realKey,
+        LoiGiai: `Ta có $v(t) = \\int (${2*k}t+${m})\\,dt = ${fmtPoly([[k,"t^2"],[m,"t"],[v0,""]])}$, suy ra $v(2)=${v2}\\text{ m/s}$. Quãng đường $s(t) = \\frac{${k}}{3}t^3 + ${m/2}t^2 + ${v0}t \\Rightarrow s(3) = ${s3}\\text{ m}$. Đáp án: ${realKey}.`,
+        HinhAnh: "", GhiChu: `12C4B11_D03 - Đ/S Tự sinh đổi số`, TrangThai: "Hoạt động"
+      };
+    }
+
+    function genParam_12C4B11_TLN(level, allowedDangs) {
+      const dangs = allowedDangs.length ? allowedDangs : ["12C4B11_D01", "12C4B11_D02", "12C4B11_D03"];
+      const d = pickOne(dangs);
+
+      if (d === "12C4B11_D01") {
+        const a = randInt(1, 3), b = randInt(2, 6), c = randInt(10, 30), d0 = randInt(50, 150), n = pickOne([3, 4, 5]);
+        const total = a*n*n*n + b*n*n + c*n + d0;
+        return {
+          ID: `GEN12_C4B11_TLN_${Math.floor(Math.random()*9000+1000)}`,
+          Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+          Loai: "tra_loi_ngan", MucDo: level,
+          CauHoi: `Một cơ sở sản xuất có hàm chi phí biên là $C'(x) = ${3*a}x^2 + ${2*b}x + ${c}$ (nghìn đồng/sản phẩm), với $x$ là số sản phẩm sản xuất được và chi phí cố định ban đầu là $C(0) = ${d0}$ nghìn đồng. Tổng chi phí sản xuất $${n}$ sản phẩm bằng bao nhiêu nghìn đồng?`,
+          DapAn: "", DapAnDung: String(total),
+          LoiGiai: `Hàm chi phí là $C(x) = \\int C'(x)\\,dx = ${a}x^3 + ${b}x^2 + ${c}x + ${d0}$. Khi $x = ${n}$ ta có $C(${n}) = ${total}$ (nghìn đồng).`,
+          HinhAnh: "", GhiChu: `12C4B11_D01 - TLN Thực tế tự sinh`, TrangThai: "Hoạt động"
+        };
+      }
+
+      if (d === "12C4B11_D02") {
+        const a = randInt(2, 5), b = randInt(4, 15), v0 = randInt(20, 80), T = pickOne([3, 4, 5, 6]);
+        const total = a*T*T + b*T + v0;
+        return {
+          ID: `GEN12_C4B11_TLN_${Math.floor(Math.random()*9000+1000)}`,
+          Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+          Loai: "tra_loi_ngan", MucDo: level,
+          CauHoi: `Một máy bơm nước vào bể chứa với lưu lượng tại thời điểm $t$ (giờ) là $V'(t) = ${2*a}t + ${b}$ ($\\text{m}^3$/giờ). Biết lúc bắt đầu bơm ($t = 0$) trong bể đã có sẵn $${v0}\\text{ m}^3$ nước. Hỏi sau $${T}$ giờ bơm liên tục, trong bể có tất cả bao nhiêu mét khối nước?`,
+          DapAn: "", DapAnDung: String(total),
+          LoiGiai: `Thể tích nước trong bể là $V(t) = \\int (${2*a}t+${b})\\,dt = ${a}t^2 + ${b}t + ${v0}$. Sau $${T}$ giờ: $V(${T}) = ${total}\\;(\\text{m}^3)$.`,
+          HinhAnh: "", GhiChu: `12C4B11_D02 - TLN Thực tế tự sinh`, TrangThai: "Hoạt động"
+        };
+      }
+
+      // D03: Hãm phanh hoặc chuyển động ngược
+      if (Math.random() < 0.5) {
+        const a = randInt(2, 5), k = randInt(3, 7);
+        const v0 = 2 * a * k;
+        const dist = a * k * k;
+        return {
+          ID: `GEN12_C4B11_TLN_${Math.floor(Math.random()*9000+1000)}`,
+          Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+          Loai: "tra_loi_ngan", MucDo: level,
+          CauHoi: `Một ô tô đang chạy với vận tốc $${v0}\\text{ m/s}$ thì người lái phát hiện chướng ngại vật và đạp phanh; từ thời điểm đó ô tô chuyển động chậm dần đều với gia tốc $a(t) = -${2*a}\\;(\\text{m/s}^2)$. Tính quãng đường (đơn vị: mét) ô tô đi được từ lúc đạp phanh đến khi dừng hẳn.`,
+          DapAn: "", DapAnDung: String(dist),
+          LoiGiai: `Vận tốc sau khi đạp phanh: $v(t) = -${2*a}t + ${v0}$. Xe dừng hẳn khi $v(t)=0 \\Leftrightarrow t = ${k}\\text{ s}$. Quãng đường đi được là $s(${k}) = -${a}\\cdot ${k}^2 + ${v0}\\cdot ${k} = ${dist}\\text{ m}$.`,
+          HinhAnh: "", GhiChu: `12C4B11_D03 - TLN Thực tế tự sinh`, TrangThai: "Hoạt động"
+        };
+      } else {
+        const p = randInt(1, 3), q = randInt(1, 4), v0 = randInt(5, 15), T = pickOne([2, 3, 4]);
+        const dist = p*T*T*T + q*T*T + v0*T;
+        return {
+          ID: `GEN12_C4B11_TLN_${Math.floor(Math.random()*9000+1000)}`,
+          Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 11. Nguyên hàm", MaBai: "12C4B11",
+          Loai: "tra_loi_ngan", MucDo: level,
+          CauHoi: `Một chất điểm chuyển động thẳng với vận tốc ban đầu $v(0) = ${v0}\\text{ m/s}$ và gia tốc tại thời điểm $t$ (giây) là $a(t) = ${6*p}t + ${2*q}\\;(\\text{m/s}^2)$. Tính quãng đường (mét) chất điểm đi được trong $${T}$ giây đầu tiên.`,
+          DapAn: "", DapAnDung: String(dist),
+          LoiGiai: `Ta có $v(t) = ${3*p}t^2 + ${2*q}t + ${v0}$ và $s(t) = ${p}t^3 + ${q}t^2 + ${v0}t$. Thay $t=${T}$ ta được $s(${T}) = ${dist}\\text{ m}$.`,
+          HinhAnh: "", GhiChu: `12C4B11_D03 - TLN Thực tế tự sinh`, TrangThai: "Hoạt động"
+        };
+      }
+    }
+
+    function canUseParametricForCurrentScope() {
+      return state.matrixGrade === 12 && state.matrixSelectedLessons.has("12C4B11");
+    }
+
+    function generateParametricVariantItems() {
+      const allowedDangs = [...state.matrixSelectedDangs].filter(d => d.startsWith("12C4B11_"));
+      const items = [];
+      const balance = document.getElementById("optBalanceLessons").checked;
+      const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
+
+      TYPES.forEach(t => {
+        LEVELS.forEach(l => {
+          if (!state.matrixEnabledLevels.has(l)) return;
+          const need = Number(state.matrixCounts[`${t.key}__${l}`] || 0);
+          if (need <= 0) return;
+
+          if (canUseParametricForCurrentScope() && ["trac_nghiem", "dung_sai", "tra_loi_ngan"].includes(t.key)) {
+            const seenPrompts = new Set();
+            for (let i = 0; i < need; i++) {
+              let qObj = null;
+              for (let tries = 0; tries < 8; tries++) {
+                if (t.key === "trac_nghiem") qObj = genParam_12C4B11_TN(l, allowedDangs);
+                else if (t.key === "dung_sai") qObj = genParam_12C4B11_DS(l, allowedDangs);
+                else qObj = genParam_12C4B11_TLN(l, allowedDangs);
+                if (!seenPrompts.has(qObj.CauHoi)) { seenPrompts.add(qObj.CauHoi); break; }
+              }
+              items.push({ id: qObj.ID, qData: qObj, shuffledOptions: null, correctKey: qObj.DapAnDung });
+            }
+          } else {
+            const pool = getMatrixPool(t.key, l);
+            const chosen = pickBalancedQuestions(pool, need, balance);
+            chosen.forEach(q => items.push(buildExamItem(q, doShuffleChoices)));
+          }
+        });
+      });
+      return items;
     }
 
     // =========================================================================
@@ -1389,6 +1963,12 @@ function doPost(e) {
       else if (tn === 10 && ds === 0 && tln === 0 && tl === 0) scoreText = "Chuẩn 10,0đ (1,0đ / câu TN)";
       else scoreText = `Tổng ${grand} câu (${tn} TN · ${ds} Đ/S · ${tln} TLN${tl ? ` · ${tl} TL` : ""})`;
       document.getElementById("matrixScoreEst").textContent = scoreText;
+      document.getElementById("matrixCodeCountInput").value = state.examCodeCount;
+      document.getElementById("matrixMultiModeSelect").value = state.examMultiMode;
+      document.querySelectorAll(".code-count-preset").forEach(btn => {
+        const active = Number(btn.dataset.codePreset) === Number(state.examCodeCount);
+        btn.className = `code-count-preset px-2.5 py-1 rounded-lg border font-bold transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"}`;
+      });
     }
 
     function pickBalancedQuestions(pool, need, balanceLessons) {
@@ -1418,12 +1998,16 @@ function doPost(e) {
       return picked;
     }
 
-    function generateExamFromMatrix() {
+    function computeCodeAt(baseCodeStr, offset) {
+      const n = parseInt(baseCodeStr, 10);
+      if (!isNaN(n)) return String(n + offset);
+      return offset === 0 ? baseCodeStr : `${baseCodeStr}-${offset + 1}`;
+    }
+
+    function pickQuestionsForCurrentMatrix() {
       const balance = document.getElementById("optBalanceLessons").checked;
-      const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
       const pickedQs = [];
       const shortages = [];
-
       TYPES.forEach(t => {
         LEVELS.forEach(l => {
           if (!state.matrixEnabledLevels.has(l)) return;
@@ -1435,14 +2019,70 @@ function doPost(e) {
           if (chosen.length < need) shortages.push(`${t.short}-${l} (thiếu ${need - chosen.length})`);
         });
       });
+      return { pickedQs, shortages };
+    }
 
-      if (pickedQs.length === 0) {
-        showToast("Hãy chọn phạm vi có câu hỏi và nhập số lượng > 0!", "warn");
+    function buildExamVariantsFromBase(count, mode) {
+      const n = Math.max(1, Math.min(24, parseInt(count, 10) || 1));
+      state.examCodeCount = n;
+      state.examMultiMode = mode || state.examMultiMode || "parametric";
+      const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
+      const baseCode = document.getElementById("examCodeInput").value.trim() || String(state.matrixGrade * 10 + 1);
+
+      if (state.examMultiMode === "parametric" && canUseParametricForCurrentScope()) {
+        const variants = [];
+        for (let i = 0; i < n; i++) {
+          const code = computeCodeAt(baseCode, i);
+          variants.push({ code, items: generateParametricVariantItems() });
+        }
+        state.examVariants = variants;
+        if (variants.length > 0) state.examItems = variants[0].items;
+        if (variants.length > 1) state.examItemsB = variants[1].items;
+        if (state.activeExamVariantIdx !== "ALL" && state.activeExamVariantIdx >= variants.length) {
+          state.activeExamVariantIdx = "ALL";
+        }
         return;
       }
 
-      state.examItems = pickedQs.map(q => buildExamItem(q, doShuffleChoices));
-      state.examItemsB = shuffleArray(pickedQs).map(q => buildExamItem(q, true));
+      const qMap = new Map(state.questions.map(q => [q.ID, q]));
+      const baseQs = state.examItems.map(it => it.qData || qMap.get(it.id)).filter(Boolean);
+      if (!baseQs.length) { state.examVariants = []; return; }
+
+      const variants = [];
+      for (let i = 0; i < n; i++) {
+        const code = computeCodeAt(baseCode, i);
+        if (i === 0) {
+          variants.push({ code, items: state.examItems });
+        } else if (state.examMultiMode === "independent") {
+          const { pickedQs } = pickQuestionsForCurrentMatrix();
+          const useQs = pickedQs.length > 0 ? pickedQs : shuffleArray(baseQs);
+          variants.push({ code, items: useQs.map(q => buildExamItem(q, true)) });
+        } else {
+          const shuffledQs = [];
+          TYPES.forEach(t => {
+            shuffledQs.push(...shuffleArray(baseQs.filter(q => q.Loai === t.key)));
+          });
+          variants.push({ code, items: shuffledQs.map(q => buildExamItem(q, doShuffleChoices || true)) });
+        }
+      }
+      state.examVariants = variants;
+      if (variants.length > 1) state.examItemsB = variants[1].items;
+      if (state.activeExamVariantIdx !== "ALL" && state.activeExamVariantIdx >= variants.length) {
+        state.activeExamVariantIdx = "ALL";
+      }
+    }
+
+    function generateExamFromMatrix() {
+      const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
+      const mode = document.getElementById("matrixMultiModeSelect").value || "parametric";
+      state.examMultiMode = mode;
+      const totalRequested = Object.values(state.matrixCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+      const { pickedQs, shortages } = pickQuestionsForCurrentMatrix();
+
+      if (totalRequested <= 0 || (mode !== "parametric" && pickedQs.length === 0)) {
+        showToast("Hãy chọn phạm vi có câu hỏi và nhập số lượng > 0!", "warn");
+        return;
+      }
 
       // Auto-title based on scope
       const selectedCodes = [...state.matrixSelectedLessons];
@@ -1463,18 +2103,28 @@ function doPost(e) {
       if (state.matrixActivePreset && FORMAT_PRESETS[state.matrixActivePreset]) {
         document.getElementById("examTimeInput").value = FORMAT_PRESETS[state.matrixActivePreset].time;
       }
-      // Random exam code like 121, 122, 123...
-      const randCode = String(state.matrixGrade * 10 + Math.floor(Math.random() * 9) + 1);
-      document.getElementById("examCodeInput").value = randCode;
+      const baseCode = String(state.matrixGrade * 10 + 1);
+      document.getElementById("examCodeInput").value = baseCode;
+
+      state.examItems = pickedQs.map(q => buildExamItem(q, doShuffleChoices));
+      const count = Math.max(1, Math.min(24, parseInt(document.getElementById("matrixCodeCountInput").value, 10) || 1));
+
+      state.activeExamVariantIdx = "ALL";
+      buildExamVariantsFromBase(count, mode);
 
       saveState();
       state.activeTab = "exam";
       renderAll();
+      const codesList = state.examVariants.map(v => v.code).join(", ");
+      const actualPerExam = state.examVariants[0]?.items?.length || pickedQs.length;
+      const useParam = mode === "parametric" && canUseParametricForCurrentScope();
       showToast(
-        shortages.length
-          ? `Đã sinh đề ${pickedQs.length} câu (Mã ${randCode}). Kho còn thiếu: ${shortages.join(", ")}`
-          : `Đã sinh đề xem thử chuẩn ma trận (${pickedQs.length} câu · Mã đề ${randCode})!`,
-        shortages.length ? "warn" : "success"
+        !useParam && shortages.length
+          ? `Đã xuất ${count} mã (${codesList}), mỗi đề ${actualPerExam} câu. Kho còn thiếu: ${shortages.join(", ")}`
+          : useParam
+            ? `Đã tự sinh ${count} mã đề ĐỔI SỐ (${codesList}) · ${actualPerExam} câu/đề!`
+            : `Đã sinh thành công ${count} mã đề (${codesList}) · ${actualPerExam} câu/đề!`,
+        !useParam && shortages.length ? "warn" : "success"
       );
     }
 
@@ -1483,7 +2133,7 @@ function doPost(e) {
     // =========================================================================
     function getExamGroupedFor(items) {
       const qMap = new Map(state.questions.map(q => [q.ID, q]));
-      const valid = (items || []).map(it => ({ item: it, q: qMap.get(it.id) })).filter(x => x.q);
+      const valid = (items || []).map(it => ({ item: it, q: it.qData || qMap.get(it.id) })).filter(x => x.q);
       return TYPES.map(t => ({
         type: t,
         entries: valid.filter(x => x.q.Loai === t.key)
@@ -1581,6 +2231,99 @@ function doPost(e) {
       </div>`;
     }
 
+    const TLN_ROWS = ["-", ",", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+    function getOmrStripBands(tnCount) {
+      if (tnCount <= 12) return { perBand: Math.max(1, tnCount), bands: tnCount > 0 ? 1 : 0 };
+      return { perBand: 10, bands: Math.ceil(tnCount / 10) };
+    }
+
+    function renderOmrBubbleSheetHtml(groups, codeStr, compact) {
+      const tnGroup = groups.find(g => g.type.key === "trac_nghiem");
+      const dsGroup = groups.find(g => g.type.key === "dung_sai");
+      const tlnGroup = groups.find(g => g.type.key === "tra_loi_ngan");
+      const tnCount = tnGroup ? tnGroup.entries.length : 0;
+      const dsCount = dsGroup ? dsGroup.entries.length : 0;
+      const tlnCount = tlnGroup ? tlnGroup.entries.length : 0;
+      if (tnCount === 0 && dsCount === 0 && tlnCount === 0) return "";
+
+      const { perBand, bands } = getOmrStripBands(tnCount);
+      const bubbleCls = compact
+        ? "w-3 h-3 text-[7px] leading-none"
+        : "w-[16px] h-[16px] text-[8px] leading-none";
+      const numCls = compact ? "text-[8px]" : "text-[9px]";
+
+      let bandsHtml = "";
+      for (let b = 0; b < bands; b++) {
+        const start = b * perBand + 1;
+        const end = Math.min(tnCount, (b + 1) * perBand);
+        let colsHtml = "";
+        for (let q = start; q <= end; q++) {
+          colsHtml += `<div class="flex flex-col items-center gap-[2px]">
+            <span class="font-bold text-slate-800 ${numCls}">${q}</span>
+            ${["A","B","C","D"].map(ch => `<span class="inline-flex items-center justify-center rounded-full border border-slate-800 font-semibold text-slate-700 ${bubbleCls}">${ch}</span>`).join("")}
+          </div>`;
+        }
+        bandsHtml += `<div class="flex items-center justify-between gap-1 ${b > 0 ? "mt-1 pt-1 border-t border-dotted border-slate-300" : ""}">${colsHtml}</div>`;
+      }
+
+      let dsHtml = "";
+      if (dsCount > 0) {
+        const dsCols = Array.from({ length: dsCount }, (_, i) => `
+          <div class="border-l border-slate-300 pl-1.5 first:border-l-0 first:pl-0">
+            <div class="text-center font-bold ${numCls} text-slate-800 mb-0.5">C${i + 1}</div>
+            <div class="space-y-[2px]">
+              ${["a","b","c","d"].map(sub => `<div class="flex items-center gap-0.5">
+                <span class="${compact ? "text-[7px]" : "text-[8px]"} font-bold w-2.5">${sub}</span>
+                <span class="inline-flex items-center justify-center rounded-full border border-slate-800 font-semibold ${bubbleCls}">Đ</span>
+                <span class="inline-flex items-center justify-center rounded-full border border-slate-800 font-semibold ${bubbleCls}">S</span>
+              </div>`).join("")}
+            </div>
+          </div>`).join("");
+        dsHtml = `<div class="${tnCount > 0 ? "border-l border-slate-400 pl-2 ml-2" : ""} shrink-0">
+          <div class="text-center font-bold ${compact ? "text-[7.5px]" : "text-[8.5px]"} uppercase text-slate-600 mb-0.5">Phần II · Đ/S</div>
+          <div class="flex items-start gap-1">${dsCols}</div>
+        </div>`;
+      }
+
+      let tlnHtml = "";
+      if (tlnCount > 0) {
+        const tlnBub = compact ? "w-2.5 h-2.5 text-[6px] leading-none" : "w-3 h-3 text-[7px] leading-none";
+        const tlnBlocks = Array.from({ length: tlnCount }, (_, i) => `
+          <div class="border border-slate-300 rounded px-1 py-0.5 bg-white">
+            <div class="text-center font-bold ${compact ? "text-[7.5px]" : "text-[8.5px]"} text-slate-800 border-b border-slate-200 mb-0.5">Câu ${i + 1}</div>
+            <div class="grid grid-cols-4 gap-[1.5px]">
+              ${[0,1,2,3].map(() => `<div class="flex flex-col items-center gap-[1px]">
+                <div class="w-3 h-2.5 border border-slate-400 mb-[1px]"></div>
+                ${TLN_ROWS.map(sym => `<span class="inline-flex items-center justify-center rounded-full border border-slate-700 font-semibold text-slate-700 ${tlnBub}">${sym}</span>`).join("")}
+              </div>`).join("")}
+            </div>
+          </div>`).join("");
+        tlnHtml = `<div class="mt-1.5 pt-1.5 border-t border-slate-400">
+          <div class="text-[8px] font-bold uppercase text-slate-600 mb-1">Phần III · Trả lời ngắn (tô từ trái sang phải, tối đa 4 ký tự)</div>
+          <div class="grid grid-cols-${Math.min(6, Math.max(2, tlnCount))} gap-1.5">${tlnBlocks}</div>
+        </div>`;
+      }
+
+      return `<div class="mt-1.5 mb-2 px-3.5 py-2 border border-slate-800 rounded relative bg-white exam-q-block">
+        <div class="absolute top-1 left-1 w-3 h-3 bg-black"></div>
+        <div class="absolute top-1 right-1 w-3 h-3 bg-black"></div>
+        <div class="absolute bottom-1 left-1 w-3 h-3 bg-black"></div>
+        <div class="absolute bottom-1 right-1 w-3 h-3 bg-black"></div>
+        <div class="flex items-center justify-between text-[9px] font-bold uppercase text-slate-700 px-3 mb-1">
+          <span>PHIẾU TÔ OMR (4 MỐC GÓC ĐEN)</span>
+          <span>MÃ ĐỀ: ${escHtml(codeStr)}</span>
+        </div>
+        <div class="px-3 pb-1">
+          <div class="flex items-center justify-between">
+            ${tnCount > 0 ? `<div class="flex-1">${bandsHtml}</div>` : ""}
+            ${dsHtml}
+          </div>
+          ${tlnHtml}
+        </div>
+      </div>`;
+    }
+
     function buildSinglePaperHtml(groups, optsCfg) {
       const { school, title, timeStr, code, inlineAns, showTags, showSolutions, mcqOneRow, compact, allowActions } = optsCfg;
       const totalQ = groups.reduce((s, g) => s + g.entries.length, 0);
@@ -1660,30 +2403,47 @@ function doPost(e) {
             <div class="inline-block mt-1 px-2.5 py-0.5 border border-slate-900 font-extrabold ${compact ? "text-[10.5px]" : "text-xs sm:text-sm"}">MÃ ĐỀ: ${escHtml(code)}</div>
           </div>
         </div>
-        <div class="flex flex-wrap justify-between gap-2 ${compact ? "text-[11px] py-1" : "text-xs sm:text-sm py-2"} border-b border-slate-200">
-          <div>Họ và tên: ......................................................</div>
-          <div>Lớp: .............</div>
+        <div class="flex items-center justify-between gap-2 ${compact ? "text-[10.5px] py-1" : "text-xs sm:text-sm py-1.5"} border-b border-slate-300">
+          <div class="flex-1 flex flex-wrap gap-x-4 gap-y-0.5">
+            <span>Họ tên: ..................................................</span>
+            <span>Lớp: ...........</span>
+            <span>SBD: ...........</span>
+          </div>
+          <div class="shrink-0 border border-slate-800 px-2.5 py-0.5 text-center font-bold ${compact ? "text-[10px]" : "text-xs"}">ĐIỂM: .........</div>
         </div>
+        ${optsCfg.includeOmr ? renderOmrBubbleSheetHtml(groups, code, compact) : ""}
         ${partsHtml}
         <div class="text-center font-bold ${compact ? "text-[11px] mt-3" : "text-sm mt-6"} tracking-widest">---------- HẾT ----------</div>
       </div>`;
     }
 
+    function getActiveExamVariants() {
+      const baseCode = document.getElementById("examCodeInput").value.trim() || "121";
+      if (!state.examItems.length) return [];
+      if (!state.examVariants || !state.examVariants.length) {
+        buildExamVariantsFromBase(state.examCodeCount || 1, state.examMultiMode || "shuffle_same");
+      }
+      // Keep variant codes synced with baseCode input
+      return state.examVariants.map((v, idx) => ({
+        code: computeCodeAt(baseCode, idx),
+        items: v.items
+      }));
+    }
+
     function renderExamView() {
-      // Mode buttons
       document.querySelectorAll(".exam-mode-btn").forEach(btn => {
         const active = btn.dataset.examMode === state.examViewMode;
         btn.className = `exam-mode-btn px-3 py-1.5 rounded-lg transition ${active ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
       });
 
-      // Layout buttons (1-up vs 2-up A4)
       const is2Up = state.examLayoutMode === "2up";
       document.getElementById("btnLayout1Up").className = `layout-mode-btn px-3 py-1 rounded-lg transition ${!is2Up ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
       document.getElementById("btnLayout2Up").className = `layout-mode-btn px-3 py-1 rounded-lg transition ${is2Up ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
       document.getElementById("twoUpSubOptions").classList.toggle("hidden", !is2Up);
       document.getElementById("twoUpVariantSelect").value = state.examTwoUpVariant;
+      document.getElementById("examCodeCountInput").value = state.examCodeCount;
+      document.getElementById("examMultiModeSelect").value = state.examMultiMode;
 
-      // Dynamic @page orientation for printing
       const pageStyle = document.getElementById("dynamicPrintPageStyle");
       if (pageStyle) {
         pageStyle.textContent = is2Up
@@ -1696,14 +2456,16 @@ function doPost(e) {
         ? "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 max-w-7xl mx-auto"
         : "bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 max-w-4xl mx-auto";
 
-      const groupsA = getExamGroupedFor(state.examItems);
-      renderExamMatrixSummary(groupsA);
+      const allVariants = getActiveExamVariants();
+      const tabsBar = document.getElementById("examCodeTabsBar");
 
-      if (!groupsA.length) {
+      if (!allVariants.length) {
+        tabsBar.classList.add("hidden");
+        renderExamMatrixSummary([]);
         container.innerHTML = `<div class="text-center py-16 space-y-3">
           <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto"><i data-lucide="file-plus-2" class="w-7 h-7"></i></div>
           <div class="text-base font-bold text-slate-800">Chưa có đề kiểm tra nào được sinh</div>
-          <p class="text-sm text-slate-500 max-w-md mx-auto">Hãy quay lại tab <strong>Ma trận &amp; Sinh đề</strong>, chọn bài/chương và dạng thức đề (20 TN, 12 TN + 4 Đ/S, hoặc 12 TN + 4 Đ/S + 6 TLN) rồi bấm <strong>Sinh đề xem thử ngay</strong>.</p>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Hãy quay lại tab <strong>Ma trận &amp; Sinh đề</strong>, chọn bài/chương, dạng thức đề và số lượng mã đề cần xuất rồi bấm <strong>Sinh đề xem thử ngay</strong>.</p>
           <button type="button" id="btnGoToMatrixFromEmpty" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">Mở Ma trận &amp; Sinh đề</button>
         </div>`;
         const btn = document.getElementById("btnGoToMatrixFromEmpty");
@@ -1712,53 +2474,97 @@ function doPost(e) {
         return;
       }
 
+      // Render Code Tabs Bar when >= 2 codes
+      if (allVariants.length > 1) {
+        tabsBar.classList.remove("hidden");
+        tabsBar.innerHTML = `<span class="text-xs font-bold text-indigo-900 mr-1">Đang xem (${allVariants.length} mã):</span>
+          <button type="button" class="exam-variant-tab px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.activeExamVariantIdx === "ALL" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-indigo-800 border-indigo-200 hover:bg-indigo-100"}" data-variant-idx="ALL">Tất cả ${allVariants.length} mã (In hàng loạt)</button>` +
+          allVariants.map((v, i) => `<button type="button" class="exam-variant-tab px-2.5 py-1 rounded-lg text-xs font-bold border transition ${state.activeExamVariantIdx === i ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"}" data-variant-idx="${i}">Mã ${escHtml(v.code)}</button>`).join("");
+      } else {
+        tabsBar.classList.add("hidden");
+      }
+
+      const shownVariants = state.activeExamVariantIdx === "ALL"
+        ? allVariants
+        : [allVariants[state.activeExamVariantIdx] || allVariants[0]];
+
+      renderExamMatrixSummary(getExamGroupedFor(shownVariants[0].items));
+
       const school = document.getElementById("examSchoolInput").value.trim() || "TRƯỜNG THPT";
       const title = document.getElementById("examTitleInput").value.trim() || "ĐỀ KIỂM TRA HỌC KỲ II";
       const timeStr = document.getElementById("examTimeInput").value.trim() || "90 phút";
-      const codeA = document.getElementById("examCodeInput").value.trim() || "121";
       const inlineAns = document.getElementById("toggleExamAnswers").checked || state.examViewMode === "solution";
       const showTags = document.getElementById("toggleExamLevelTags").checked;
       const mcqOneRow = document.getElementById("toggleMcqOneRow").checked;
+      const includeOmr = document.getElementById("toggleOmrSheet").checked;
       const showKeyTable = state.examViewMode === "key" || state.examViewMode === "solution";
       const showSolutions = state.examViewMode === "solution";
 
       if (!is2Up) {
-        const paperHtml = buildSinglePaperHtml(groupsA, {
-          school, title, timeStr, code: codeA, inlineAns, showTags, showSolutions, mcqOneRow, compact: false, allowActions: true
-        });
-        const keyHtml = showKeyTable ? renderAnswerKeyTables(groupsA, codeA, true) : "";
-        container.innerHTML = paperHtml + keyHtml;
-      } else {
-        const useDiff = state.examTwoUpVariant === "different";
-        if (useDiff) ensureExamItemsB();
-        const groupsB = useDiff ? getExamGroupedFor(state.examItemsB) : groupsA;
-        const codeB = useDiff ? computeSecondCode(codeA) : codeA;
+        let html = shownVariants.map((v, idx) => {
+          const groups = getExamGroupedFor(v.items);
+          const allowAct = (shownVariants.length === 1 && idx === 0 && state.activeExamVariantIdx !== "ALL") || allVariants.length === 1;
+          const paper = buildSinglePaperHtml(groups, {
+            school, title, timeStr, code: v.code, inlineAns, showTags, showSolutions, mcqOneRow, includeOmr, compact: false, allowActions: allowAct
+          });
+          return `<div class="${idx > 0 ? "page-break-before mt-10 pt-8 border-t-4 border-double border-slate-300" : ""}">${paper}</div>`;
+        }).join("");
 
-        const colA = buildSinglePaperHtml(groupsA, {
-          school, title, timeStr, code: codeA, inlineAns, showTags: false, showSolutions, mcqOneRow, compact: true, allowActions: false
-        });
-        const colB = buildSinglePaperHtml(groupsB, {
-          school, title, timeStr, code: codeB, inlineAns, showTags: false, showSolutions, mcqOneRow, compact: true, allowActions: false
-        });
-
-        let keys2Up = "";
         if (showKeyTable) {
-          keys2Up = `<div class="page-break-before mt-8 pt-5 border-t-2 border-dashed border-slate-300 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>${renderAnswerKeyTables(groupsA, codeA, false)}</div>
-            <div>${renderAnswerKeyTables(groupsB, codeB, false)}</div>
-          </div>`;
+          const keysHtml = shownVariants.map((v, idx) =>
+            renderAnswerKeyTables(getExamGroupedFor(v.items), v.code, idx === 0)
+          ).join("");
+          html += keysHtml;
+        }
+        container.innerHTML = html;
+      } else {
+        // 2-up A4 Landscape: pair consecutive variants, or duplicate each if "same"
+        const pairs = [];
+        if (state.examTwoUpVariant === "same") {
+          shownVariants.forEach(v => pairs.push([v, v]));
+        } else {
+          for (let i = 0; i < shownVariants.length; i += 2) {
+            const left = shownVariants[i];
+            let right = shownVariants[i + 1];
+            if (!right) {
+              // If odd number of codes, pair last with a shuffled partner (or itself if 1 code and user chose same)
+              ensureExamItemsB();
+              right = { code: computeCodeAt(left.code, 1), items: state.examItemsB };
+            }
+            pairs.push([left, right]);
+          }
         }
 
-        container.innerHTML = `
-          <div class="no-print mb-3 flex items-center justify-between text-xs text-slate-500">
-            <span>Xem trước bản in <strong>2 đề / 1 tờ A4 ngang</strong> (đường nét đứt ở giữa để cắt đôi)</span>
-            <span class="font-bold text-indigo-700">${useDiff ? `Mã ${escHtml(codeA)} (trái) · Mã ${escHtml(codeB)} (phải)` : `2 bản giống nhau · Mã ${escHtml(codeA)}`}</span>
-          </div>
-          <div class="a4-two-up-grid">
-            <div class="a4-two-up-col">${colA}</div>
-            <div class="a4-two-up-col">${colB}</div>
-          </div>
-          ${keys2Up}`;
+        let html = pairs.map(([vL, vR], pIdx) => {
+          const colL = buildSinglePaperHtml(getExamGroupedFor(vL.items), {
+            school, title, timeStr, code: vL.code, inlineAns, showTags: false, showSolutions, mcqOneRow, includeOmr, compact: true, allowActions: false
+          });
+          const colR = buildSinglePaperHtml(getExamGroupedFor(vR.items), {
+            school, title, timeStr, code: vR.code, inlineAns, showTags: false, showSolutions, mcqOneRow, includeOmr, compact: true, allowActions: false
+          });
+          return `<div class="${pIdx > 0 ? "page-break-before mt-8 pt-6 border-t-4 border-double border-slate-300" : ""}">
+            <div class="no-print mb-2 flex items-center justify-between text-xs text-slate-500">
+              <span>Tờ A4 ngang #${pIdx + 1} (đường nét đứt ở giữa để cắt đôi)</span>
+              <span class="font-bold text-indigo-700">Trái: Mã ${escHtml(vL.code)} · Phải: Mã ${escHtml(vR.code)}</span>
+            </div>
+            <div class="a4-two-up-grid">
+              <div class="a4-two-up-col">${colL}</div>
+              <div class="a4-two-up-col">${colR}</div>
+            </div>
+          </div>`;
+        }).join("");
+
+        if (showKeyTable) {
+          // Deduplicate codes in answer keys if "same"
+          const keyList = state.examTwoUpVariant === "same" ? shownVariants : pairs.flat();
+          const uniqueMap = new Map();
+          keyList.forEach(v => { if (!uniqueMap.has(v.code)) uniqueMap.set(v.code, v); });
+          const uniqueVars = [...uniqueMap.values()];
+          html += `<div class="page-break-before mt-8 pt-5 border-t-2 border-dashed border-slate-300 grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${uniqueVars.map(v => `<div>${renderAnswerKeyTables(getExamGroupedFor(v.items), v.code, false)}</div>`).join("")}
+          </div>`;
+        }
+        container.innerHTML = html;
       }
 
       renderMathIn(container);
@@ -1952,12 +2758,12 @@ function doPost(e) {
     }
 
     function renderAll() {
-      ["matrix", "exam", "bank", "sync"].forEach(t => {
+      ["matrix", "exam", "scan", "bank", "sync"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", state.activeTab !== t);
       });
       document.querySelectorAll(".nav-tab").forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
-        btn.className = `nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${active ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
+        btn.className = `nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${active ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
       });
       document.querySelectorAll(".nav-tab-mobile").forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
@@ -1968,9 +2774,690 @@ function doPost(e) {
 
       if (state.activeTab === "matrix") renderMatrixView();
       else if (state.activeTab === "exam") renderExamView();
+      else if (state.activeTab === "scan") renderScanView();
       else if (state.activeTab === "bank") renderBankView();
       else if (state.activeTab === "sync") renderSyncStats();
       lucide.createIcons();
+    }
+
+
+    // =========================================================================
+    // 7B. OMR ENGINE NÂNG CAO: DÒ 4 CỤC ĐEN + NẮN PHẲNG PHỐI CẢNH + CHẤM TN / Đ-S / TLN
+    // =========================================================================
+    function getScanTargetVariant() {
+      const vars = getActiveExamVariants();
+      if (!vars.length) return null;
+      return vars.find(v => v.code === state.scanSelectedCode) || vars[0];
+    }
+
+    function getScanKeys(variant) {
+      if (!variant) return { tn: [], ds: [], tln: [] };
+      const groups = getExamGroupedFor(variant.items);
+      const tnG = groups.find(g => g.type.key === "trac_nghiem");
+      const dsG = groups.find(g => g.type.key === "dung_sai");
+      const tlnG = groups.find(g => g.type.key === "tra_loi_ngan");
+      return {
+        tn: tnG ? tnG.entries.map((e, i) => ({ num: i + 1, correct: String(e.item.correctKey || e.q.DapAnDung || "A").trim().charAt(0).toUpperCase() })) : [],
+        ds: dsG ? dsG.entries.map((e, i) => ({ num: i + 1, correct: normalizeTrueFalseKey(e.item.correctKey || e.q.DapAnDung) })) : [],
+        tln: tlnG ? tlnG.entries.map((e, i) => ({ num: i + 1, correct: String(e.item.correctKey || e.q.DapAnDung || "").trim() })) : []
+      };
+    }
+
+    function normalizeNumAnswer(str) {
+      const clean = String(str || "").trim().replace(/\s+/g, "").replace(",", ".");
+      if (!clean) return "";
+      const n = Number(clean);
+      return isNaN(n) ? clean.toLowerCase() : String(n);
+    }
+
+    function renderScanView() {
+      const vars = getActiveExamVariants();
+      const sel = document.getElementById("scanCodeSelect");
+      if (!vars.length) {
+        sel.innerHTML = `<option value="">(Chưa sinh đề)</option>`;
+        state.scanSelectedCode = "";
+      } else {
+        if (!state.scanSelectedCode || !vars.some(v => v.code === state.scanSelectedCode)) {
+          state.scanSelectedCode = vars[0].code;
+        }
+        sel.innerHTML = vars.map(v => `<option value="${escHtml(v.code)}" ${v.code === state.scanSelectedCode ? "selected" : ""}>Mã đề ${escHtml(v.code)}</option>`).join("");
+      }
+      renderScanResultDetails();
+      renderScanGradebook();
+      lucide.createIcons();
+    }
+
+    // --- 4-CORNER BLACK FIDUCIAL DETECTOR ---
+    function detectFourBlackCorners(imgData, W, H) {
+      // Build grayscale integral image for ultra-fast box darkness queries
+      const gray = new Uint8Array(W * H);
+      let lumSum = 0;
+      for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+        const l = Math.round(0.299 * imgData[p] + 0.587 * imgData[p + 1] + 0.114 * imgData[p + 2]);
+        gray[i] = l;
+        lumSum += l;
+      }
+      const meanLum = lumSum / gray.length;
+      const darkThresh = Math.min(115, Math.max(55, meanLum * 0.52));
+
+      const integ = new Int32Array((W + 1) * (H + 1));
+      for (let y = 0; y < H; y++) {
+        let rowSum = 0;
+        const yOff = y * W;
+        const iOff = (y + 1) * (W + 1);
+        const pOff = y * (W + 1);
+        for (let x = 0; x < W; x++) {
+          rowSum += gray[yOff + x] < darkThresh ? 1 : 0;
+          integ[iOff + x + 1] = integ[pOff + x + 1] + rowSum;
+        }
+      }
+      function darkInRect(x0, y0, x1, y1) {
+        x0 = Math.max(0, Math.min(W, x0)); x1 = Math.max(0, Math.min(W, x1));
+        y0 = Math.max(0, Math.min(H, y0)); y1 = Math.max(0, Math.min(H, y1));
+        if (x1 <= x0 || y1 <= y0) return 0;
+        return integ[y1 * (W + 1) + x1] - integ[y0 * (W + 1) + x1] - integ[y1 * (W + 1) + x0] + integ[y0 * (W + 1) + x0];
+      }
+
+      // Search each quadrant for a dense dark square marker surrounded by lighter margin
+      const halfW = Math.floor(W / 2), halfH = Math.floor(H / 2);
+      const quadrants = [
+        { name: "TL", xMin: 8, xMax: halfW - 20, yMin: 8, yMax: halfH - 20, targetX: 0, targetY: 0 },
+        { name: "TR", xMin: halfW + 20, xMax: W - 8, yMin: 8, yMax: halfH - 20, targetX: W, targetY: 0 },
+        { name: "BR", xMin: halfW + 20, xMax: W - 8, yMin: halfH + 20, yMax: H - 8, targetX: W, targetY: H },
+        { name: "BL", xMin: 8, xMax: halfW - 20, yMin: halfH + 20, yMax: H - 8, targetX: 0, targetY: H }
+      ];
+
+      const sizes = [14, 18, 22, 28];
+      const found = [];
+      for (const q of quadrants) {
+        let best = null;
+        for (const sz of sizes) {
+          const half = Math.floor(sz / 2);
+          const area = sz * sz;
+          for (let y = q.yMin + half; y <= q.yMax - half; y += 3) {
+            for (let x = q.xMin + half; x <= q.xMax - half; x += 3) {
+              const innerDark = darkInRect(x - half, y - half, x + half, y + half) / area;
+              if (innerDark < 0.72) continue;
+              const pad = Math.floor(sz * 0.65);
+              const outerTotal = (sz + 2 * pad) * (sz + 2 * pad) - area;
+              const outerDark = (darkInRect(x - half - pad, y - half - pad, x + half + pad, y + half + pad) - innerDark * area) / Math.max(1, outerTotal);
+              if (outerDark > 0.35) continue;
+              // Prefer dark, crisp isolated square closest to outer corner
+              const dist = Math.hypot(x - q.targetX, y - q.targetY) / Math.hypot(W, H);
+              const score = innerDark * 2.0 - outerDark * 1.6 - dist * 0.85;
+              if (!best || score > best.score) best = { x, y, sz, score };
+            }
+          }
+        }
+        if (!best) return null;
+        // Refine centroid around best marker
+        const r = Math.floor(best.sz * 0.7);
+        let sx = 0, sy = 0, cnt = 0;
+        for (let yy = Math.max(0, best.y - r); yy < Math.min(H, best.y + r); yy++) {
+          for (let xx = Math.max(0, best.x - r); xx < Math.min(W, best.x + r); xx++) {
+            if (gray[yy * W + xx] < darkThresh) { sx += xx; sy += yy; cnt++; }
+          }
+        }
+        found.push(cnt > 10 ? { x: sx / cnt, y: sy / cnt } : { x: best.x, y: best.y });
+      }
+      // Sanity check quadrilateral geometry
+      const topW = Math.hypot(found[1].x - found[0].x, found[1].y - found[0].y);
+      const botW = Math.hypot(found[2].x - found[3].x, found[2].y - found[3].y);
+      const leftH = Math.hypot(found[3].x - found[0].x, found[3].y - found[0].y);
+      const rightH = Math.hypot(found[2].x - found[1].x, found[2].y - found[1].y);
+      if (topW < W * 0.25 || botW < W * 0.25 || leftH < H * 0.2 || rightH < H * 0.2) return null;
+      return found; // [TL, TR, BR, BL]
+    }
+
+    // Solve 8x8 linear system for Homography mapping dst(u,v) -> src(x,y)
+    function computeInverseHomography(srcPts, dstPts) {
+      // Map dstPts -> srcPts so we can iterate every destination pixel cleanly
+      const A = [], B = [];
+      for (let i = 0; i < 4; i++) {
+        const u = dstPts[i].x, v = dstPts[i].y;
+        const x = srcPts[i].x, y = srcPts[i].y;
+        A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); B.push(x);
+        A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); B.push(y);
+      }
+      // Gaussian elimination with partial pivoting
+      const n = 8;
+      for (let col = 0; col < n; col++) {
+        let maxRow = col;
+        for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[maxRow][col])) maxRow = r;
+        [A[col], A[maxRow]] = [A[maxRow], A[col]];
+        [B[col], B[maxRow]] = [B[maxRow], B[col]];
+        const piv = A[col][col] || 1e-12;
+        for (let c = col; c < n; c++) A[col][c] /= piv;
+        B[col] /= piv;
+        for (let r = 0; r < n; r++) {
+          if (r === col) continue;
+          const f = A[r][col];
+          for (let c = col; c < n; c++) A[r][c] -= f * A[col][c];
+          B[r] -= f * B[col];
+        }
+      }
+      return [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], 1];
+    }
+
+    function warpPerspective(srcImgData, srcW, srcH, srcCorners, dstW, dstH) {
+      const dstCorners = [{ x: 0, y: 0 }, { x: dstW - 1, y: 0 }, { x: dstW - 1, y: dstH - 1 }, { x: 0, y: dstH - 1 }];
+      const H = computeInverseHomography(srcCorners, dstCorners);
+      const out = new ImageData(dstW, dstH);
+      const sData = srcImgData.data, dData = out.data;
+      for (let v = 0; v < dstH; v++) {
+        for (let u = 0; u < dstW; u++) {
+          const w = H[6] * u + H[7] * v + 1;
+          const sx = Math.round((H[0] * u + H[1] * v + H[2]) / w);
+          const sy = Math.round((H[3] * u + H[4] * v + H[5]) / w);
+          const dOff = (v * dstW + u) * 4;
+          if (sx >= 0 && sx < srcW && sy >= 0 && sy < srcH) {
+            const sOff = (sy * srcW + sx) * 4;
+            dData[dOff] = sData[sOff]; dData[dOff + 1] = sData[sOff + 1]; dData[dOff + 2] = sData[sOff + 2]; dData[dOff + 3] = 255;
+          } else {
+            dData[dOff] = dData[dOff + 1] = dData[dOff + 2] = 255; dData[dOff + 3] = 255;
+          }
+        }
+      }
+      return out;
+    }
+
+    // Unified Normalized Layout for all 3 parts inside warped (0..W, 0..H) sheet between the 4 corner centers
+    function computeFullOmrLayout(keys, W, H) {
+      const hasTN = keys.tn.length > 0;
+      const hasDS = keys.ds.length > 0;
+      const hasTLN = keys.tln.length > 0;
+
+      const padX = W * 0.045;
+      const topY = H * 0.13;
+      const botY = H * 0.94;
+      const innerW = W - padX * 2;
+      const topSectionH = hasTLN ? (botY - topY) * 0.40 : (botY - topY);
+
+      // Horizontal split of Top Section: TN on left, DS on right
+      const tnW = hasTN && hasDS ? innerW * 0.65 : (hasTN ? innerW : 0);
+      const dsX = hasTN ? padX + tnW + innerW * 0.03 : padX;
+      const dsW = hasDS ? (hasTN ? innerW * 0.32 : innerW) : 0;
+
+      const tnRects = [];
+      if (hasTN) {
+        const { perBand, bands } = getOmrStripBands(keys.tn.length);
+        const bandH = topSectionH / Math.max(1, bands);
+        const colW = tnW / Math.max(1, perBand);
+        const stepY = (bandH * 0.72) / 4;
+        const r = Math.min(colW * 0.28, stepY * 0.38);
+        for (let b = 0; b < bands; b++) {
+          const bTop = topY + b * bandH;
+          const cnt = Math.min(perBand, keys.tn.length - b * perBand);
+          for (let c = 0; c < cnt; c++) {
+            const qIdx = b * perBand + c;
+            const cx = padX + (c + 0.5) * colW;
+            const startY = bTop + bandH * 0.24;
+            tnRects.push({
+              qIdx, num: qIdx + 1, headerY: bTop + bandH * 0.15,
+              bubbles: ["A","B","C","D"].map((ch, bi) => ({ ch, cx, cy: startY + (bi + 0.5) * stepY, r }))
+            });
+          }
+        }
+      }
+
+      const dsRects = [];
+      if (hasDS) {
+        const colW = dsW / keys.ds.length;
+        const startY = topY + topSectionH * 0.24;
+        const stepY = (topSectionH * 0.72) / 4;
+        const r = Math.min(colW * 0.16, stepY * 0.36);
+        for (let i = 0; i < keys.ds.length; i++) {
+          const cLeft = dsX + i * colW;
+          const subs = ["a","b","c","d"].map((sub, si) => {
+            const cy = startY + (si + 0.5) * stepY;
+            return {
+              sub,
+              bubbles: [
+                { ch: "Đ", cx: cLeft + colW * 0.38, cy, r },
+                { ch: "S", cx: cLeft + colW * 0.74, cy, r }
+              ]
+            };
+          });
+          dsRects.push({ qIdx: i, num: i + 1, cx: cLeft + colW * 0.52, headerY: topY + topSectionH * 0.15, subs });
+        }
+      }
+
+      const tlnRects = [];
+      if (hasTLN) {
+        const tlnTop = topY + topSectionH + (botY - topY) * 0.05;
+        const tlnH = botY - tlnTop;
+        const blockW = innerW / keys.tln.length;
+        const headerH = tlnH * 0.12;
+        const gridTop = tlnTop + headerH;
+        const stepY = (tlnH - headerH) / TLN_ROWS.length;
+        const colStepX = (blockW * 0.84) / 4;
+        const r = Math.min(colStepX * 0.36, stepY * 0.38);
+        for (let i = 0; i < keys.tln.length; i++) {
+          const bLeft = padX + i * blockW + blockW * 0.08;
+          const cols = [0,1,2,3].map(ci => {
+            const cx = bLeft + (ci + 0.5) * colStepX;
+            return {
+              ci,
+              bubbles: TLN_ROWS.map((sym, ri) => ({ sym, cx, cy: gridTop + (ri + 0.5) * stepY, r }))
+            };
+          });
+          tlnRects.push({ qIdx: i, num: i + 1, bLeft, bWidth: blockW * 0.84, headerY: tlnTop + headerH * 0.65, cols });
+        }
+      }
+
+      return { tnRects, dsRects, tlnRects };
+    }
+
+    function measureBubbleDarkness(data, W, H, cx, cy, r) {
+      const rInt = Math.max(2, Math.floor(r * 0.74));
+      let dark = 0, total = 0;
+      for (let yy = -rInt; yy <= rInt; yy++) {
+        for (let xx = -rInt; xx <= rInt; xx++) {
+          if (xx * xx + yy * yy > rInt * rInt) continue;
+          const px = Math.round(cx + xx), py = Math.round(cy + yy);
+          if (px < 0 || py < 0 || px >= W || py >= H) continue;
+          const off = (py * W + px) * 4;
+          const lum = 0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2];
+          if (lum < 150) dark++;
+          total++;
+        }
+      }
+      return total ? (dark / total) * 100 : 0;
+    }
+
+    function analyzeOmrCanvas(imgSource) {
+      const variant = getScanTargetVariant();
+      const keys = getScanKeys(variant);
+      if (!keys.tn.length && !keys.ds.length && !keys.tln.length) {
+        showToast("Hãy sinh ít nhất 1 đề ở tab Ma trận trước khi quét!", "warn");
+        return;
+      }
+      state.scanLastImageSource = imgSource;
+
+      // 1. Draw raw image to offscreen buffer for 4-corner detection
+      const rawW = 880, rawH = 620;
+      const rawCanvas = document.createElement("canvas");
+      rawCanvas.width = rawW; rawCanvas.height = rawH;
+      const rawCtx = rawCanvas.getContext("2d", { willReadFrequently: true });
+      rawCtx.fillStyle = "#ffffff";
+      rawCtx.fillRect(0, 0, rawW, rawH);
+      const srcW = imgSource.videoWidth || imgSource.width || rawW;
+      const srcH = imgSource.videoHeight || imgSource.height || rawH;
+      const sc = Math.min(rawW / srcW, rawH / srcH);
+      const dw = srcW * sc, dh = srcH * sc;
+      rawCtx.drawImage(imgSource, (rawW - dw) / 2, (rawH - dh) / 2, dw, dh);
+      const rawImgData = rawCtx.getImageData(0, 0, rawW, rawH);
+
+      // 2. Detect 4 black corner markers & warp perspective!
+      const corners = detectFourBlackCorners(rawImgData.data, rawW, rawH);
+      const W = 900, H = keys.tln.length > 0 ? 580 : 340;
+      const canvas = document.getElementById("scanCanvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+      const statusEl = document.getElementById("scanCornerStatus");
+      statusEl.classList.remove("hidden");
+      let workingData;
+      if (corners) {
+        const warped = warpPerspective(rawImgData, rawW, rawH, corners, W, H);
+        ctx.putImageData(warped, 0, 0);
+        workingData = warped.data;
+        statusEl.className = "flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold";
+        statusEl.innerHTML = `<span>✓ Đã tự động bắt 4 cục đen định vị &amp; nắn phẳng phối cảnh!</span><span class="font-mono text-[11px]">900×${H}px</span>`;
+      } else {
+        // Fallback: crop center guide region
+        const fallbackCorners = [
+          { x: rawW * 0.08, y: rawH * 0.11 },
+          { x: rawW * 0.92, y: rawH * 0.11 },
+          { x: rawW * 0.92, y: rawH * 0.89 },
+          { x: rawW * 0.08, y: rawH * 0.89 }
+        ];
+        const warped = warpPerspective(rawImgData, rawW, rawH, fallbackCorners, W, H);
+        ctx.putImageData(warped, 0, 0);
+        workingData = warped.data;
+        statusEl.className = "flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-bold";
+        statusEl.innerHTML = `<span>⚠ Chưa thấy rõ đủ 4 cục đen — đang quét theo khung căn giữa</span><span>Căn rõ 4 góc</span>`;
+      }
+
+      canvas.classList.remove("hidden");
+      document.getElementById("scanPlaceholder").classList.add("hidden");
+
+      // Draw blue fiducial lock rings at 4 warped corners
+      [[6,6],[W-6,6],[W-6,H-6],[6,H-6]].forEach(([cx,cy]) => {
+        ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 3;
+        ctx.strokeRect(cx - 5, cy - 5, 10, 10);
+      });
+
+      const threshPct = Number(document.getElementById("scanThresholdSlider").value) || 32;
+      const layout = computeFullOmrLayout(keys, W, H);
+
+      // 3. Grade Phần I: Trắc nghiệm
+      const detTN = [];
+      layout.tnRects.forEach((row, idx) => {
+        const scores = row.bubbles.map(b => ({ ch: b.ch, b, ratio: measureBubbleDarkness(workingData, W, H, b.cx, b.cy, b.r) }));
+        const sorted = [...scores].sort((a, b) => b.ratio - a.ratio);
+        const chosen = (sorted[0].ratio >= threshPct && sorted[0].ratio > sorted[1].ratio + 5) ? sorted[0].ch : "";
+        detTN.push(chosen);
+        const correct = keys.tn[idx]?.correct || "A";
+        row.bubbles.forEach(b => {
+          if (b.ch === chosen && chosen === correct) {
+            ctx.strokeStyle = "#10b981"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r + 3, 0, Math.PI * 2); ctx.stroke();
+          } else if (b.ch === chosen && chosen !== correct) {
+            ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r + 3, 0, Math.PI * 2); ctx.stroke();
+          } else if (b.ch === correct && chosen !== correct) {
+            ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2; ctx.setLineDash([3,2]); ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r + 4, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          }
+        });
+      });
+
+      // 4. Grade Phần II: Đúng/Sai
+      const detDS = [];
+      layout.dsRects.forEach((qBlock, idx) => {
+        const correctStr = keys.ds[idx]?.correct || "ĐĐĐĐ";
+        const subRes = [];
+        qBlock.subs.forEach((sub, si) => {
+          const dScore = measureBubbleDarkness(workingData, W, H, sub.bubbles[0].cx, sub.bubbles[0].cy, sub.bubbles[0].r);
+          const sScore = measureBubbleDarkness(workingData, W, H, sub.bubbles[1].cx, sub.bubbles[1].cy, sub.bubbles[1].r);
+          let chosen = "";
+          if (dScore >= threshPct && dScore > sScore + 5) chosen = "Đ";
+          else if (sScore >= threshPct && sScore > dScore + 5) chosen = "S";
+          subRes.push(chosen);
+          const corr = correctStr[si] || "Đ";
+          sub.bubbles.forEach(b => {
+            if (b.ch === chosen && chosen === corr) {
+              ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r + 2.5, 0, Math.PI * 2); ctx.stroke();
+            } else if (b.ch === chosen && chosen !== corr) {
+              ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r + 2.5, 0, Math.PI * 2); ctx.stroke();
+            } else if (b.ch === corr && chosen !== corr) {
+              ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2; ctx.setLineDash([3,2]); ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r + 3.5, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+            }
+          });
+        });
+        detDS.push(subRes);
+      });
+
+      // 5. Grade Phần III: Trả lời ngắn
+      const detTLN = [];
+      layout.tlnRects.forEach((qBlock, idx) => {
+        let chars = "";
+        const corrStr = keys.tln[idx]?.correct || "";
+        const pickedBubbles = [];
+        qBlock.cols.forEach(col => {
+          const scores = col.bubbles.map(b => ({ sym: b.sym, b, ratio: measureBubbleDarkness(workingData, W, H, b.cx, b.cy, b.r) }));
+          const sorted = [...scores].sort((a, b) => b.ratio - a.ratio);
+          if (sorted[0].ratio >= threshPct && sorted[0].ratio > sorted[1].ratio + 6) {
+            chars += sorted[0].sym;
+            pickedBubbles.push(sorted[0].b);
+          }
+        });
+        detTLN.push(chars);
+        const ok = chars !== "" && normalizeNumAnswer(chars) === normalizeNumAnswer(corrStr);
+        pickedBubbles.forEach(b => {
+          ctx.strokeStyle = ok ? "#10b981" : "#ef4444"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r + 2, 0, Math.PI * 2); ctx.stroke();
+        });
+      });
+
+      state.scanDetectedAnswers = detTN;
+      state.scanDetectedDS = detDS;
+      state.scanDetectedTLN = detTLN;
+      renderScanResultDetails();
+      showToast(`Đã quét đủ 3 phần Mã đề ${variant.code}!`, "success");
+    }
+
+    function simulateOmrSheetAndScan() {
+      let variant = getScanTargetVariant();
+      if (!variant) {
+        applyFormatPreset("full_2025", true);
+        generateExamFromMatrix();
+        state.activeTab = "scan";
+        renderAll();
+        variant = getScanTargetVariant();
+      }
+      const keys = getScanKeys(variant);
+      if (!keys.tn.length && !keys.ds.length && !keys.tln.length) {
+        showToast("Đề hiện tại chưa có câu hỏi để chấm OMR.", "warn");
+        return;
+      }
+
+      // 1. Render a clean flat OMR sheet first
+      const W = 900, H = keys.tln.length > 0 ? 580 : 340;
+      const flat = document.createElement("canvas");
+      flat.width = W; flat.height = H;
+      const ctx = flat.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, W - 4, H - 4);
+
+      // 4 crisp black square fiducials centered at (14,14), (W-14,14), (W-14,H-14), (14,H-14)
+      const sq = 22;
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(3, 3, sq, sq);
+      ctx.fillRect(W - 3 - sq, 3, sq, sq);
+      ctx.fillRect(3, H - 3 - sq, sq, sq);
+      ctx.fillRect(W - 3 - sq, H - 3 - sq, sq, sq);
+
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 16px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`PHIẾU TÔ OMR CHUẨN 2025 – MÃ ĐỀ ${variant.code}`, W / 2, 34);
+
+      const layout = computeFullOmrLayout(keys, W, H);
+      const letters = ["A","B","C","D"];
+
+      // Fill TN bubbles (~85% correct)
+      layout.tnRects.forEach((row, idx) => {
+        const corr = keys.tn[idx].correct;
+        const pick = Math.random() < 0.85 ? corr : pickOne(letters.filter(x => x !== corr));
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Inter, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(String(row.num), row.bubbles[0].cx, row.headerY);
+        row.bubbles.forEach(b => {
+          ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r, 0, Math.PI * 2);
+          if (b.ch === pick) { ctx.fillStyle = "#111827"; ctx.fill(); }
+          else { ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.4; ctx.stroke(); ctx.fillStyle = "#64748b"; ctx.font = "bold 10px Inter, sans-serif"; ctx.fillText(b.ch, b.cx, b.cy + 3.5); }
+        });
+      });
+
+      // Fill Đ/S bubbles (~80% correct per ý)
+      layout.dsRects.forEach((qb, idx) => {
+        const corrStr = keys.ds[idx].correct;
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Inter, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`C${qb.num}`, qb.cx, qb.headerY);
+        qb.subs.forEach((sub, si) => {
+          const corr = corrStr[si] || "Đ";
+          const pick = Math.random() < 0.82 ? corr : (corr === "Đ" ? "S" : "Đ");
+          sub.bubbles.forEach(b => {
+            ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r, 0, Math.PI * 2);
+            if (b.ch === pick) { ctx.fillStyle = "#111827"; ctx.fill(); }
+            else { ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.3; ctx.stroke(); ctx.fillStyle = "#64748b"; ctx.font = "bold 9px Inter, sans-serif"; ctx.fillText(b.ch, b.cx, b.cy + 3); }
+          });
+        });
+      });
+
+      // Fill TLN bubbles (~80% correct)
+      layout.tlnRects.forEach((qb, idx) => {
+        const corr = String(keys.tln[idx].correct || "0").replace(".", ",").slice(0, 4);
+        const studentStr = Math.random() < 0.80 ? corr : String(randInt(10, 99));
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px Inter, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`TLN ${qb.num}`, qb.bLeft + qb.bWidth / 2, qb.headerY);
+        qb.cols.forEach((col, ci) => {
+          const targetChar = studentStr[ci] || "";
+          col.bubbles.forEach(b => {
+            ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r, 0, Math.PI * 2);
+            if (b.sym === targetChar) { ctx.fillStyle = "#111827"; ctx.fill(); }
+            else { ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.1; ctx.stroke(); ctx.fillStyle = "#64748b"; ctx.font = "bold 8px Inter, sans-serif"; ctx.fillText(b.sym, b.cx, b.cy + 2.8); }
+          });
+        });
+      });
+
+      // 2. Deliberately rotate & scale onto a simulated hand-held phone photo canvas (~6 deg tilt) to prove real 4-corner detection + warp!
+      const photo = document.createElement("canvas");
+      photo.width = 960; photo.height = 680;
+      const pCtx = photo.getContext("2d");
+      pCtx.fillStyle = "#cbd5e1"; // desk surface
+      pCtx.fillRect(0, 0, photo.width, photo.height);
+      pCtx.save();
+      pCtx.translate(photo.width / 2, photo.height / 2);
+      pCtx.rotate((Math.random() < 0.5 ? 1 : -1) * (4 + Math.random() * 4) * Math.PI / 180);
+      pCtx.scale(0.84, 0.84);
+      pCtx.drawImage(flat, -W / 2, -H / 2);
+      pCtx.restore();
+
+      stopScanCamera();
+      document.getElementById("scanStudentName").value = `Trần Bảo Ngọc (Chụp nghiêng mẫu)`;
+      analyzeOmrCanvas(photo);
+    }
+
+    function calcDsPoints(correctSubCount, maxPts) {
+      const ratios = [0, 0.1, 0.25, 0.5, 1.0];
+      return (ratios[Math.max(0, Math.min(4, correctSubCount))] || 0) * maxPts;
+    }
+
+    function renderScanResultDetails() {
+      const variant = getScanTargetVariant();
+      const keys = getScanKeys(variant);
+      const grid = document.getElementById("scanDetailGrid");
+      const totalItems = keys.tn.length + keys.ds.length + keys.tln.length;
+      const hasScanned = state.scanDetectedAnswers.length > 0 || state.scanDetectedDS.length > 0 || state.scanDetectedTLN.length > 0;
+
+      if (!totalItems || !hasScanned) {
+        document.getElementById("scanScoreBig").textContent = "--";
+        document.getElementById("scanCorrectRatio").textContent = totalItems ? `Sẵn sàng (${keys.tn.length} TN · ${keys.ds.length} Đ/S · ${keys.tln.length} TLN)` : "Chưa có đề";
+        grid.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Bấm <strong>Chấm thử phiếu mẫu</strong> (có xoay nghiêng mô phỏng chụp tay) hoặc <strong>Mở Camera sau</strong> để quét.</div>`;
+        state.scanCurrentScore = null;
+        return;
+      }
+
+      // Compute GDPT 2018 weights
+      let wTN = 0.25, wDS = 1.0, wTLN = 0.5;
+      if (keys.tn.length > 0 && keys.ds.length === 0 && keys.tln.length === 0) {
+        wTN = 10 / keys.tn.length;
+      } else if (keys.tn.length === 12 && keys.ds.length === 4 && keys.tln.length === 0) {
+        wTN = 0.5; wDS = 1.0;
+      } else {
+        const rawMax = keys.tn.length * wTN + keys.ds.length * wDS + keys.tln.length * wTLN;
+        if (rawMax > 0 && Math.abs(rawMax - 10) > 0.01) {
+          const factor = 10 / rawMax;
+          wTN *= factor; wDS *= factor; wTLN *= factor;
+        }
+      }
+
+      let scoreTotal = 0, tnRight = 0, dsFullRight = 0, tlnRight = 0;
+      let html = "";
+
+      if (keys.tn.length) {
+        const cells = keys.tn.map((k, idx) => {
+          const picked = state.scanDetectedAnswers[idx] || "";
+          const ok = picked === k.correct;
+          if (ok) { tnRight++; scoreTotal += wTN; }
+          return `<div class="p-1.5 rounded-lg border text-xs flex items-center justify-between gap-1 ${ok ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/70 border-rose-200"}">
+            <span class="font-bold text-slate-700">C${k.num}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" class="btn-override-omr px-1.5 py-0.5 rounded font-extrabold ${ok ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}" data-omr-idx="${idx}">${picked || "—"}</button>
+              ${!ok ? `<span class="text-[10px] font-bold text-blue-700">(${k.correct})</span>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+        html += `<div><div class="text-[11px] font-extrabold uppercase text-slate-600 mb-1">Phần I · Trắc nghiệm (${tnRight}/${keys.tn.length})</div><div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">${cells}</div></div>`;
+      }
+
+      if (keys.ds.length) {
+        const cards = keys.ds.map((k, idx) => {
+          const arr = state.scanDetectedDS[idx] || ["","","",""];
+          let subOk = 0;
+          const subsHtml = ["a","b","c","d"].map((sub, si) => {
+            const p = arr[si] || "";
+            const c = k.correct[si] || "Đ";
+            const ok = p === c;
+            if (ok) subOk++;
+            return `<button type="button" class="btn-override-ds px-1.5 py-0.5 rounded text-[11px] font-bold border ${ok ? "bg-emerald-600 text-white border-emerald-600" : "bg-rose-50 text-rose-700 border-rose-300"}" data-ds-q="${idx}" data-ds-s="${si}" title="Bấm đổi Đ/S">${sub}:${p || "—"}</button>`;
+          }).join("");
+          const pts = calcDsPoints(subOk, wDS);
+          scoreTotal += pts;
+          if (subOk === 4) dsFullRight++;
+          return `<div class="p-2 rounded-lg border border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-1.5 text-xs">
+            <span class="font-bold text-slate-800">Câu ${k.num} <span class="text-[10px] text-slate-500">(${k.correct})</span></span>
+            <div class="flex items-center gap-1">${subsHtml}</div>
+            <span class="font-extrabold text-indigo-700">+${pts.toFixed(2).replace(".",",")}đ</span>
+          </div>`;
+        }).join("");
+        html += `<div><div class="text-[11px] font-extrabold uppercase text-slate-600 mb-1">Phần II · Đúng/Sai (thang lũy tiến 0,1–0,25–0,5–1,0)</div><div class="space-y-1.5">${cards}</div></div>`;
+      }
+
+      if (keys.tln.length) {
+        const rows = keys.tln.map((k, idx) => {
+          const val = state.scanDetectedTLN[idx] || "";
+          const ok = val !== "" && normalizeNumAnswer(val) === normalizeNumAnswer(k.correct);
+          if (ok) { tlnRight++; scoreTotal += wTLN; }
+          return `<div class="p-1.5 rounded-lg border text-xs flex items-center justify-between gap-1.5 ${ok ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/70 border-rose-200"}">
+            <span class="font-bold text-slate-700 shrink-0">C${k.num}</span>
+            <input type="text" value="${escHtml(val)}" data-tln-idx="${idx}" class="inp-override-tln w-16 px-1.5 py-0.5 text-center rounded border border-slate-300 bg-white font-mono font-bold text-slate-900" />
+            <span class="text-[10px] font-bold ${ok ? "text-emerald-700" : "text-blue-700"} shrink-0">ĐA: ${escHtml(k.correct)}</span>
+          </div>`;
+        }).join("");
+        html += `<div><div class="text-[11px] font-extrabold uppercase text-slate-600 mb-1">Phần III · Trả lời ngắn (${tlnRight}/${keys.tln.length})</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${rows}</div></div>`;
+      }
+
+      grid.innerHTML = html;
+      const finalScore = Math.round(scoreTotal * 100) / 100;
+      state.scanCurrentScore = {
+        correct: tnRight + dsFullRight + tlnRight,
+        total: totalItems,
+        score: finalScore,
+        summary: `${keys.tn.length ? `TN ${tnRight}/${keys.tn.length}` : ""}${keys.ds.length ? ` · Đ/S ${dsFullRight}/${keys.ds.length}` : ""}${keys.tln.length ? ` · TLN ${tlnRight}/${keys.tln.length}` : ""}`.replace(/^ · /, "")
+      };
+      document.getElementById("scanScoreBig").textContent = finalScore.toFixed(2).replace(".", ",");
+      document.getElementById("scanCorrectRatio").textContent = state.scanCurrentScore.summary;
+    }
+
+    function renderScanGradebook() {
+      document.getElementById("scanGradebookCount").textContent = state.scanGradebook.length;
+      const body = document.getElementById("scanGradebookBody");
+      if (!state.scanGradebook.length) {
+        body.innerHTML = `<tr><td colspan="6" class="px-3 py-5 text-center text-slate-400">Chưa có bài nào được lưu vào bảng điểm.</td></tr>`;
+        return;
+      }
+      body.innerHTML = state.scanGradebook.map((row, i) => `<tr>
+        <td class="px-2.5 py-2 text-slate-500">${i + 1}</td>
+        <td class="px-2.5 py-2 font-semibold text-slate-800">${escHtml(row.name)}</td>
+        <td class="px-2 py-2 text-center font-mono font-bold text-indigo-700">${escHtml(row.code)}</td>
+        <td class="px-2 py-2 text-center text-[11px]">${escHtml(row.summary || `${row.correct}/${row.total}`)}</td>
+        <td class="px-2.5 py-2 text-center font-extrabold text-emerald-700">${Number(row.score).toFixed(2).replace(".", ",")}</td>
+        <td class="px-2 py-2 text-right"><button type="button" class="btn-del-grade text-rose-500 hover:text-rose-700 font-bold" data-grade-id="${escHtml(row.id)}">✕</button></td>
+      </tr>`).join("");
+    }
+
+    async function startScanCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Trình duyệt chưa hỗ trợ Camera trực tiếp — hãy dùng nút Tải ảnh phiếu tô!", "warn");
+        return;
+      }
+      try {
+        stopScanCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+        state.scanStream = stream;
+        const vid = document.getElementById("scanVideo");
+        vid.srcObject = stream;
+        vid.classList.remove("hidden");
+        document.getElementById("scanCanvas").classList.add("hidden");
+        document.getElementById("scanPlaceholder").classList.add("hidden");
+        document.getElementById("scanGuideOverlay").classList.remove("hidden");
+        document.getElementById("btnCaptureScan").classList.remove("hidden");
+        document.getElementById("btnStopCamera").classList.remove("hidden");
+      } catch (err) {
+        showToast("Không mở được Camera (kiểm tra quyền Camera hoặc dùng nút Tải ảnh phiếu tô).", "warn");
+      }
+    }
+
+    function stopScanCamera() {
+      if (state.scanStream) {
+        state.scanStream.getTracks().forEach(t => t.stop());
+        state.scanStream = null;
+      }
+      const vid = document.getElementById("scanVideo");
+      if (vid) { vid.srcObject = null; vid.classList.add("hidden"); }
+      document.getElementById("scanGuideOverlay").classList.add("hidden");
+      document.getElementById("btnCaptureScan").classList.add("hidden");
+      document.getElementById("btnStopCamera").classList.add("hidden");
     }
 
     // =========================================================================
@@ -2196,7 +3683,7 @@ function doPost(e) {
       document.querySelectorAll(".exam-mode-btn").forEach(btn => {
         btn.addEventListener("click", () => { state.examViewMode = btn.dataset.examMode; renderExamView(); });
       });
-      ["examSchoolInput","examTitleInput","examTimeInput","examCodeInput","toggleExamAnswers","toggleExamLevelTags","toggleMcqOneRow"].forEach(id => {
+      ["examSchoolInput","examTitleInput","examTimeInput","examCodeInput","toggleExamAnswers","toggleExamLevelTags","toggleMcqOneRow","toggleOmrSheet"].forEach(id => {
         document.getElementById(id).addEventListener("input", renderExamView);
         document.getElementById(id).addEventListener("change", renderExamView);
       });
@@ -2220,10 +3707,7 @@ function doPost(e) {
           const q = qMap.get(it.id);
           return q ? buildExamItem(q, true) : it;
         });
-        state.examItemsB = shuffleArray(state.examItems).map(it => {
-          const q = qMap.get(it.id);
-          return q ? buildExamItem(q, true) : it;
-        });
+        buildExamVariantsFromBase(state.examCodeCount, state.examMultiMode);
         saveState();
         renderExamView();
         showToast("Đã đảo thứ tự câu hỏi và các phương án A-B-C-D!", "success");
@@ -2244,34 +3728,86 @@ function doPost(e) {
           renderExamView();
         }
       });
-      document.getElementById("btnClearExam").addEventListener("click", () => { state.examItems = []; saveState(); renderAll(); });
+      document.getElementById("btnClearExam").addEventListener("click", () => { state.examItems = []; state.examVariants = []; saveState(); renderAll(); });
+
+      // Multi-code controls in Matrix & Exam tabs
+      document.querySelectorAll(".code-count-preset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.examCodeCount = Number(btn.dataset.codePreset);
+          document.getElementById("matrixCodeCountInput").value = state.examCodeCount;
+          renderMatrixView();
+        });
+      });
+      document.getElementById("matrixCodeCountInput").addEventListener("input", e => {
+        state.examCodeCount = Math.max(1, Math.min(24, parseInt(e.target.value, 10) || 1));
+        document.querySelectorAll(".code-count-preset").forEach(btn => {
+          const active = Number(btn.dataset.codePreset) === Number(state.examCodeCount);
+          btn.className = `code-count-preset px-2.5 py-1 rounded-lg border font-bold transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"}`;
+        });
+      });
+      document.getElementById("matrixMultiModeSelect").addEventListener("change", e => {
+        state.examMultiMode = e.target.value;
+      });
+      document.getElementById("examMultiModeSelect").addEventListener("change", e => {
+        state.examMultiMode = e.target.value;
+        document.getElementById("matrixMultiModeSelect").value = state.examMultiMode;
+      });
+      document.getElementById("btnBuildMultiCodes").addEventListener("click", () => {
+        const count = Math.max(1, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || 1));
+        const mode = document.getElementById("examMultiModeSelect").value || state.examMultiMode;
+        if (!state.examItems.length && mode !== "parametric") { showToast("Hãy sinh đề từ Ma trận trước!", "warn"); return; }
+        state.activeExamVariantIdx = "ALL";
+        buildExamVariantsFromBase(count, mode);
+        saveState();
+        renderExamView();
+        showToast(
+          mode === "parametric"
+            ? `Đã tự sinh ${count} mã đề ĐỔI SỐ mới (${state.examVariants.map(v => v.code).join(", ")})!`
+            : `Đã tạo bộ ${count} mã đề (${state.examVariants.map(v => v.code).join(", ")})!`,
+          "success"
+        );
+      });
+      document.getElementById("examCodeTabsBar").addEventListener("click", e => {
+        const tab = e.target.closest(".exam-variant-tab");
+        if (!tab) return;
+        const val = tab.dataset.variantIdx;
+        state.activeExamVariantIdx = val === "ALL" ? "ALL" : Number(val);
+        renderExamView();
+      });
       document.getElementById("btnPrintExam").addEventListener("click", () => window.print());
       document.getElementById("btnExportWord").addEventListener("click", exportExamToWord);
       document.getElementById("btnCopyExamLatex").addEventListener("click", () => {
-        const groups = getExamGrouped();
-        if (!groups.length) { showToast("Đề đang trống!", "warn"); return; }
-        let out = `% ${document.getElementById("examTitleInput").value} (Mã đề ${document.getElementById("examCodeInput").value})\n\n`;
-        groups.forEach(g => {
-          out += `% ${g.type.partTitle}\n`;
-          g.entries.forEach(({ item, q }) => {
-            const opts = item.shuffledOptions || (q.DapAn ? q.DapAn.split("||").map(s => s.trim()).filter(Boolean) : []);
-            const ans = item.correctKey || q.DapAnDung;
-            out += `\\begin{ex} % ${q.ID} [${q.MucDo}]\n${q.CauHoi}\n`;
-            if (q.Loai === "trac_nghiem" && opts.length === 4) {
-              const cChar = String(ans).trim().charAt(0).toUpperCase();
-              const labels = ["A","B","C","D"];
-              out += `\\choice\n` + opts.map((o, i) => `{${labels[i] === cChar ? "\\True " : ""}${o.replace(/^[A-D][\.\)]\s*/,"")}}`).join("\n") + "\n";
-            } else if (q.Loai === "dung_sai" && opts.length === 4) {
-              const tf = normalizeTrueFalseKey(ans);
-              out += `\\choiceTF\n` + opts.map((o, i) => `{${tf[i] === "Đ" ? "\\True " : ""}${o.replace(/^[a-d][\.\)]\s*/i,"")}}`).join("\n") + "\n";
-            } else if (q.Loai === "tra_loi_ngan") {
-              out += `\\shortans{${ans}}\n`;
-            }
-            if (q.LoiGiai) out += `\\loigiai{\n${q.LoiGiai}\n}\n`;
-            out += `\\end{ex}\n\n`;
+        const allVars = getActiveExamVariants();
+        if (!allVars.length) { showToast("Đề đang trống!", "warn"); return; }
+        const list = state.activeExamVariantIdx === "ALL" ? allVars : [allVars[state.activeExamVariantIdx] || allVars[0]];
+        let out = "";
+        list.forEach(v => {
+          const groups = getExamGroupedFor(v.items);
+          out += `% ========================================================\n`;
+          out += `% ${document.getElementById("examTitleInput").value} - MÃ ĐỀ ${v.code}\n`;
+          out += `% ========================================================\n\n`;
+          groups.forEach(g => {
+            out += `% ${g.type.partTitle}\n`;
+            g.entries.forEach(({ item, q }) => {
+              const opts = item.shuffledOptions || (q.DapAn ? q.DapAn.split("||").map(s => s.trim()).filter(Boolean) : []);
+              const ans = item.correctKey || q.DapAnDung;
+              out += `\\begin{ex} % ${q.ID} [${q.MucDo}]\n${q.CauHoi}\n`;
+              if (q.Loai === "trac_nghiem" && opts.length === 4) {
+                const cChar = String(ans).trim().charAt(0).toUpperCase();
+                const labels = ["A","B","C","D"];
+                out += `\\choice\n` + opts.map((o, i) => `{${labels[i] === cChar ? "\\True " : ""}${o.replace(/^[A-D][\.\)]\s*/,"")}}`).join("\n") + "\n";
+              } else if (q.Loai === "dung_sai" && opts.length === 4) {
+                const tf = normalizeTrueFalseKey(ans);
+                out += `\\choiceTF\n` + opts.map((o, i) => `{${tf[i] === "Đ" ? "\\True " : ""}${o.replace(/^[a-d][\.\)]\s*/i,"")}}`).join("\n") + "\n";
+              } else if (q.Loai === "tra_loi_ngan") {
+                out += `\\shortans{${ans}}\n`;
+              }
+              if (q.LoiGiai) out += `\\loigiai{\n${q.LoiGiai}\n}\n`;
+              out += `\\end{ex}\n\n`;
+            });
           });
         });
-        copyText(out, "Đã sao chép đề chuẩn LaTeX (ex_test)!");
+        copyText(out, `Đã sao chép ${list.length} mã đề chuẩn LaTeX (ex_test)!`);
       });
 
       // Bank view
@@ -2382,6 +3918,106 @@ function doPost(e) {
           e.target.value = "";
         };
         r.readAsText(file, "UTF-8");
+      });
+
+
+      // OMR Scanner & Gradebook events
+      document.getElementById("scanCodeSelect").addEventListener("change", e => {
+        state.scanSelectedCode = e.target.value;
+        if (state.scanLastImageSource) analyzeOmrCanvas(state.scanLastImageSource);
+        else renderScanResultDetails();
+      });
+      document.getElementById("btnStartCamera").addEventListener("click", startScanCamera);
+      document.getElementById("btnStopCamera").addEventListener("click", stopScanCamera);
+      document.getElementById("btnCaptureScan").addEventListener("click", () => {
+        const vid = document.getElementById("scanVideo");
+        if (!vid || vid.classList.contains("hidden")) return;
+        analyzeOmrCanvas(vid);
+        stopScanCamera();
+      });
+      document.getElementById("scanImageUpload").addEventListener("change", e => {
+        const file = e.target.files[0]; if (!file) return;
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          stopScanCamera();
+          analyzeOmrCanvas(img);
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+        e.target.value = "";
+      });
+      document.getElementById("btnSimOmrDemo").addEventListener("click", simulateOmrSheetAndScan);
+      document.getElementById("scanThresholdSlider").addEventListener("input", e => {
+        document.getElementById("scanThresholdVal").textContent = `${e.target.value}%`;
+      });
+      document.getElementById("btnReanalyzeScan").addEventListener("click", () => {
+        if (state.scanLastImageSource) analyzeOmrCanvas(state.scanLastImageSource);
+        else showToast("Chưa có ảnh phiếu tô để quét lại.", "info");
+      });
+      document.getElementById("scanDetailGrid").addEventListener("click", e => {
+        const btn = e.target.closest(".btn-override-omr");
+        if (btn) {
+          const idx = Number(btn.dataset.omrIdx);
+          const cycle = ["A", "B", "C", "D", ""];
+          const cur = state.scanDetectedAnswers[idx] || "";
+          state.scanDetectedAnswers[idx] = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
+          renderScanResultDetails();
+          return;
+        }
+        const dsBtn = e.target.closest(".btn-override-ds");
+        if (dsBtn) {
+          const qi = Number(dsBtn.dataset.dsQ), si = Number(dsBtn.dataset.dsS);
+          if (!state.scanDetectedDS[qi]) state.scanDetectedDS[qi] = ["","","",""];
+          const cur = state.scanDetectedDS[qi][si] || "";
+          state.scanDetectedDS[qi][si] = cur === "Đ" ? "S" : (cur === "S" ? "" : "Đ");
+          renderScanResultDetails();
+        }
+      });
+      document.getElementById("scanDetailGrid").addEventListener("change", e => {
+        const inp = e.target.closest(".inp-override-tln");
+        if (!inp) return;
+        state.scanDetectedTLN[Number(inp.dataset.tlnIdx)] = inp.value.trim();
+        renderScanResultDetails();
+      });
+      document.getElementById("btnSaveScanScore").addEventListener("click", () => {
+        if (!state.scanCurrentScore) { showToast("Chưa có kết quả quét để lưu!", "warn"); return; }
+        const variant = getScanTargetVariant();
+        const name = document.getElementById("scanStudentName").value.trim() || `Học sinh #${state.scanGradebook.length + 1}`;
+        state.scanGradebook.unshift({
+          id: String(Date.now()),
+          name,
+          code: variant ? variant.code : state.scanSelectedCode,
+          correct: state.scanCurrentScore.correct,
+          total: state.scanCurrentScore.total,
+          score: state.scanCurrentScore.score,
+          summary: state.scanCurrentScore.summary
+        });
+        document.getElementById("scanStudentName").value = "";
+        saveState();
+        renderScanGradebook();
+        showToast(`Đã lưu điểm ${state.scanCurrentScore.score} cho ${name}!`, "success");
+      });
+      document.getElementById("scanGradebookBody").addEventListener("click", e => {
+        const btn = e.target.closest(".btn-del-grade");
+        if (!btn) return;
+        state.scanGradebook = state.scanGradebook.filter(r => r.id !== btn.dataset.gradeId);
+        saveState();
+        renderScanGradebook();
+      });
+      document.getElementById("btnClearGradebook").addEventListener("click", () => {
+        state.scanGradebook = [];
+        saveState();
+        renderScanGradebook();
+      });
+      document.getElementById("btnExportGradesCSV").addEventListener("click", () => {
+        if (!state.scanGradebook.length) { showToast("Bảng điểm đang trống!", "warn"); return; }
+        const rows = [["STT","HoTen_SBD","MaDe","SoCauDung","TongSoCau","Diem"], ...state.scanGradebook.map((r, i) => [i+1, r.name, r.code, r.correct, r.total, r.score])];
+        const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        const a = document.createElement("a"); a.href = url; a.download = "BangDiem_QuetOMR_HK2.csv"; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Đã xuất bảng điểm CSV mở bằng Excel!", "success");
       });
 
       // Modal
