@@ -19,15 +19,32 @@
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .exam-serif { font-family: 'Times New Roman', Times, serif; }
+    .mcq-row-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem 0.75rem; }
+    .mcq-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1.25rem; }
+    @media (max-width: 640px) {
+      .mcq-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .a4-two-up-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .a4-two-up-col { padding: 0 12px; font-size: 11.5px; line-height: 1.38; }
+    .a4-two-up-col:first-child { padding-left: 0; border-right: 1px dashed #94a3b8; }
+    .a4-two-up-col:last-child { padding-right: 0; }
+    .a4-two-up-col .katex { font-size: 0.96em; }
+    .a4-two-up-col .mcq-row-4 { gap: 0.15rem 0.45rem; }
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
       .no-print { display: none !important; }
       main { padding: 0 !important; max-width: 100% !important; }
-      #examPaperContainer { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      #examPaperContainer { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
       .exam-q-block { break-inside: avoid; page-break-inside: avoid; }
       .page-break-before { break-before: page; page-break-before: always; }
+      .mcq-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      .a4-two-up-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; width: 100% !important; }
+      .a4-two-up-col { font-size: 10pt !important; line-height: 1.3 !important; padding: 0 8mm !important; }
+      .a4-two-up-col:first-child { padding-left: 0 !important; border-right: 1px dashed #64748b !important; }
+      .a4-two-up-col:last-child { padding-right: 0 !important; }
     }
   </style>
+  <style id="dynamicPrintPageStyle">@page { size: A4 portrait; margin: 12mm; }</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -351,7 +368,11 @@
             </label>
             <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
               <input id="toggleExamLevelTags" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600" />
-              <span>Hiện nhãn Mức độ / Mã dạng</span>
+              <span>Nhãn Mức độ</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer" title="Xếp 4 phương án A, B, C, D trên cùng 1 dòng cho gọn khi in">
+              <input id="toggleMcqOneRow" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600" />
+              <span>TN 4 đáp án / 1 dòng</span>
             </label>
           </div>
 
@@ -379,6 +400,26 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Print Layout Bar: 1 đề/A4 vs 2 đề/A4 tiết kiệm giấy -->
+      <div class="no-print bg-indigo-50/70 rounded-2xl border border-indigo-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+            <i data-lucide="columns-2" class="w-4 h-4 text-indigo-600"></i> Khổ giấy in A4:
+          </span>
+          <div class="inline-flex rounded-xl bg-white p-1 border border-indigo-200 text-xs font-bold">
+            <button type="button" id="btnLayout1Up" class="layout-mode-btn px-3 py-1 rounded-lg transition">1 đề / 1 tờ A4 (Dọc)</button>
+            <button type="button" id="btnLayout2Up" class="layout-mode-btn px-3 py-1 rounded-lg transition">2 đề / 1 tờ A4 (Ngang · Tiết kiệm giấy)</button>
+          </div>
+          <div id="twoUpSubOptions" class="hidden flex items-center gap-2 text-xs">
+            <select id="twoUpVariantSelect" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white font-semibold text-indigo-900">
+              <option value="different">2 mã đề khác nhau (trộn sẵn chống nhìn bài)</option>
+              <option value="same">2 bản giống nhau (cắt đôi phát 2 HS)</option>
+            </select>
+          </div>
+        </div>
+        <div id="printLayoutHint" class="text-xs text-indigo-700 font-medium">4 phương án TN xếp gọn trên 1 dòng · Tự đặt khổ giấy khi bấm In / PDF</div>
       </div>
 
       <!-- Collapsible Matrix Summary of Current Exam -->
@@ -874,7 +915,10 @@ function doPost(e) {
       matrixActivePreset: "full_2025",
       // Exam state
       examItems: [], // array of { id, shuffledOptions: [...]|null, correctKey: "..." }
+      examItemsB: [], // second variant for 2-up A4 different-code printing
       examViewMode: "key", // "paper" | "key" | "solution"
+      examLayoutMode: "1up", // "1up" | "2up"
+      examTwoUpVariant: "different", // "different" | "same"
       showExamMatrixSummary: false
     };
 
@@ -1398,6 +1442,7 @@ function doPost(e) {
       }
 
       state.examItems = pickedQs.map(q => buildExamItem(q, doShuffleChoices));
+      state.examItemsB = shuffleArray(pickedQs).map(q => buildExamItem(q, true));
 
       // Auto-title based on scope
       const selectedCodes = [...state.matrixSelectedLessons];
@@ -1436,13 +1481,30 @@ function doPost(e) {
     // =========================================================================
     // 6. EXAM PREVIEW RENDERING (CHUẨN ĐỀ THI + BẢNG ĐÁP ÁN 2 HÀNG + ĐỔI CÂU LẺ)
     // =========================================================================
-    function getExamGrouped() {
+    function getExamGroupedFor(items) {
       const qMap = new Map(state.questions.map(q => [q.ID, q]));
-      const valid = state.examItems.map(it => ({ item: it, q: qMap.get(it.id) })).filter(x => x.q);
+      const valid = (items || []).map(it => ({ item: it, q: qMap.get(it.id) })).filter(x => x.q);
       return TYPES.map(t => ({
         type: t,
         entries: valid.filter(x => x.q.Loai === t.key)
       })).filter(g => g.entries.length > 0);
+    }
+
+    function getExamGrouped() {
+      return getExamGroupedFor(state.examItems);
+    }
+
+    function ensureExamItemsB() {
+      if (state.examItemsB.length === state.examItems.length && state.examItems.length > 0) return;
+      const qMap = new Map(state.questions.map(q => [q.ID, q]));
+      const qs = state.examItems.map(it => qMap.get(it.id)).filter(Boolean);
+      state.examItemsB = shuffleArray(qs).map(q => buildExamItem(q, true));
+    }
+
+    function computeSecondCode(codeStr) {
+      const n = parseInt(codeStr, 10);
+      if (!isNaN(n)) return String(n + 1);
+      return codeStr + "B";
     }
 
     function renderExamMatrixSummary(groups) {
@@ -1483,40 +1545,127 @@ function doPost(e) {
       </div>`;
     }
 
-    function renderAnswerKeyTables(groups) {
+    function renderAnswerKeyTables(groups, codeStr, addPageBreak = true) {
       const blocks = groups.filter(g => g.type.key !== "tu_luan").map(g => {
         const cols = g.entries.map((entry, idx) => {
           let val = entry.item.correctKey || entry.q.DapAnDung || "—";
           if (g.type.key === "dung_sai") val = normalizeTrueFalseKey(val);
           return { num: idx + 1, val };
         });
-        // Chunk into rows of max 12 columns for clean A4 print
         const chunkSize = g.type.key === "trac_nghiem" ? 10 : 6;
         let tablesHtml = "";
         for (let i = 0; i < cols.length; i += chunkSize) {
           const slice = cols.slice(i, i + chunkSize);
           tablesHtml += `<table class="w-full text-xs border-collapse border border-slate-400 mb-2">
             <thead><tr class="bg-slate-100">
-              <th class="border border-slate-400 px-2 py-1.5 text-left font-bold w-16">Câu</th>
-              ${slice.map(c => `<th class="border border-slate-400 px-2 py-1.5 text-center font-bold">${c.num}</th>`).join("")}
+              <th class="border border-slate-400 px-2 py-1 text-left font-bold w-14">Câu</th>
+              ${slice.map(c => `<th class="border border-slate-400 px-1.5 py-1 text-center font-bold">${c.num}</th>`).join("")}
             </tr></thead>
             <tbody><tr>
-              <td class="border border-slate-400 px-2 py-1.5 font-bold bg-slate-50">Đáp án</td>
-              ${slice.map(c => `<td class="border border-slate-400 px-2 py-1.5 text-center font-bold text-indigo-700">${escHtml(c.val)}</td>`).join("")}
+              <td class="border border-slate-400 px-2 py-1 font-bold bg-slate-50">Đáp án</td>
+              ${slice.map(c => `<td class="border border-slate-400 px-1.5 py-1 text-center font-bold text-indigo-700">${escHtml(c.val)}</td>`).join("")}
             </tr></tbody>
           </table>`;
         }
-        return `<div class="space-y-1.5">
+        return `<div class="space-y-1">
           <div class="text-xs font-extrabold uppercase text-slate-800">${g.type.partTitle}</div>
           ${tablesHtml}
         </div>`;
       }).join("");
 
-      return `<div class="page-break-before mt-10 pt-6 border-t-2 border-dashed border-slate-300 space-y-4">
+      return `<div class="${addPageBreak ? "page-break-before mt-8 pt-5 border-t-2 border-dashed border-slate-300" : "mt-5 pt-4 border-t border-slate-300"} space-y-3">
         <div class="text-center">
-          <h3 class="text-base font-extrabold uppercase text-slate-900">BẢNG ĐÁP ÁN – MÃ ĐỀ ${escHtml(document.getElementById("examCodeInput").value)}</h3>
+          <h3 class="text-sm sm:text-base font-extrabold uppercase text-slate-900">BẢNG ĐÁP ÁN – MÃ ĐỀ ${escHtml(codeStr)}</h3>
         </div>
         ${blocks}
+      </div>`;
+    }
+
+    function buildSinglePaperHtml(groups, optsCfg) {
+      const { school, title, timeStr, code, inlineAns, showTags, showSolutions, mcqOneRow, compact, allowActions } = optsCfg;
+      const totalQ = groups.reduce((s, g) => s + g.entries.length, 0);
+      const mcqGridClass = mcqOneRow ? "mcq-row-4" : "mcq-row-2";
+
+      let partsHtml = "";
+      groups.forEach(g => {
+        const hint = g.type.partHint.replace("{N}", String(g.entries.length));
+        partsHtml += `<div class="${compact ? "mt-2.5 space-y-1.5" : "mt-5 space-y-2.5"}">
+          <div class="border-b border-slate-300 pb-0.5">
+            <div class="font-extrabold ${compact ? "text-xs" : "text-sm sm:text-base"} text-slate-900 uppercase">${g.type.partTitle}</div>
+            ${compact ? "" : `<div class="text-xs italic text-slate-600">${hint}</div>`}
+          </div>`;
+
+        g.entries.forEach(({ item, q }, idx) => {
+          const qNum = idx + 1;
+          const dangTag = extractMaDang(q);
+          const ansKey = item.correctKey || q.DapAnDung;
+          const opts = item.shuffledOptions || (q.DapAn ? q.DapAn.split("||").map(s => s.trim()).filter(Boolean) : []);
+          const imgs = q.HinhAnh ? q.HinhAnh.split("||").map(s => s.trim()).filter(Boolean) : [];
+
+          let optsHtml = "";
+          if (q.Loai === "trac_nghiem" && opts.length) {
+            const correctChar = String(ansKey || "").trim().charAt(0).toUpperCase();
+            optsHtml = `<div class="${mcqGridClass} ${compact ? "mt-0.5 pl-1" : "mt-1 pl-2"}">
+              ${opts.map((o, i) => {
+                const lbl = ["A","B","C","D"][i];
+                const isRight = inlineAns && lbl === correctChar;
+                return `<div class="${isRight ? "font-bold text-emerald-700 underline decoration-emerald-500" : "text-slate-900"}">${escHtml(o)}</div>`;
+              }).join("")}
+            </div>`;
+          } else if (q.Loai === "dung_sai" && opts.length) {
+            const tfStr = normalizeTrueFalseKey(ansKey);
+            optsHtml = `<div class="space-y-0.5 ${compact ? "mt-0.5 pl-2" : "mt-1.5 pl-3"}">
+              ${opts.map((o, i) => {
+                const mark = inlineAns && tfStr[i] ? `<span class="ml-1 px-1 py-0.2 rounded text-[10px] font-bold ${tfStr[i] === "Đ" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${tfStr[i] === "Đ" ? "Đúng" : "Sai"}</span>` : "";
+                return `<div class="text-slate-900">${escHtml(o)}${mark}</div>`;
+              }).join("")}
+            </div>`;
+          } else if (q.Loai === "tra_loi_ngan" && inlineAns) {
+            optsHtml = `<div class="mt-1 pl-2 text-xs font-bold text-emerald-700">Đáp số: ${escHtml(ansKey)}</div>`;
+          }
+
+          const imgsHtml = imgs.length ? `<div class="flex flex-wrap gap-2 my-1.5 justify-center">${imgs.map(u => `<img src="${escHtml(u)}" alt="Hình minh họa" class="${compact ? "max-h-32" : "max-h-52"} max-w-full h-auto rounded border border-slate-200" />`).join("")}</div>` : "";
+          const solHtml = showSolutions && q.LoiGiai ? `<div class="mt-1.5 p-2 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs text-slate-800"><strong class="text-emerald-800">Lời giải:</strong> ${escHtml(q.LoiGiai)}</div>` : "";
+
+          partsHtml += `<div class="exam-q-block group relative rounded-lg ${compact ? "py-0.5" : "p-1.5 -mx-1.5 hover:bg-slate-50/80"} transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="${compact ? "text-[11.5px] leading-snug" : "text-sm sm:text-[15px] leading-relaxed"} text-slate-900 flex-1">
+                <strong class="text-slate-900">Câu ${qNum}.</strong>
+                ${showTags && !compact ? `<span class="no-print inline-flex items-center gap-1 mx-1 align-middle"><span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${levelBadgeClass(q.MucDo)}">${escHtml(q.MucDo)}</span>${dangTag ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600">${escHtml(dangTag)}</span>` : ""}</span>` : ""}
+                <span>${escHtml(q.CauHoi)}</span>
+              </div>
+              ${allowActions ? `<div class="no-print opacity-0 group-hover:opacity-100 transition flex items-center gap-1 shrink-0">
+                <button type="button" class="btn-swap-exam px-2 py-0.5 rounded-md border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-[11px] font-bold" data-swap-exam="${escHtml(q.ID)}" title="Đổi sang câu khác cùng dạng & mức độ">Đổi câu</button>
+                <button type="button" class="btn-remove-exam p-1 rounded-md border border-rose-200 bg-white hover:bg-rose-50 text-rose-600" data-remove-exam="${escHtml(q.ID)}" title="Bỏ câu này"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+              </div>` : ""}
+            </div>
+            ${imgsHtml}
+            ${optsHtml}
+            ${solHtml}
+          </div>`;
+        });
+        partsHtml += `</div>`;
+      });
+
+      return `<div class="exam-serif">
+        <div class="grid grid-cols-12 gap-2 border-b-2 border-slate-900 ${compact ? "pb-2" : "pb-3"} text-center">
+          <div class="col-span-5">
+            <div class="font-bold ${compact ? "text-[11px]" : "text-sm"} uppercase">${escHtml(school)}</div>
+            <div class="font-extrabold ${compact ? "text-[11px]" : "text-sm"} uppercase">TỔ TOÁN</div>
+            <div class="${compact ? "text-[10px]" : "text-xs"} italic">(${totalQ} câu)</div>
+          </div>
+          <div class="col-span-7">
+            <div class="font-extrabold ${compact ? "text-[11px]" : "text-sm sm:text-base"} uppercase">${escHtml(title)}</div>
+            <div class="${compact ? "text-[10.5px]" : "text-xs sm:text-sm"} font-semibold">Thời gian: ${escHtml(timeStr)}</div>
+            <div class="inline-block mt-1 px-2.5 py-0.5 border border-slate-900 font-extrabold ${compact ? "text-[10.5px]" : "text-xs sm:text-sm"}">MÃ ĐỀ: ${escHtml(code)}</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 ${compact ? "text-[11px] py-1" : "text-xs sm:text-sm py-2"} border-b border-slate-200">
+          <div>Họ và tên: ......................................................</div>
+          <div>Lớp: .............</div>
+        </div>
+        ${partsHtml}
+        <div class="text-center font-bold ${compact ? "text-[11px] mt-3" : "text-sm mt-6"} tracking-widest">---------- HẾT ----------</div>
       </div>`;
     }
 
@@ -1527,11 +1676,30 @@ function doPost(e) {
         btn.className = `exam-mode-btn px-3 py-1.5 rounded-lg transition ${active ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
       });
 
-      const container = document.getElementById("examPaperContainer");
-      const groups = getExamGrouped();
-      renderExamMatrixSummary(groups);
+      // Layout buttons (1-up vs 2-up A4)
+      const is2Up = state.examLayoutMode === "2up";
+      document.getElementById("btnLayout1Up").className = `layout-mode-btn px-3 py-1 rounded-lg transition ${!is2Up ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
+      document.getElementById("btnLayout2Up").className = `layout-mode-btn px-3 py-1 rounded-lg transition ${is2Up ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
+      document.getElementById("twoUpSubOptions").classList.toggle("hidden", !is2Up);
+      document.getElementById("twoUpVariantSelect").value = state.examTwoUpVariant;
 
-      if (!groups.length) {
+      // Dynamic @page orientation for printing
+      const pageStyle = document.getElementById("dynamicPrintPageStyle");
+      if (pageStyle) {
+        pageStyle.textContent = is2Up
+          ? "@page { size: A4 landscape; margin: 7mm; }"
+          : "@page { size: A4 portrait; margin: 12mm; }";
+      }
+
+      const container = document.getElementById("examPaperContainer");
+      container.className = is2Up
+        ? "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 max-w-7xl mx-auto"
+        : "bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 max-w-4xl mx-auto";
+
+      const groupsA = getExamGroupedFor(state.examItems);
+      renderExamMatrixSummary(groupsA);
+
+      if (!groupsA.length) {
         container.innerHTML = `<div class="text-center py-16 space-y-3">
           <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto"><i data-lucide="file-plus-2" class="w-7 h-7"></i></div>
           <div class="text-base font-bold text-slate-800">Chưa có đề kiểm tra nào được sinh</div>
@@ -1547,97 +1715,51 @@ function doPost(e) {
       const school = document.getElementById("examSchoolInput").value.trim() || "TRƯỜNG THPT";
       const title = document.getElementById("examTitleInput").value.trim() || "ĐỀ KIỂM TRA HỌC KỲ II";
       const timeStr = document.getElementById("examTimeInput").value.trim() || "90 phút";
-      const code = document.getElementById("examCodeInput").value.trim() || "121";
+      const codeA = document.getElementById("examCodeInput").value.trim() || "121";
       const inlineAns = document.getElementById("toggleExamAnswers").checked || state.examViewMode === "solution";
       const showTags = document.getElementById("toggleExamLevelTags").checked;
+      const mcqOneRow = document.getElementById("toggleMcqOneRow").checked;
       const showKeyTable = state.examViewMode === "key" || state.examViewMode === "solution";
       const showSolutions = state.examViewMode === "solution";
 
-      let partsHtml = "";
-      groups.forEach(g => {
-        const hint = g.type.partHint.replace("{N}", String(g.entries.length));
-        partsHtml += `<div class="mt-6 space-y-4">
-          <div class="border-b border-slate-300 pb-1">
-            <div class="font-extrabold text-sm sm:text-base text-slate-900 uppercase">${g.type.partTitle}</div>
-            <div class="text-xs italic text-slate-600">${hint}</div>
-          </div>`;
-
-        g.entries.forEach(({ item, q }, idx) => {
-          const qNum = idx + 1;
-          const dangTag = extractMaDang(q);
-          const ansKey = item.correctKey || q.DapAnDung;
-          const opts = item.shuffledOptions || (q.DapAn ? q.DapAn.split("||").map(s => s.trim()).filter(Boolean) : []);
-          const imgs = q.HinhAnh ? q.HinhAnh.split("||").map(s => s.trim()).filter(Boolean) : [];
-
-          let optsHtml = "";
-          if (q.Loai === "trac_nghiem" && opts.length) {
-            const correctChar = String(ansKey || "").trim().charAt(0).toUpperCase();
-            optsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mt-2 pl-2">
-              ${opts.map((o, i) => {
-                const lbl = ["A","B","C","D"][i];
-                const isRight = inlineAns && lbl === correctChar;
-                return `<div class="${isRight ? "font-bold text-emerald-700 underline decoration-emerald-500" : "text-slate-800"}">${escHtml(o)}</div>`;
-              }).join("")}
-            </div>`;
-          } else if (q.Loai === "dung_sai" && opts.length) {
-            const tfStr = normalizeTrueFalseKey(ansKey);
-            optsHtml = `<div class="space-y-1 mt-2 pl-3">
-              ${opts.map((o, i) => {
-                const mark = inlineAns && tfStr[i] ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[11px] font-bold ${tfStr[i] === "Đ" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${tfStr[i] === "Đ" ? "Đúng" : "Sai"}</span>` : "";
-                return `<div class="text-slate-800">${escHtml(o)}${mark}</div>`;
-              }).join("")}
-            </div>`;
-          } else if (q.Loai === "tra_loi_ngan" && inlineAns) {
-            optsHtml = `<div class="mt-1.5 pl-2 text-xs font-bold text-emerald-700">Đáp số: ${escHtml(ansKey)}</div>`;
-          }
-
-          const imgsHtml = imgs.length ? `<div class="flex flex-wrap gap-3 my-2.5 justify-center">${imgs.map(u => `<img src="${escHtml(u)}" alt="Hình minh họa" class="max-h-56 max-w-full h-auto rounded-lg border border-slate-200" />`).join("")}</div>` : "";
-          const solHtml = showSolutions && q.LoiGiai ? `<div class="mt-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs sm:text-sm text-slate-800"><strong class="text-emerald-800">Lời giải:</strong> ${escHtml(q.LoiGiai)}</div>` : "";
-
-          partsHtml += `<div class="exam-q-block group relative rounded-xl p-2 -mx-2 hover:bg-slate-50/80 transition">
-            <div class="flex items-start justify-between gap-2">
-              <div class="text-sm sm:text-[15px] leading-relaxed text-slate-900 flex-1">
-                <strong class="text-slate-900">Câu ${qNum}.</strong>
-                ${showTags ? `<span class="no-print inline-flex items-center gap-1 mx-1 align-middle"><span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${levelBadgeClass(q.MucDo)}">${escHtml(q.MucDo)}</span>${dangTag ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600">${escHtml(dangTag)}</span>` : ""}</span>` : ""}
-                <span>${escHtml(q.CauHoi)}</span>
-              </div>
-              <div class="no-print opacity-0 group-hover:opacity-100 transition flex items-center gap-1 shrink-0">
-                <button type="button" class="btn-swap-exam px-2 py-1 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-[11px] font-bold" data-swap-exam="${escHtml(q.ID)}" title="Đổi sang câu khác cùng dạng & mức độ">Đổi câu</button>
-                <button type="button" class="btn-remove-exam p-1 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600" data-remove-exam="${escHtml(q.ID)}" title="Bỏ câu này"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-            ${imgsHtml}
-            ${optsHtml}
-            ${solHtml}
-          </div>`;
+      if (!is2Up) {
+        const paperHtml = buildSinglePaperHtml(groupsA, {
+          school, title, timeStr, code: codeA, inlineAns, showTags, showSolutions, mcqOneRow, compact: false, allowActions: true
         });
-        partsHtml += `</div>`;
-      });
+        const keyHtml = showKeyTable ? renderAnswerKeyTables(groupsA, codeA, true) : "";
+        container.innerHTML = paperHtml + keyHtml;
+      } else {
+        const useDiff = state.examTwoUpVariant === "different";
+        if (useDiff) ensureExamItemsB();
+        const groupsB = useDiff ? getExamGroupedFor(state.examItemsB) : groupsA;
+        const codeB = useDiff ? computeSecondCode(codeA) : codeA;
 
-      const keyTableHtml = showKeyTable ? renderAnswerKeyTables(groups) : "";
+        const colA = buildSinglePaperHtml(groupsA, {
+          school, title, timeStr, code: codeA, inlineAns, showTags: false, showSolutions, mcqOneRow, compact: true, allowActions: false
+        });
+        const colB = buildSinglePaperHtml(groupsB, {
+          school, title, timeStr, code: codeB, inlineAns, showTags: false, showSolutions, mcqOneRow, compact: true, allowActions: false
+        });
 
-      container.innerHTML = `
-        <div class="exam-serif">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 border-b-2 border-slate-900 pb-4 text-center">
-            <div class="sm:col-span-5">
-              <div class="font-bold text-sm uppercase">${escHtml(school)}</div>
-              <div class="font-extrabold text-sm uppercase">TỔ TOÁN</div>
-              <div class="text-xs italic mt-1">Đề kiểm tra gồm ${groups.reduce((s,g)=>s+g.entries.length,0)} câu</div>
-            </div>
-            <div class="sm:col-span-7">
-              <div class="font-extrabold text-sm sm:text-base uppercase">${escHtml(title)}</div>
-              <div class="text-xs sm:text-sm font-semibold mt-0.5">Thời gian làm bài: ${escHtml(timeStr)}</div>
-              <div class="inline-block mt-1.5 px-3 py-0.5 border-2 border-slate-900 font-extrabold text-xs sm:text-sm">MÃ ĐỀ: ${escHtml(code)}</div>
-            </div>
+        let keys2Up = "";
+        if (showKeyTable) {
+          keys2Up = `<div class="page-break-before mt-8 pt-5 border-t-2 border-dashed border-slate-300 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>${renderAnswerKeyTables(groupsA, codeA, false)}</div>
+            <div>${renderAnswerKeyTables(groupsB, codeB, false)}</div>
+          </div>`;
+        }
+
+        container.innerHTML = `
+          <div class="no-print mb-3 flex items-center justify-between text-xs text-slate-500">
+            <span>Xem trước bản in <strong>2 đề / 1 tờ A4 ngang</strong> (đường nét đứt ở giữa để cắt đôi)</span>
+            <span class="font-bold text-indigo-700">${useDiff ? `Mã ${escHtml(codeA)} (trái) · Mã ${escHtml(codeB)} (phải)` : `2 bản giống nhau · Mã ${escHtml(codeA)}`}</span>
           </div>
-          <div class="flex flex-wrap justify-between gap-2 text-xs sm:text-sm py-2.5 border-b border-slate-200">
-            <div>Họ và tên thí sinh: ........................................................................</div>
-            <div>Số báo danh: ..............................</div>
+          <div class="a4-two-up-grid">
+            <div class="a4-two-up-col">${colA}</div>
+            <div class="a4-two-up-col">${colB}</div>
           </div>
-          ${partsHtml}
-          <div class="text-center font-bold text-sm mt-8 tracking-widest">---------- HẾT ----------</div>
-          ${keyTableHtml}
-        </div>`;
+          ${keys2Up}`;
+      }
 
       renderMathIn(container);
       lucide.createIcons();
@@ -1680,8 +1802,9 @@ function doPost(e) {
       clone.querySelectorAll(".no-print").forEach(el => el.remove());
       const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head><meta charset="utf-8"><title>Đề kiểm tra</title>
-        <style>body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.45;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #333;padding:4px 8px;text-align:center;}</style>
-        </head><body>${clone.innerHTML}</body></html>`;
+        <style>body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.35;} .mcq-row-4{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:12px;} .mcq-row-4>div{width:24%;display:inline-block;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #333;padding:4px 8px;text-align:center;}</style>
+          <style id="dynamicPrintPageStyle">@page { size: A4 portrait; margin: 12mm; }</style>
+</head><body>${clone.innerHTML}</body></html>`;
       const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2073,15 +2196,31 @@ function doPost(e) {
       document.querySelectorAll(".exam-mode-btn").forEach(btn => {
         btn.addEventListener("click", () => { state.examViewMode = btn.dataset.examMode; renderExamView(); });
       });
-      ["examSchoolInput","examTitleInput","examTimeInput","examCodeInput","toggleExamAnswers","toggleExamLevelTags"].forEach(id => {
+      ["examSchoolInput","examTitleInput","examTimeInput","examCodeInput","toggleExamAnswers","toggleExamLevelTags","toggleMcqOneRow"].forEach(id => {
         document.getElementById(id).addEventListener("input", renderExamView);
         document.getElementById(id).addEventListener("change", renderExamView);
+      });
+      document.getElementById("btnLayout1Up").addEventListener("click", () => { state.examLayoutMode = "1up"; renderExamView(); });
+      document.getElementById("btnLayout2Up").addEventListener("click", () => {
+        state.examLayoutMode = "2up";
+        ensureExamItemsB();
+        renderExamView();
+        showToast("Đã bật chế độ in 2 đề / 1 tờ A4 ngang (tiết kiệm giấy)!", "success");
+      });
+      document.getElementById("twoUpVariantSelect").addEventListener("change", e => {
+        state.examTwoUpVariant = e.target.value;
+        if (state.examTwoUpVariant === "different") ensureExamItemsB();
+        renderExamView();
       });
       document.getElementById("btnRegenerateExam").addEventListener("click", generateExamFromMatrix);
       document.getElementById("btnShuffleExam").addEventListener("click", () => {
         if (!state.examItems.length) { showToast("Đề đang trống!", "warn"); return; }
         const qMap = new Map(state.questions.map(q => [q.ID, q]));
         state.examItems = shuffleArray(state.examItems).map(it => {
+          const q = qMap.get(it.id);
+          return q ? buildExamItem(q, true) : it;
+        });
+        state.examItemsB = shuffleArray(state.examItems).map(it => {
           const q = qMap.get(it.id);
           return q ? buildExamItem(q, true) : it;
         });
