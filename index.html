@@ -4053,16 +4053,22 @@ function doPost(e) {
         </div>`;
       }
 
-      return `<div class="h-full px-2.5 py-1.5 border border-slate-800 rounded relative bg-white exam-q-block flex flex-col justify-between">
-        <div class="absolute top-1 left-1 w-2.5 h-2.5 bg-black"></div>
-        <div class="absolute top-1 right-1 w-2.5 h-2.5 bg-black"></div>
-        <div class="absolute bottom-1 left-1 w-2.5 h-2.5 bg-black"></div>
-        <div class="absolute bottom-1 right-1 w-2.5 h-2.5 bg-black"></div>
-        <div class="flex items-center justify-between text-[8px] font-bold uppercase text-slate-700 px-2.5 mb-1">
+      const mkCorner = compact ? "w-[13px] h-[13px]" : "w-[16px] h-[16px]";
+      const mkMid = compact ? "w-[11px] h-[11px]" : "w-[13px] h-[13px]";
+      const mkStyle = "-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#000;";
+      return `<div class="h-full px-4 py-2 border border-slate-800 rounded relative bg-white exam-q-block flex flex-col justify-between">
+        <!-- 6 mốc định vị đen tuyền có vùng trắng bảo vệ (4 góc lớn + 2 mốc giữa cạnh trên/dưới) -->
+        <div class="absolute top-1 left-1 p-[2px] bg-white"><div class="${mkCorner}" style="${mkStyle}"></div></div>
+        <div class="absolute top-1 right-1 p-[2px] bg-white"><div class="${mkCorner}" style="${mkStyle}"></div></div>
+        <div class="absolute bottom-1 left-1 p-[2px] bg-white"><div class="${mkCorner}" style="${mkStyle}"></div></div>
+        <div class="absolute bottom-1 right-1 p-[2px] bg-white"><div class="${mkCorner}" style="${mkStyle}"></div></div>
+        <div class="absolute top-1 left-1/2 -translate-x-1/2 p-[2px] bg-white"><div class="${mkMid}" style="${mkStyle}"></div></div>
+        <div class="absolute bottom-1 left-1/2 -translate-x-1/2 p-[2px] bg-white"><div class="${mkMid}" style="${mkStyle}"></div></div>
+        <div class="flex items-center justify-between text-[8px] font-bold uppercase text-slate-700 px-3 pt-1 mb-1">
           <span>${blankCode ? "PHIẾU TÔ ĐÁP ÁN (HS TỰ TÔ MÃ ĐỀ)" : "PHIẾU TÔ ĐÁP ÁN (TÔ SẴN MÃ ĐỀ)"}</span>
           <span>${blankCode ? "MÃ ĐỀ: ______" : "MÃ ĐỀ: " + escHtml(codeStr)}</span>
         </div>
-        <div class="px-2 pb-1">
+        <div class="px-2 pb-2">
           <div class="flex items-start justify-between gap-2">
             <!-- Khối MÃ ĐỀ 3 chữ số tự động tô đen sẵn theo mã đề -->
             <div class="shrink-0 border border-slate-300 rounded px-1.5 py-0.5 bg-slate-50/40">
@@ -5109,84 +5115,173 @@ function doPost(e) {
 
     // --- 4-CORNER BLACK FIDUCIAL DETECTOR ---
     function detectFourBlackCorners(imgData, W, H) {
-      // Build grayscale integral image for ultra-fast box darkness queries
+      // Adaptive Local-Contrast 6-Marker Fiducial Detector (4 corners + 2 top/bottom midpoint anchors)
       const gray = new Uint8Array(W * H);
-      let lumSum = 0;
       for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
-        const l = Math.round(0.299 * imgData[p] + 0.587 * imgData[p + 1] + 0.114 * imgData[p + 2]);
-        gray[i] = l;
-        lumSum += l;
+        gray[i] = Math.round(0.299 * imgData[p] + 0.587 * imgData[p + 1] + 0.114 * imgData[p + 2]);
       }
-      const meanLum = lumSum / gray.length;
-      const darkThresh = Math.min(115, Math.max(55, meanLum * 0.52));
 
-      const integ = new Int32Array((W + 1) * (H + 1));
+      // Fast luminance integral image for O(1) local box average queries
+      const lumInteg = new Float64Array((W + 1) * (H + 1));
       for (let y = 0; y < H; y++) {
         let rowSum = 0;
         const yOff = y * W;
         const iOff = (y + 1) * (W + 1);
         const pOff = y * (W + 1);
         for (let x = 0; x < W; x++) {
-          rowSum += gray[yOff + x] < darkThresh ? 1 : 0;
-          integ[iOff + x + 1] = integ[pOff + x + 1] + rowSum;
+          rowSum += gray[yOff + x];
+          lumInteg[iOff + x + 1] = lumInteg[pOff + x + 1] + rowSum;
         }
       }
-      function darkInRect(x0, y0, x1, y1) {
+      function sumRect(x0, y0, x1, y1) {
         x0 = Math.max(0, Math.min(W, x0)); x1 = Math.max(0, Math.min(W, x1));
         y0 = Math.max(0, Math.min(H, y0)); y1 = Math.max(0, Math.min(H, y1));
         if (x1 <= x0 || y1 <= y0) return 0;
-        return integ[y1 * (W + 1) + x1] - integ[y0 * (W + 1) + x1] - integ[y1 * (W + 1) + x0] + integ[y0 * (W + 1) + x0];
+        return lumInteg[y1 * (W + 1) + x1] - lumInteg[y0 * (W + 1) + x1] - lumInteg[y1 * (W + 1) + x0] + lumInteg[y0 * (W + 1) + x0];
+      }
+      function meanRect(x0, y0, x1, y1) {
+        x0 = Math.max(0, Math.min(W, x0)); x1 = Math.max(0, Math.min(W, x1));
+        y0 = Math.max(0, Math.min(H, y0)); y1 = Math.max(0, Math.min(H, y1));
+        const area = (x1 - x0) * (y1 - y0);
+        return area > 0 ? sumRect(x0, y0, x1, y1) / area : 255;
       }
 
-      // Search each quadrant for a dense dark square marker surrounded by lighter margin
+      // Evaluate local dark square surrounded by bright quiet-zone ring at (x, y) with side sz
+      function scoreSquareMarker(x, y, sz) {
+        const half = Math.floor(sz / 2);
+        const pad = Math.max(3, Math.round(sz * 0.65));
+        if (x - half - pad < 1 || x + half + pad >= W - 1 || y - half - pad < 1 || y + half + pad >= H - 1) return null;
+        const innerArea = (2 * half) * (2 * half);
+        const outerArea = (2 * (half + pad)) * (2 * (half + pad));
+        const innerSum = sumRect(x - half, y - half, x + half, y + half);
+        const outerSum = sumRect(x - half - pad, y - half - pad, x + half + pad, y + half + pad);
+        const innerLum = innerSum / innerArea;
+        if (innerLum > 125) return null;
+        const ringLum = (outerSum - innerSum) / Math.max(1, outerArea - innerArea);
+        const contrast = ringLum - innerLum;
+        if (contrast < 36 || ringLum < 95) return null;
+        // Verify solid square (all 4 sub-quadrants of the inner box must be dark, rejecting thin borders/text)
+        const qThresh = innerLum + contrast * 0.42;
+        if (meanRect(x - half, y - half, x, y) > qThresh) return null;
+        if (meanRect(x, y - half, x + half, y) > qThresh) return null;
+        if (meanRect(x - half, y, x, y + half) > qThresh) return null;
+        if (meanRect(x, y, x + half, y + half) > qThresh) return null;
+        return { x, y, sz, innerLum, ringLum, contrast };
+      }
+
+      // Multi-scale scan across 4 quadrants (supports small distant markers 6px up to close-up 32px)
       const halfW = Math.floor(W / 2), halfH = Math.floor(H / 2);
       const quadrants = [
-        { name: "TL", xMin: 8, xMax: halfW - 20, yMin: 8, yMax: halfH - 20, targetX: 0, targetY: 0 },
-        { name: "TR", xMin: halfW + 20, xMax: W - 8, yMin: 8, yMax: halfH - 20, targetX: W, targetY: 0 },
-        { name: "BR", xMin: halfW + 20, xMax: W - 8, yMin: halfH + 20, yMax: H - 8, targetX: W, targetY: H },
-        { name: "BL", xMin: 8, xMax: halfW - 20, yMin: halfH + 20, yMax: H - 8, targetX: 0, targetY: H }
+        { name: "TL", xMin: 6, xMax: halfW + 24, yMin: 6, yMax: halfH + 16 },
+        { name: "TR", xMin: halfW - 24, xMax: W - 6, yMin: 6, yMax: halfH + 16 },
+        { name: "BR", xMin: halfW - 24, xMax: W - 6, yMin: halfH - 16, yMax: H - 6 },
+        { name: "BL", xMin: 6, xMax: halfW + 24, yMin: halfH - 16, yMax: H - 6 }
       ];
+      const sizes = [6, 9, 13, 18, 24, 32];
+      const quadCandidates = [];
 
-      const sizes = [14, 18, 22, 28];
-      const found = [];
       for (const q of quadrants) {
-        let best = null;
+        const rawCands = [];
         for (const sz of sizes) {
-          const half = Math.floor(sz / 2);
-          const area = sz * sz;
-          for (let y = q.yMin + half; y <= q.yMax - half; y += 3) {
-            for (let x = q.xMin + half; x <= q.xMax - half; x += 3) {
-              const innerDark = darkInRect(x - half, y - half, x + half, y + half) / area;
-              if (innerDark < 0.72) continue;
-              const pad = Math.floor(sz * 0.65);
-              const outerTotal = (sz + 2 * pad) * (sz + 2 * pad) - area;
-              const outerDark = (darkInRect(x - half - pad, y - half - pad, x + half + pad, y + half + pad) - innerDark * area) / Math.max(1, outerTotal);
-              if (outerDark > 0.35) continue;
-              // Prefer dark, crisp isolated square closest to outer corner
-              const dist = Math.hypot(x - q.targetX, y - q.targetY) / Math.hypot(W, H);
-              const score = innerDark * 2.0 - outerDark * 1.6 - dist * 0.85;
-              if (!best || score > best.score) best = { x, y, sz, score };
+          const step = sz <= 10 ? 2 : 3;
+          const margin = Math.floor(sz / 2) + Math.max(3, Math.round(sz * 0.65));
+          for (let y = Math.max(q.yMin, margin + 1); y <= Math.min(q.yMax, H - margin - 2); y += step) {
+            const yOff = y * W;
+            for (let x = Math.max(q.xMin, margin + 1); x <= Math.min(q.xMax, W - margin - 2); x += step) {
+              if (gray[yOff + x] > 130) continue;
+              const m = scoreSquareMarker(x, y, sz);
+              if (m) rawCands.push(m);
             }
           }
         }
-        if (!best) return null;
-        // Refine centroid around best marker
-        const r = Math.floor(best.sz * 0.7);
-        let sx = 0, sy = 0, cnt = 0;
-        for (let yy = Math.max(0, best.y - r); yy < Math.min(H, best.y + r); yy++) {
-          for (let xx = Math.max(0, best.x - r); xx < Math.min(W, best.x + r); xx++) {
-            if (gray[yy * W + xx] < darkThresh) { sx += xx; sy += yy; cnt++; }
+        // Non-maximum suppression: keep top 6 spatially distinct candidates per quadrant
+        rawCands.sort((a, b) => (b.contrast * (1 + Math.min(b.sz, 24) * 0.015)) - (a.contrast * (1 + Math.min(a.sz, 24) * 0.015)));
+        const top = [];
+        for (const c of rawCands) {
+          if (top.every(t => Math.hypot(t.x - c.x, t.y - c.y) > Math.max(14, c.sz * 1.2))) {
+            top.push(c);
+            if (top.length >= 6) break;
           }
         }
-        found.push(cnt > 10 ? { x: sx / cnt, y: sy / cnt } : { x: best.x, y: best.y });
+        if (!top.length) return null;
+        quadCandidates.push(top);
       }
-      // Sanity check quadrilateral geometry
-      const topW = Math.hypot(found[1].x - found[0].x, found[1].y - found[0].y);
-      const botW = Math.hypot(found[2].x - found[3].x, found[2].y - found[3].y);
-      const leftH = Math.hypot(found[3].x - found[0].x, found[3].y - found[0].y);
-      const rightH = Math.hypot(found[2].x - found[1].x, found[2].y - found[1].y);
-      if (topW < W * 0.25 || botW < W * 0.25 || leftH < H * 0.2 || rightH < H * 0.2) return null;
-      return found; // [TL, TR, BR, BL]
+
+      // Helper: check if a midpoint anchor marker exists near (mx, my)
+      function hasMidpointMarkerNear(mx, my, estSz) {
+        const searchR = Math.max(8, Math.round(estSz * 1.1));
+        const trySz = Math.max(6, Math.round(estSz * 0.82));
+        for (let dy = -searchR; dy <= searchR; dy += 2) {
+          for (let dx = -searchR; dx <= searchR; dx += 2) {
+            const m = scoreSquareMarker(Math.round(mx + dx), Math.round(my + dy), trySz);
+            if (m && m.contrast >= 32) return true;
+          }
+        }
+        return false;
+      }
+
+      // Evaluate all valid 4-corner combinations and pick highest-confidence quadrilateral
+      let bestQuad = null;
+      let bestQuadScore = -Infinity;
+      let bestMidCount = 0;
+
+      for (const tl of quadCandidates[0]) {
+        for (const tr of quadCandidates[1]) {
+          if (tr.x - tl.x < W * 0.22) continue;
+          if (Math.abs(tr.y - tl.y) > (tr.x - tl.x) * 0.35) continue;
+          for (const br of quadCandidates[2]) {
+            if (br.y - tr.y < H * 0.16) continue;
+            for (const bl of quadCandidates[3]) {
+              if (br.x - bl.x < W * 0.22 || bl.y - tl.y < H * 0.16) continue;
+              const topW = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+              const botW = Math.hypot(br.x - bl.x, br.y - bl.y);
+              const leftH = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+              const rightH = Math.hypot(br.x - tr.x, br.y - tr.y);
+              const wRatio = Math.min(topW, botW) / Math.max(topW, botW);
+              const hRatio = Math.min(leftH, rightH) / Math.max(leftH, rightH);
+              if (wRatio < 0.72 || hRatio < 0.72) continue;
+              const minSz = Math.min(tl.sz, tr.sz, br.sz, bl.sz);
+              const maxSz = Math.max(tl.sz, tr.sz, br.sz, bl.sz);
+              if (minSz / maxSz < 0.5) continue;
+
+              const avgContrast = (tl.contrast + tr.contrast + br.contrast + bl.contrast) / 4;
+              const avgSz = (tl.sz + tr.sz + br.sz + bl.sz) / 4;
+              const aspect = ((topW + botW) / 2) / Math.max(1, (leftH + rightH) / 2);
+              if (aspect < 0.8 || aspect > 4.2) continue;
+
+              // Bonus for 2 midpoint anchors (6-marker sheet!)
+              let midBonus = 0;
+              let midCnt = 0;
+              if (hasMidpointMarkerNear((tl.x + tr.x) / 2, (tl.y + tr.y) / 2, avgSz)) { midBonus += 48; midCnt++; }
+              if (hasMidpointMarkerNear((bl.x + br.x) / 2, (bl.y + br.y) / 2, avgSz)) { midBonus += 48; midCnt++; }
+
+              const areaFrac = ((topW + botW) * (leftH + rightH)) / (4 * W * H);
+              const qScore = avgContrast * 1.4 + wRatio * 35 + hRatio * 35 + (minSz / maxSz) * 20 + Math.min(0.6, areaFrac) * 40 + midBonus;
+              if (qScore > bestQuadScore) {
+                bestQuadScore = qScore;
+                bestQuad = [tl, tr, br, bl];
+                bestMidCount = midCnt;
+              }
+            }
+          }
+        }
+      }
+      if (!bestQuad) return null;
+
+      // Sub-pixel centroid refinement for each of the 4 locked corners using local threshold
+      const refined = bestQuad.map(pt => {
+        const r = Math.max(4, Math.floor(pt.sz * 0.72));
+        const locThresh = (pt.innerLum + pt.ringLum) * 0.5;
+        let sx = 0, sy = 0, cnt = 0;
+        for (let yy = Math.max(0, pt.y - r); yy <= Math.min(H - 1, pt.y + r); yy++) {
+          for (let xx = Math.max(0, pt.x - r); xx <= Math.min(W - 1, pt.x + r); xx++) {
+            if (gray[yy * W + xx] < locThresh) { sx += xx; sy += yy; cnt++; }
+          }
+        }
+        return cnt >= 6 ? { x: sx / cnt, y: sy / cnt } : { x: pt.x, y: pt.y };
+      });
+      refined.midCount = bestMidCount;
+      return refined; // [TL, TR, BR, BL] + .midCount (0..2)
     }
 
     // Solve 8x8 linear system for Homography mapping dst(u,v) -> src(x,y)
@@ -5354,20 +5449,39 @@ function doPost(e) {
     }
 
     function measureBubbleDarkness(data, W, H, cx, cy, r) {
-      const rInt = Math.max(2, Math.floor(r * 0.74));
-      let dark = 0, total = 0;
-      for (let yy = -rInt; yy <= rInt; yy++) {
-        for (let xx = -rInt; xx <= rInt; xx++) {
-          if (xx * xx + yy * yy > rInt * rInt) continue;
-          const px = Math.round(cx + xx), py = Math.round(cy + yy);
-          if (px < 0 || py < 0 || px >= W || py >= H) continue;
-          const off = (py * W + px) * 4;
-          const lum = 0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2];
-          if (lum < 150) dark++;
-          total++;
+      const rInt = Math.max(2, Math.floor(r * 0.72));
+      const rBgIn = Math.max(rInt + 2, Math.floor(r * 1.25));
+      const rBgOut = Math.max(rBgIn + 2, Math.floor(r * 1.75));
+      let innerSum = 0, innerCnt = 0;
+      const bgSamples = [];
+
+      for (let yy = -rBgOut; yy <= rBgOut; yy++) {
+        const py = Math.round(cy + yy);
+        if (py < 0 || py >= H) continue;
+        for (let xx = -rBgOut; xx <= rBgOut; xx++) {
+          const px = Math.round(cx + xx);
+          if (px < 0 || px >= W) continue;
+          const d2 = xx * xx + yy * yy;
+          if (d2 <= rInt * rInt) {
+            const off = (py * W + px) * 4;
+            innerSum += 0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2];
+            innerCnt++;
+          } else if (d2 >= rBgIn * rBgIn && d2 <= rBgOut * rBgOut && ((xx + yy) & 1) === 0) {
+            const off = (py * W + px) * 4;
+            bgSamples.push(0.299 * data[off] + 0.587 * data[off + 1] + 0.114 * data[off + 2]);
+          }
         }
       }
-      return total ? (dark / total) * 100 : 0;
+      if (!innerCnt) return 0;
+      const innerLum = innerSum / innerCnt;
+      // Local white-paper reference = 75th percentile of surrounding ring luminance
+      let bgLum = 220;
+      if (bgSamples.length >= 6) {
+        bgSamples.sort((a, b) => a - b);
+        bgLum = bgSamples[Math.floor(bgSamples.length * 0.75)];
+      }
+      const relDrop = (bgLum - innerLum) / Math.max(45, bgLum);
+      return Math.max(0, Math.min(100, relDrop * 135));
     }
 
     function analyzeOmrCanvas(imgSource) {
@@ -5408,7 +5522,7 @@ function doPost(e) {
         ctx.putImageData(warped, 0, 0);
         workingData = warped.data;
         statusEl.className = "flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold";
-        statusEl.innerHTML = `<span>✓ Đã tự động bắt 4 cục đen định vị &amp; nắn phẳng phối cảnh!</span><span class="font-mono text-[11px]">900×${H}px</span>`;
+        const totalLocked = 4 + (corners.midCount || 0); statusEl.innerHTML = `<span>✓ Đã khóa chuẩn ${totalLocked}/${totalLocked >= 6 ? 6 : 4} mốc định vị &amp; nắn phẳng!</span><span class="font-mono text-[11px]">900×${H}px</span>`;
       } else {
         // Fallback: crop center guide region
         const fallbackCorners = [
