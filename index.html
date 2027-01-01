@@ -78,7 +78,7 @@
           <span id="examBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-indigo-600 text-white font-bold">0</span>
         </button>
         <button data-tab="scan" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="scan-line" class="w-4 h-4"></i> Quét OMR
+          <i data-lucide="scan-line" class="w-4 h-4"></i> CHẤM BÀI BẰNG ĐIỆN THOẠI
         </button>
         <button data-tab="bank" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
           <i data-lucide="database" class="w-4 h-4"></i> Kho đề
@@ -115,7 +115,7 @@
         <i data-lucide="database" class="w-4 h-4"></i> Kho câu hỏi
       </button>
       <button data-tab="scan" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
-        <i data-lucide="scan-line" class="w-4 h-4"></i> Quét đáp án OMR
+        <i data-lucide="scan-line" class="w-4 h-4"></i> CHẤM BÀI BẰNG ĐIỆN THOẠI
       </button>
       <button data-tab="sync" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
         <i data-lucide="cloud" class="w-4 h-4"></i> Kết nối Sheet
@@ -443,7 +443,7 @@
               <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-black tracking-wide">BƯỚC 4</span>
               Chọn số mã đề, kiểu trộn &amp; Sinh đề
             </h2>
-            <p class="text-xs text-slate-600 mt-1">Kiểm tra nhanh thiết lập, chọn số mã đề cần phát rồi bấm nút xanh để tạo đề thi &amp; phiếu tô OMR.</p>
+            <p class="text-xs text-slate-600 mt-1">Kiểm tra nhanh thiết lập, chọn số mã đề cần phát rồi bấm nút xanh để tạo đề thi &amp; phiếu tô đáp án.</p>
           </div>
 
           <!-- Quick Review Strip of Steps 1-3 -->
@@ -516,7 +516,7 @@
                 ← Quay lại Bước 3
               </button>
               <div id="step4SummaryNote" class="text-xs font-semibold text-slate-600">
-                Sẽ sinh <strong class="text-indigo-700">4 mã đề</strong> kèm bảng đáp án, lời giải và phiếu tô OMR.
+                Sẽ sinh <strong class="text-indigo-700">4 mã đề</strong> kèm bảng đáp án, lời giải và phiếu tô đáp án.
               </div>
             </div>
             <button type="button" id="btnGenerateExamFromMatrix" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 text-white text-sm font-extrabold shadow-lg shadow-emerald-200/80 transition">
@@ -572,7 +572,7 @@
             </label>
             <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200 cursor-pointer" title="In kèm khung phiếu tô tròn có 4 mốc góc để quét chấm điểm bằng camera điện thoại">
               <input id="toggleOmrSheet" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600" />
-              <span>Kèm phiếu tô OMR</span>
+              <span>Kèm phiếu tô đáp án</span>
             </label>
           </div>
 
@@ -580,7 +580,7 @@
             <button type="button" id="btnRegenerateExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700" title="Sinh bộ mã đề mới ngẫu nhiên theo ma trận đã chọn">
               <i data-lucide="dices" class="w-3.5 h-3.5"></i> Sinh đề mới ngẫu nhiên
             </button>
-            <button type="button" id="btnShuffleExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-800" title="Đảo đồng thời thứ tự câu hỏi trong từng phần và các phương án đáp án A-B-C-D (tự cập nhật đáp án và phiếu OMR)">
+            <button type="button" id="btnShuffleExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-800" title="Đảo đồng thời thứ tự câu hỏi trong từng phần và các phương án đáp án A-B-C-D (tự cập nhật đáp án và phiếu tô)">
               <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Đảo thứ tự câu &amp; đáp án
             </button>
             <button type="button" id="btnToggleExamMatrixSummary" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
@@ -622,7 +622,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button type="button" id="btnSaveOmrSessionFromExam" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition" title="Lưu toàn bộ đáp án các mã đề thành 1 Kỳ thi để quét OMR tự nhận mã đề">Lưu kỳ thi OMR</button>
+            <button type="button" id="btnSaveOmrSessionFromExam" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition" title="Lưu toàn bộ đáp án các mã đề thành 1 Kỳ thi để chấm bài tự nhận mã đề">Lưu kỳ thi chấm bài</button>
           </div>
         </div>
 
@@ -643,9 +643,9 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <i data-lucide="scan-line" class="w-5 h-5 text-emerald-600"></i> Chấm bài nhanh bằng Camera điện thoại (OMR)
+            <i data-lucide="scan-line" class="w-5 h-5 text-emerald-600"></i> Chấm bài nhanh bằng Camera hoặc Ảnh trên điện thoại
           </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Đưa 4 chấm vuông đen trên <strong>Phiếu tô OMR</strong> khớp vào khung xanh, bấm chụp để tự động chấm điểm theo đúng Mã đề vừa sinh.</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Chấm bài bằng <strong>Camera trực tiếp</strong>, <strong>Chụp ảnh</strong> hoặc <strong>Chọn ảnh phiếu tô từ thư viện điện thoại</strong> — hệ thống tự nhận diện mã đề và tính điểm ngay.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
@@ -658,7 +658,7 @@
             <label for="scanCodeSelect" class="text-xs font-bold text-slate-700 whitespace-nowrap">Mã đề:</label>
             <select id="scanCodeSelect" class="px-2.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-extrabold"></select>
           </div>
-          <button type="button" id="btnSimOmrDemo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition" title="Tạo 1 phiếu tô mẫu có học sinh tự tô mã đề ngẫu nhiên trong kỳ thi để thử tự nhận diện OMR">
+          <button type="button" id="btnSimOmrDemo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition" title="Tạo 1 phiếu tô mẫu có học sinh tự tô mã đề ngẫu nhiên trong kỳ thi để thử tự động nhận diện và chấm điểm">
             <i data-lucide="wand-2" class="w-4 h-4"></i> Chấm thử phiếu mẫu
           </button>
         </div>
@@ -673,9 +673,15 @@
             <div id="qrImportedBannerDesc" class="text-xs text-emerald-50 mt-0.5">Sẵn sàng mở camera điện thoại để chấm bài ngay.</div>
           </div>
         </div>
-        <button type="button" id="btnQrQuickStartCam" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold shadow-sm transition">
-          <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera chấm ngay
-        </button>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btnQrQuickStartCam" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold shadow-sm transition">
+            <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera
+          </button>
+          <label class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-800/40 hover:bg-emerald-800/60 border border-white/30 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
+            <i data-lucide="image" class="w-4 h-4"></i> Chấm bằng ảnh
+            <input id="qrQuickPhotoUpload" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
       </div>
 
       <!-- QR Code Card: All Exam Codes Answer Keys -> Scan with Phone to Open Scanner Directly -->
@@ -702,12 +708,12 @@
               <span id="scanQrCodeCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">0 mã đề</span>
             </div>
             <p class="text-xs text-slate-600">
-              Mã QR chứa sẵn toàn bộ đáp án <strong>TN · Đúng/Sai · Trả lời ngắn</strong> của tất cả các mã đề trong kỳ thi đang chọn. Dùng camera điện thoại quét mã này để mở thẳng giao diện quét OMR mà không cần nạp lại đáp án.
+              Mã QR chứa sẵn toàn bộ đáp án <strong>TN · Đúng/Sai · Trả lời ngắn</strong> của tất cả các mã đề trong kỳ thi đang chọn. Dùng camera điện thoại quét mã này để mở thẳng trang chấm bài trên điện thoại mà không cần nạp lại đáp án.
             </p>
             <div id="scanQrCodesPills" class="flex flex-wrap gap-1.5"></div>
 
             <!-- Base Web App URL (auto-detected when hosted; editable if opened offline) -->
-            <div id="scanQrUrlRow" class="pt-1 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+            <div id="scanQrUrlRow" class="hidden pt-1 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
               <label for="scanQrBaseUrlInput" class="font-bold text-slate-600 whitespace-nowrap">Link web app:</label>
               <input id="scanQrBaseUrlInput" type="url" value="https://codethaytruong.github.io/mathtest/" placeholder="https://codethaytruong.github.io/mathtest/" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <button type="button" id="btnSaveQrBaseUrl" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Cập nhật QR</button>
@@ -722,20 +728,22 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- LEFT: CAMERA / IMAGE SCANNER -->
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btnStartCamera" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-                <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera sau
-              </button>
-              <button type="button" id="btnCaptureScan" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-                <i data-lucide="aperture" class="w-4 h-4"></i> Chụp &amp; Chấm ngay
-              </button>
-              <button type="button" id="btnStopCamera" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
-                Tắt Cam
-              </button>
-            </div>
-            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">
-              <i data-lucide="image-plus" class="w-4 h-4 text-indigo-600"></i> Tải ảnh phiếu tô
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnStartCamera" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera trực tiếp
+            </button>
+            <button type="button" id="btnCaptureScan" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <i data-lucide="aperture" class="w-4 h-4"></i> Chụp &amp; Chấm ngay
+            </button>
+            <button type="button" id="btnStopCamera" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              Tắt Cam
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-bold cursor-pointer transition" title="Chọn ảnh bài làm đã chụp sẵn trong thư viện ảnh / Zalo trên điện thoại">
+              <i data-lucide="image" class="w-4 h-4 text-indigo-600"></i> Chọn ảnh từ thư viện
+              <input id="scanGalleryUpload" type="file" accept="image/*" class="hidden" />
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer transition" title="Mở camera gốc của điện thoại để chụp ảnh nét cao rồi chấm">
+              <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i> Chụp ảnh chấm bài
               <input id="scanImageUpload" type="file" accept="image/*" capture="environment" class="hidden" />
             </label>
           </div>
@@ -761,7 +769,7 @@
                 <i data-lucide="camera" class="w-6 h-6"></i>
               </div>
               <div class="text-sm font-bold text-white">Sẵn sàng quét phiếu tô đáp án</div>
-              <p class="text-xs text-slate-400 max-w-xs mx-auto">Bấm <strong>Mở Camera sau</strong> trên điện thoại, <strong>Tải ảnh phiếu tô</strong>, hoặc bấm <strong>Chấm thử phiếu mẫu</strong> để xem nhận diện OMR ngay.</p>
+              <p class="text-xs text-slate-400 max-w-xs mx-auto">Bấm <strong>Mở Camera trực tiếp</strong>, <strong>Chọn ảnh từ thư viện</strong> trên điện thoại, <strong>Chụp ảnh chấm bài</strong>, hoặc bấm <strong>Chấm thử phiếu mẫu</strong> để chấm ngay.</p>
             </div>
           </div>
 
@@ -3816,7 +3824,7 @@ function doPost(e) {
         <div class="absolute bottom-1 left-1 w-3 h-3 bg-black"></div>
         <div class="absolute bottom-1 right-1 w-3 h-3 bg-black"></div>
         <div class="flex items-center justify-between text-[9px] font-bold uppercase text-slate-700 px-3 mb-1">
-          <span>PHIẾU TÔ OMR (MÃ ĐỀ TÔ SẴN · HS CHỈ TÔ ĐÁP ÁN)</span>
+          <span>PHIẾU TÔ ĐÁP ÁN (MÃ ĐỀ TÔ SẴN · HS CHỈ TÔ ĐÁP ÁN)</span>
           <span>MÃ ĐỀ: ${escHtml(codeStr)}</span>
         </div>
         <div class="px-3 pb-1">
@@ -4370,7 +4378,7 @@ function doPost(e) {
       state.scanSessionId = sessId;
       state.scanSelectedCode = "__AUTO__";
       renderScanView();
-      showToast(`Đã lưu kỳ thi "${session.name}" (${vars.length} mã đề) để quét OMR tự nhận mã!`, "success");
+      showToast(`Đã lưu kỳ thi "${session.name}" (${vars.length} mã đề) để chấm bài tự nhận mã đề!`, "success");
     }
 
     function deleteSelectedOmrSession() {
@@ -4587,7 +4595,7 @@ function doPost(e) {
       }
       // Fallback image API if client-side QR library unavailable
       const fallbackSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data=${encodeURIComponent(url)}`;
-      box.innerHTML = `<img src="${fallbackSrc}" alt="Mã QR đáp án OMR" class="w-full h-full object-contain" />`;
+      box.innerHTML = `<img src="${fallbackSrc}" alt="Mã QR bộ đáp án" class="w-full h-full object-contain" />`;
       box.dataset.qrUrl = url;
     }
 
@@ -4619,10 +4627,10 @@ function doPost(e) {
           ctx.font = "bold 15px sans-serif";
           ctx.textAlign = "center";
           const codesStr = payload.c.map(x => x[0]).join(", ");
-          ctx.fillText(`QR Đáp án OMR (${payload.c.length} mã: ${codesStr})`, size / 2, size + 24);
+          ctx.fillText(`QR Bộ đáp án (${payload.c.length} mã: ${codesStr})`, size / 2, size + 24);
           const a = document.createElement("a");
           a.href = c.toDataURL("image/png");
-          a.download = `QR_DapAn_OMR_${payload.c.length}ma.png`;
+          a.download = `QR_BoDapAn_${payload.c.length}ma.png`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -4670,7 +4678,7 @@ function doPost(e) {
           const codeList = decoded.codes.map(c => c.code).join(", ");
           desc.textContent = `Đã nạp ${decoded.codes.length} mã đề (${codeList}) từ "${decoded.name}". Chạm nút bên cạnh để mở Camera chấm ngay!`;
         }
-        showToast(`Đã nạp ${decoded.codes.length} mã đề từ QR — sẵn sàng quét OMR!`, "success");
+        showToast(`Đã nạp ${decoded.codes.length} mã đề từ QR — sẵn sàng chấm bài!`, "success");
         return true;
       } catch (err) {
         console.warn("Failed to decode OMR QR payload:", err);
@@ -5144,7 +5152,7 @@ function doPost(e) {
         : getScanTargetVariant();
       const keys = getScanKeys(variant);
       if (!keys.tn.length && !keys.ds.length && !keys.tln.length) {
-        showToast("Đề hiện tại chưa có câu hỏi để chấm OMR.", "warn");
+        showToast("Đề hiện tại chưa có câu hỏi để chấm bài.", "warn");
         return;
       }
 
@@ -5167,7 +5175,7 @@ function doPost(e) {
       ctx.fillRect(W - 3 - sq, H - 3 - sq, sq, sq);
 
       ctx.fillStyle = "#0f172a"; ctx.font = "bold 16px Inter, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(`PHIẾU TÔ OMR CHUẨN 2025 – MÃ ĐỀ ${variant.code}`, W / 2, 34);
+      ctx.fillText(`PHIẾU TÔ ĐÁP ÁN CHUẨN 2025 – MÃ ĐỀ ${variant.code}`, W / 2, 34);
 
       const layout = computeFullOmrLayout(keys, W, H);
       const letters = ["A","B","C","D"];
@@ -5884,7 +5892,7 @@ function doPost(e) {
       document.getElementById("btnCopyScanQrLink").addEventListener("click", () => {
         const { url, payload, isHttp } = buildScanQrUrl();
         if (!payload) { showToast("Chưa có mã đề để sao chép!", "warn"); return; }
-        copyText(url, isHttp ? "Đã sao chép link chấm OMR (chứa đủ đáp án)!" : "Đã sao chép chuỗi mã đáp án (hãy nhập Link web app để mở trực tiếp trên điện thoại).");
+        copyText(url, isHttp ? "Đã sao chép link chấm bài (chứa đủ đáp án)!" : "Đã sao chép chuỗi mã đáp án (hãy nhập Link web app để mở trực tiếp trên điện thoại).");
       });
       document.getElementById("btnSaveQrBaseUrl").addEventListener("click", () => {
         const val = (document.getElementById("scanQrBaseUrlInput")?.value || "").trim().split("#")[0];
@@ -5924,8 +5932,11 @@ function doPost(e) {
         analyzeOmrCanvas(vid);
         stopScanCamera();
       });
-      document.getElementById("scanImageUpload").addEventListener("change", e => {
-        const file = e.target.files[0]; if (!file) return;
+      function handleScanPhotoFileInput(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const banner = document.getElementById("qrImportedBanner");
+        if (banner) banner.classList.add("hidden");
         const img = new Image();
         const url = URL.createObjectURL(file);
         img.onload = () => {
@@ -5933,8 +5944,16 @@ function doPost(e) {
           analyzeOmrCanvas(img);
           URL.revokeObjectURL(url);
         };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast("Không đọc được file ảnh này. Hãy thử chụp hoặc chọn lại ảnh khác!", "error");
+        };
         img.src = url;
         e.target.value = "";
+      }
+      ["scanImageUpload", "scanGalleryUpload", "qrQuickPhotoUpload"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("change", handleScanPhotoFileInput);
       });
       document.getElementById("btnSimOmrDemo").addEventListener("click", simulateOmrSheetAndScan);
       document.getElementById("scanThresholdSlider").addEventListener("input", e => {
@@ -6004,7 +6023,7 @@ function doPost(e) {
         const rows = [["STT","HoTen_SBD","MaDe","SoCauDung","TongSoCau","Diem"], ...state.scanGradebook.map((r, i) => [i+1, r.name, r.code, r.correct, r.total, r.score])];
         const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
         const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-        const a = document.createElement("a"); a.href = url; a.download = "BangDiem_QuetOMR_HK2.csv"; document.body.appendChild(a); a.click(); a.remove();
+        const a = document.createElement("a"); a.href = url; a.download = "BangDiem_ChamBai_HK2.csv"; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast("Đã xuất bảng điểm CSV mở bằng Excel!", "success");
       });
