@@ -338,7 +338,8 @@
                 <div class="flex items-center gap-2 text-xs">
                   <span class="font-semibold text-slate-600">Kiểu trộn:</span>
                   <select id="matrixMultiModeSelect" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-white font-semibold text-indigo-900">
-                    <option value="parametric">Tự sinh số khác nhau từng mã (Bài 11 – Đổi số)</option>
+                    <option value="clone_param">Khóa 1 đề gốc → Thay số sang các mã khác (10B15, 12B11–12)</option>
+                    <option value="parametric">Tự sinh số độc lập từng mã (10B15, 12B11–12)</option>
                     <option value="shuffle_same">Trộn cùng bộ câu hỏi (đều độ khó)</option>
                     <option value="independent">Bốc câu độc lập từ kho cho từng mã</option>
                   </select>
@@ -459,10 +460,12 @@
             <span class="font-extrabold text-indigo-900">Xuất số mã:</span>
             <input id="examCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-indigo-300 bg-white font-extrabold text-indigo-700" />
             <select id="examMultiModeSelect" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white font-semibold text-indigo-900">
-              <option value="parametric">Tự đổi số (Bài 11–12)</option>
+              <option value="clone_param">Từ đề gốc → Thay số</option>
+              <option value="parametric">Tự đổi số độc lập</option>
               <option value="shuffle_same">Trộn cùng bộ câu</option>
               <option value="independent">Bốc độc lập</option>
             </select>
+            <button type="button" id="btnCloneBaseReplaceNumbers" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-xs transition" title="Giữ nguyên cấu trúc và độ khó của đề đang chọn làm đề gốc, thay số sang các mã còn lại và tính lại đáp án + OMR">Thay số từ đề gốc</button>
             <button type="button" id="btnBuildMultiCodes" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition">Tạo lại bộ mã</button>
             <button type="button" id="btnSaveOmrSessionFromExam" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition" title="Lưu toàn bộ đáp án các mã đề thành 1 Kỳ thi để quét OMR tự nhận mã đề">Lưu kỳ thi OMR</button>
           </div>
@@ -1113,7 +1116,7 @@ function doPost(e) {
       examItemsB: [], // legacy compat
       examVariants: [], // array of { code: "121", items: [...] }
       examCodeCount: 4, // 1..24
-      examMultiMode: "parametric", // "parametric" | "shuffle_same" | "independent"
+      examMultiMode: "clone_param", // "parametric" | "shuffle_same" | "independent"
       activeExamVariantIdx: "ALL", // "ALL" | number (0..N-1)
       examViewMode: "key", // "paper" | "key" | "solution"
       examLayoutMode: "1up", // "1up" | "2up"
@@ -1420,6 +1423,29 @@ function doPost(e) {
       });
       return out || "0";
     }
+    function makeUniqueMcqOptions(correctText, distractorsArr) {
+      const uniq = [String(correctText)];
+      for (const d of (distractorsArr || [])) {
+        const str = String(d || "").trim();
+        if (str && !uniq.includes(str)) uniq.push(str);
+        if (uniq.length === 4) break;
+      }
+      let pad = 1;
+      while (uniq.length < 4) {
+        const extra = `${correctText} (${pad})`;
+        if (!uniq.includes(extra)) uniq.push(extra);
+        pad++;
+      }
+      const order = shuffleArray([0, 1, 2, 3]);
+      const labels = ["A", "B", "C", "D"];
+      let key = "A";
+      const opts = order.map((origIdx, i) => {
+        if (origIdx === 0) key = labels[i];
+        return `${labels[i]}. ${uniq[origIdx]}`;
+      });
+      return { optStr: opts.join("||"), key };
+    }
+
     function buildParamMcq(meta, cauHoi, correctTex, distractorsTex, loiGiai) {
       const uniq = [correctTex];
       for (const d of distractorsTex) {
@@ -2015,8 +2041,452 @@ function doPost(e) {
       }}
     ];
 
+
+    // --- TOÁN 10 - BÀI 15. HÀM SỐ (10C6B15) PARAMETRIC TEMPLATES ---
+    function make10B15Meta(dang, loai, level, cauHoi, dapAn, dapAnDung, loiGiai, suffix) {
+      return {
+        ID: `GEN10_B15_${suffix}_${Date.now().toString(36).slice(-3)}_${Math.floor(Math.random()*900+100)}`,
+        Khoi: 10, Chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", Bai: "Bài 15. Hàm số", MaBai: "10C6B15",
+        Loai: loai, MucDo: level, CauHoi: cauHoi, DapAn: dapAn, DapAnDung: String(dapAnDung),
+        LoiGiai: loiGiai, HinhAnh: "", GhiChu: `${dang} - Tự sinh đổi số`, TrangThai: "Hoạt động"
+      };
+    }
+
+    const PARAM_10B15_TN_TEMPLATES = [
+      // D01 - Biết
+      { id: "10b15_tn_d01_frac", dang: "10C6B15_D01", levels: ["Biết"], fn: (level) => {
+        const a = randInt(1, 5), b = pickOne([-6,-5,-4,-3,-2,2,3,4,5,6]);
+        const denom = b > 0 ? `x - ${b}` : `x + ${-b}`;
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$\\mathbb{R}\\setminus\\{${b}\\}$`,
+          [`$\\mathbb{R}\\setminus\\{${-b}\\}$`, `$(${b}; +\\infty)$`, `$\\mathbb{R}$`]
+        );
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Tập xác định của hàm số $y = \\frac{${a}}{${denom}}$ là:`,
+          optStr, key, `Điều kiện xác định: $${denom} \\neq 0 \\Leftrightarrow x \\neq ${b}$.`, "TN");
+      }},
+      { id: "10b15_tn_d01_sqrt_pos", dang: "10C6B15_D01", levels: ["Biết"], fn: (level) => {
+        const a = pickOne([-5,-4,-3,-2,-1,1,2,3,4,5,6]);
+        const expr = a > 0 ? `x - ${a}` : `x + ${-a}`;
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$[${a}; +\\infty)$`,
+          [`$(${a}; +\\infty)$`, `$(-\\infty; ${a}]$`, `$\\mathbb{R}\\setminus\\{${a}\\}$`]
+        );
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Tập xác định của hàm số $y = \\sqrt{${expr}}$ là:`,
+          optStr, key, `Điều kiện xác định: $${expr} \\ge 0 \\Leftrightarrow x \\ge ${a}$.`, "TN");
+      }},
+      { id: "10b15_tn_d01_sqrt_neg", dang: "10C6B15_D01", levels: ["Biết"], fn: (level) => {
+        const a = randInt(2, 9);
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$(-\\infty; ${a}]$`,
+          [`$[${a}; +\\infty)$`, `$(-\\infty; ${a})$`, `$\\mathbb{R}\\setminus\\{${a}\\}$`]
+        );
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Tập xác định của hàm số $y = \\sqrt{${a} - x}$ là:`,
+          optStr, key, `Điều kiện xác định: $${a} - x \\ge 0 \\Leftrightarrow x \\le ${a}$.`, "TN");
+      }},
+      { id: "10b15_tn_d01_val_lin", dang: "10C6B15_D01", levels: ["Biết"], fn: (level) => {
+        const a = randInt(2, 6), b = pickOne([-7,-5,-3,-1,1,3,5,7]), x0 = randInt(1, 5);
+        const ans = a * x0 + b;
+        const fx = fmtPoly([[a, "x"], [b, ""]]);
+        const { optStr, key } = makeUniqueMcqOptions(`$${ans}$`, [`$${ans + 2}$`, `$${ans - 2}$`, `$${a*x0 - b}$`]);
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Cho hàm số $f(x) = ${fx}$. Giá trị của $f(${x0})$ bằng:`,
+          optStr, key, `$f(${x0}) = ${a}\\cdot ${x0} ${b >= 0 ? "+" : "-"} ${Math.abs(b)} = ${ans}$.`, "TN");
+      }},
+      { id: "10b15_tn_d01_val_quad", dang: "10C6B15_D01", levels: ["Biết"], fn: (level) => {
+        const b = pickOne([-5,-4,-3,-2,2,3,4,5]), c = pickOne([-4,-3,-1,1,2,3,5]), x0 = pickOne([-2,-1,1,2,3]);
+        const ans = x0 * x0 + b * x0 + c;
+        const fx = fmtPoly([[1, "x^2"], [b, "x"], [c, ""]]);
+        const { optStr, key } = makeUniqueMcqOptions(`$${ans}$`, [`$${ans + 2}$`, `$${ans - 2}$`, `$${-ans}$`]);
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Cho hàm số $f(x) = ${fx}$. Giá trị của $f(${x0})$ bằng:`,
+          optStr, key, `Thay $x = ${x0}$ ta được $f(${x0}) = ${ans}$.`, "TN");
+      }},
+      { id: "10b15_tn_d01_inv_sqrt", dang: "10C6B15_D01", levels: ["Biết"], fn: (level) => {
+        const a = randInt(1, 8);
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$(${a}; +\\infty)$`,
+          [`$[${a}; +\\infty)$`, `$\\mathbb{R}\\setminus\\{${a}\\}$`, `$(-\\infty; ${a})$`]
+        );
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Tập xác định của hàm số $y = \\frac{1}{\\sqrt{x - ${a}}}$ là:`,
+          optStr, key, `Điều kiện: $x - ${a} > 0 \\Leftrightarrow x > ${a}$.`, "TN");
+      }},
+      // D01 - Hiểu
+      { id: "10b15_tn_d01_both_sqrt", dang: "10C6B15_D01", levels: ["Hiểu"], fn: (level) => {
+        const a = randInt(-3, 2), b = a + randInt(3, 7);
+        const e1 = a === 0 ? "x" : (a > 0 ? `x - ${a}` : `x + ${-a}`);
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$[${a}; ${b}]$`,
+          [`$(${a}; ${b})$`, `$[${a}; +\\infty)$`, `$(-\\infty; ${b}]$`]
+        );
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Tập xác định của hàm số $y = \\sqrt{${e1}} + \\sqrt{${b} - x}$ là:`,
+          optStr, key, `Điều kiện: $${e1} \\ge 0$ và $${b} - x \\ge 0 \\Leftrightarrow ${a} \\le x \\le ${b}$.`, "TN");
+      }},
+      { id: "10b15_tn_d01_frac_quad", dang: "10C6B15_D01", levels: ["Hiểu"], fn: (level) => {
+        const k = randInt(2, 6), a = randInt(2, 5);
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$\\mathbb{R}\\setminus\\{-${k}; ${k}\\}$`,
+          [`$\\mathbb{R}\\setminus\\{${k}\\}$`, `$\\mathbb{R}\\setminus\\{${k*k}\\}$`, `$(-${k}; ${k})$`]
+        );
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Tập xác định của hàm số $y = \\frac{${a}x + 1}{x^2 - ${k*k}}$ là:`,
+          optStr, key, `Điều kiện: $x^2 - ${k*k} \\neq 0 \\Leftrightarrow x \\neq \\pm ${k}$.`, "TN");
+      }},
+      { id: "10b15_tn_d01_piecewise", dang: "10C6B15_D01", levels: ["Hiểu"], fn: (level) => {
+        const a = randInt(2, 4), b = randInt(1, 5), c = randInt(1, 5), k = randInt(1, 3);
+        const x1 = k + randInt(1, 2), x2 = k - randInt(1, 2);
+        const v1 = a * x1 + b, v2 = x2 * x2 - c, ans = v1 + v2;
+        const { optStr, key } = makeUniqueMcqOptions(`$${ans}$`, [`$${ans + 2}$`, `$${ans - 2}$`, `$${v1 - v2}$`]);
+        return make10B15Meta("10C6B15_D01", "trac_nghiem", level,
+          `Cho hàm số $f(x) = \\begin{cases} ${a}x + ${b} & \\text{khi } x \\ge ${k} \\\\ x^2 - ${c} & \\text{khi } x < ${k} \\end{cases}$. Giá trị của $f(${x1}) + f(${x2})$ bằng:`,
+          optStr, key, `$f(${x1}) = ${v1}$; $f(${x2}) = ${v2} \\Rightarrow f(${x1}) + f(${x2}) = ${ans}$.`, "TN");
+      }},
+      // D02 - Biết & Hiểu
+      { id: "10b15_tn_d02_mono_lin", dang: "10C6B15_D02", levels: ["Biết"], fn: (level) => {
+        const isInc = Math.random() < 0.5;
+        const a = isInc ? randInt(2, 7) : -randInt(2, 7);
+        const b = pickOne([-5,-3,-1,2,4,6]);
+        const fx = fmtPoly([[a, "x"], [b, ""]]);
+        const ans = isInc ? "Đồng biến trên $\\mathbb{R}$" : "Nghịch biến trên $\\mathbb{R}$";
+        const wrong1 = isInc ? "Nghịch biến trên $\\mathbb{R}$" : "Đồng biến trên $\\mathbb{R}$";
+        const { optStr, key } = makeUniqueMcqOptions(ans, [wrong1, "Hàm hằng trên $\\mathbb{R}$", "Đồng biến trên $(0;+\\infty)$ và nghịch biến trên $(-\\infty;0)$"]);
+        return make10B15Meta("10C6B15_D02", "trac_nghiem", level,
+          `Hàm số bậc nhất $y = ${fx}$ có tính chất nào sau đây?`,
+          optStr, key, `Hệ số $a = ${a} ${isInc ? "> 0" : "< 0"}$ nên hàm số ${isInc ? "đồng biến" : "nghịch biến"} trên $\\mathbb{R}$.`, "TN");
+      }},
+      { id: "10b15_tn_d02_range_quad", dang: "10C6B15_D02", levels: ["Biết", "Hiểu"], fn: (level) => {
+        const h = randInt(1, 5), k = pickOne([-6,-4,-2,2,3,5]);
+        const expr = `(x - ${h})^2 ${k >= 0 ? "+" : "-"} ${Math.abs(k)}`;
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$[${k}; +\\infty)$`,
+          [`$[${h}; +\\infty)$`, `$(-\\infty; ${k}]$`, `$(${k}; +\\infty)$`]
+        );
+        return make10B15Meta("10C6B15_D02", "trac_nghiem", level,
+          `Tập giá trị của hàm số $y = ${expr}$ trên $\\mathbb{R}$ là:`,
+          optStr, key, `Vì $(x - ${h})^2 \\ge 0$ nên $y \\ge ${k}$, suy ra tập giá trị là $[${k}; +\\infty)$.`, "TN");
+      }},
+      { id: "10b15_tn_d02_mono_param", dang: "10C6B15_D02", levels: ["Hiểu"], fn: (level) => {
+        const a = randInt(2, 4), k = randInt(1, 5), b = a * k, c = randInt(1, 9);
+        const isInc = Math.random() < 0.5;
+        const { optStr, key } = makeUniqueMcqOptions(
+          isInc ? `$m > ${k}$` : `$m < ${k}$`,
+          [isInc ? `$m < ${k}$` : `$m > ${k}$`, isInc ? `$m \\ge ${k}$` : `$m \\le ${k}$`, `$m \\neq ${k}$`]
+        );
+        return make10B15Meta("10C6B15_D02", "trac_nghiem", level,
+          `Tìm tất cả giá trị của tham số $m$ để hàm số $y = (${a}m - ${b})x + ${c}$ ${isInc ? "đồng biến" : "nghịch biến"} trên $\\mathbb{R}$.`,
+          optStr, key, `Điều kiện: $${a}m - ${b} ${isInc ? ">" : "<"} 0 \\Leftrightarrow m ${isInc ? ">" : "<"} ${k}$.`, "TN");
+      }},
+      { id: "10b15_tn_d02_range_seg", dang: "10C6B15_D02", levels: ["Hiểu"], fn: (level) => {
+        const a = randInt(2, 4), b = pickOne([-3,-2,-1,1,2,3]), u = randInt(-2, 0), v = u + randInt(2, 4);
+        const yu = a * u + b, yv = a * v + b;
+        const fx = fmtPoly([[a, "x"], [b, ""]]);
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$[${yu}; ${yv}]$`,
+          [`$[${u}; ${v}]$`, `$[${yu - 1}; ${yv + 1}]$`, `$[${yu}; ${yv - 2}]$`]
+        );
+        return make10B15Meta("10C6B15_D02", "trac_nghiem", level,
+          `Cho hàm số $y = ${fx}$ xét trên đoạn $[${u}; ${v}]$. Tập giá trị của hàm số trên đoạn này là:`,
+          optStr, key, `Hàm đồng biến trên $[${u}; ${v}]$, có $y(${u}) = ${yu}$ và $y(${v}) = ${yv}$ nên TGT là $[${yu}; ${yv}]$.`, "TN");
+      }},
+      { id: "10b15_tn_d02_polyline", dang: "10C6B15_D02", levels: ["Hiểu"], fn: (level) => {
+        const x1 = -randInt(2, 4), x2 = randInt(0, 2), x3 = x2 + randInt(2, 4);
+        const y1 = randInt(0, 2), y2 = y1 + randInt(3, 5), y3 = -randInt(1, 3);
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$[${y3}; ${y2}]$`,
+          [`$[${x1}; ${x3}]$`, `$[${y1}; ${y2}]$`, `$[${y3}; ${y1}]$`]
+        );
+        return make10B15Meta("10C6B15_D02", "trac_nghiem", level,
+          `Cho hàm số $y = f(x)$ có đồ thị là đường gấp khúc nối liên tiếp ba điểm $A(${x1}; ${y1})$, $B(${x2}; ${y2})$ và $C(${x3}; ${y3})$. Tập giá trị của hàm số là:`,
+          optStr, key, `Tung độ nhỏ nhất là $${y3}$ (tại $C$), lớn nhất là $${y2}$ (tại $B$) nên tập giá trị là $[${y3}; ${y2}]$.`, "TN");
+      }},
+      // D03 - Biết & Hiểu
+      { id: "10b15_tn_d03_rect_area", dang: "10C6B15_D03", levels: ["Biết"], fn: (level) => {
+        const p = randInt(8, 18), P = 2 * p;
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$S(x) = x(${p} - x)$`,
+          [`$S(x) = x(${P} - x)$`, `$S(x) = ${p}x$`, `$S(x) = ${P}x - x^2$`]
+        );
+        return make10B15Meta("10C6B15_D03", "trac_nghiem", level,
+          `Một hình chữ nhật có chu vi bằng $${P}\\text{ m}$ và một cạnh có độ dài $x$ (m) ($0 < x < ${p}$). Diện tích $S(x)$ ($\\text{m}^2$) của hình chữ nhật là:`,
+          optStr, key, `Nửa chu vi là $${p}$, cạnh còn lại là $${p} - x \\Rightarrow S(x) = x(${p} - x)$.`, "TN");
+      }},
+      { id: "10b15_tn_d03_taxi_formula", dang: "10C6B15_D03", levels: ["Hiểu"], fn: (level) => {
+        const a = randInt(15, 25), b = randInt(10, 14);
+        const diff = a - b;
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$T(x) = ${b}x + ${diff}$`,
+          [`$T(x) = ${b}x + ${a}$`, `$T(x) = ${a}x + ${b}$`, `$T(x) = ${b}x - ${diff}$`]
+        );
+        return make10B15Meta("10C6B15_D03", "trac_nghiem", level,
+          `Giá cước taxi của một hãng: $${a}$ nghìn đồng cho $1\\text{ km}$ đầu tiên, từ km thứ $2$ trở đi mỗi km giá $${b}$ nghìn đồng. Công thức tính tiền $T(x)$ (nghìn đồng) cho quãng đường $x > 1$ (km) là:`,
+          optStr, key, `$T(x) = ${a} + ${b}(x - 1) = ${b}x + ${diff}$.`, "TN");
+      }},
+      { id: "10b15_tn_d03_bill_2tier", dang: "10C6B15_D03", levels: ["Hiểu"], fn: (level) => {
+        const p1 = pickOne([6, 7, 8]), p2 = p1 + pickOne([2, 3]), extra = randInt(3, 9), x = 10 + extra;
+        const ans = 10 * p1 + extra * p2;
+        const { optStr, key } = makeUniqueMcqOptions(
+          `$${ans}$ nghìn đồng`,
+          [`$${x * p2}$ nghìn đồng`, `$${x * p1}$ nghìn đồng`, `$${ans + p2}$ nghìn đồng`]
+        );
+        return make10B15Meta("10C6B15_D03", "trac_nghiem", level,
+          `Giá nước sạch bậc 1 ($0 < x \\le 10\\text{ m}^3$) là $${p1}$ nghìn đồng/$\\text{m}^3$, bậc 2 ($x > 10\\text{ m}^3$) là $${p2}$ nghìn đồng/$\\text{m}^3$ cho phần vượt mức. Một hộ dùng $${x}\\text{ m}^3$ phải trả số tiền là:`,
+          optStr, key, `$10\\cdot ${p1} + ${extra}\\cdot ${p2} = ${ans}$ nghìn đồng.`, "TN");
+      }}
+    ];
+
+    const PARAM_10B15_DS_TEMPLATES = [
+      { id: "10b15_ds_d01_sqrt_frac", dang: "10C6B15_D01", fn: (level) => {
+        const a = randInt(2, 6), b = randInt(2, 5);
+        const f0IsInt = Math.sqrt(a) === Math.floor(Math.sqrt(a));
+        const xTest = (Math.floor(Math.sqrt(a)) + 1) ** 2 - a;
+        const realVal = Math.round(Math.sqrt(xTest + a));
+        const denom = xTest - b;
+        const dTrue = Math.random() < 0.5;
+        const countNeg = a;
+        const shownNeg = dTrue ? countNeg : countNeg + randInt(1, 2);
+        const keyStr = `Đ-Đ-Đ-${dTrue ? "Đ" : "S"}`;
+        return make10B15Meta("10C6B15_D01", "dung_sai", level,
+          `Cho hàm số $f(x) = \\frac{\\sqrt{x + ${a}}}{x - ${b}}$. Xét tính đúng sai của các mệnh đề sau:`,
+          [
+            `a) Điều kiện xác định của hàm số là $x \\ge -${a}$ và $x \\neq ${b}$.`,
+            `b) Tập xác định của hàm số là $D = [-${a}; +\\infty)\\setminus\\{${b}\\}$.`,
+            `c) Tại $x = ${xTest}$, tử số của $f(x)$ bằng $${realVal}$.`,
+            `d) Có đúng $${shownNeg}$ số nguyên âm thuộc tập xác định của hàm số.`
+          ].join("||"),
+          keyStr,
+          `a) Đúng. b) Đúng. c) $\\sqrt{${xTest}+${a}} = ${realVal}$, Đúng. d) Các số nguyên âm từ $-${a}$ đến $-1$ có $${countNeg}$ số nên ${dTrue ? "Đúng" : "Sai"}.`, "DS");
+      }},
+      { id: "10b15_ds_d01_param_sqrt", dang: "10C6B15_D01", fn: (level) => {
+        const k = randInt(1, 4), m0 = 2 * k;
+        const p = randInt(1, 4), dTrue = Math.random() < 0.5;
+        const shownBound = dTrue ? 2 * p : 2 * p + 2;
+        const keyStr = `Đ-Đ-Đ-${dTrue ? "Đ" : "S"}`;
+        return make10B15Meta("10C6B15_D01", "dung_sai", level,
+          `Cho hàm số $f(x) = \\sqrt{2x - m}$ với $m$ là tham số thực. Xét tính đúng sai của các mệnh đề sau:`,
+          [
+            `a) Với $m = ${m0}$, tập xác định của hàm số là $[${k}; +\\infty)$.`,
+            `b) Với $m = 0$, ta có $f(8) = 4$.`,
+            `c) Tập xác định tổng quát của hàm số là $\\left[\\frac{m}{2}; +\\infty\\right)$.`,
+            `d) Để hàm số xác định trên $[${p}; +\\infty)$ thì điều kiện của $m$ là $m \\le ${shownBound}$.`
+          ].join("||"),
+          keyStr,
+          `a) Đúng. b) $\\sqrt{16}=4$, Đúng. c) Đúng. d) $\\frac{m}{2} \\le ${p} \\Leftrightarrow m \\le ${2*p}$, nên ${dTrue ? "Đúng" : "Sai"}.`, "DS");
+      }},
+      { id: "10b15_ds_d02_polyline", dang: "10C6B15_D02", fn: (level) => {
+        const x1 = -randInt(3, 5), x2 = -1, x3 = randInt(2, 4), x4 = x3 + randInt(2, 4);
+        const y1 = randInt(1, 3), y2 = -randInt(1, 3), y3 = randInt(4, 7), y4 = randInt(0, 2);
+        const dTrue = Math.random() < 0.5;
+        const keyStr = `Đ-Đ-Đ-${dTrue ? "Đ" : "S"}`;
+        return make10B15Meta("10C6B15_D02", "dung_sai", level,
+          `Cho hàm số $y = f(x)$ có đồ thị là đường gấp khúc nối liên tiếp các điểm $A(${x1}; ${y1})$, $B(${x2}; ${y2})$, $C(${x3}; ${y3})$ và $D(${x4}; ${y4})$. Xét tính đúng sai của các mệnh đề sau:`,
+          [
+            `a) Tập xác định của hàm số là $[${x1}; ${x4}]$.`,
+            `b) Tập giá trị của hàm số là $[${y2}; ${y3}]$.`,
+            `c) Hàm số đồng biến trên khoảng $(${x2}; ${x3})$.`,
+            `d) Ta có $f(0) ${dTrue ? "<" : ">"} f(1)$.`
+          ].join("||"),
+          keyStr,
+          `a) Đúng. b) Đúng. c) Đúng. d) Vì đồng biến trên $(${x2}; ${x3})$ chứa $0 < 1$ nên $f(0) < f(1)$, suy ra ${dTrue ? "Đúng" : "Sai"}.`, "DS");
+      }},
+      { id: "10b15_ds_d02_quad_range", dang: "10C6B15_D02", fn: (level) => {
+        const h = randInt(2, 5), k = randInt(1, 4);
+        const b = -2 * h, c = h * h + k;
+        const dTrue = Math.random() < 0.5;
+        const shownLeft = dTrue ? h : h - 1;
+        const keyStr = `Đ-Đ-Đ-${dTrue ? "Đ" : "S"}`;
+        return make10B15Meta("10C6B15_D02", "dung_sai", level,
+          `Cho hàm số $y = x^2 ${b}x + ${c}$ trên $\\mathbb{R}$. Xét tính đúng sai của các mệnh đề sau:`,
+          [
+            `a) Ta có thể viết $y = (x - ${h})^2 + ${k}$.`,
+            `b) Tập giá trị của hàm số là $[${k}; +\\infty)$.`,
+            `c) Hàm số nghịch biến trên khoảng $(-\\infty; ${h})$.`,
+            `d) Hàm số đồng biến trên khoảng $(${shownLeft}; +\\infty)$.`
+          ].join("||"),
+          keyStr,
+          `a) Đúng. b) Đúng. c) Đúng. d) Hàm số đồng biến trên $(${h};+\\infty)$ nên ${dTrue ? "Đúng" : "Sai"}.`, "DS");
+      }},
+      { id: "10b15_ds_d03_taxi_3tier", dang: "10C6B15_D03", fn: (level) => {
+        const a = randInt(15, 22), b = randInt(11, 14), c = b - 2;
+        const diff = a - b, p15 = b * 15 + diff, p20 = b * 20 + diff, p25 = p20 + 5 * c;
+        const dTrue = Math.random() < 0.5;
+        const shown25 = dTrue ? p25 : p25 + 10;
+        const keyStr = `Đ-Đ-Đ-${dTrue ? "Đ" : "S"}`;
+        return make10B15Meta("10C6B15_D03", "dung_sai", level,
+          `Một hãng taxi niêm yết giá cước theo quãng đường $x$ (km): $${a}$ nghìn đồng cho $1\\text{ km}$ đầu tiên; $${b}$ nghìn đồng/km cho phần từ trên $1\\text{ km}$ đến $20\\text{ km}$; $${c}$ nghìn đồng/km cho phần trên $20\\text{ km}$. Xét tính đúng sai của các mệnh đề sau:`,
+          [
+            `a) Đi $0{,}8\\text{ km}$ phải trả $${a}$ nghìn đồng.`,
+            `b) Với $1 < x \\le 20$, công thức tiền cước là $T(x) = ${b}x + ${diff}$ (nghìn đồng).`,
+            `c) Đi $15\\text{ km}$ phải trả $${p15}$ nghìn đồng.`,
+            `d) Đi $25\\text{ km}$ phải trả $${shown25}$ nghìn đồng.`
+          ].join("||"),
+          keyStr,
+          `a) Đúng. b) $${a}+${b}(x-1)=${b}x+${diff}$, Đúng. c) $${p15}$, Đúng. d) $T(25)=${p20}+5\\cdot${c}=${p25}$, nên ${dTrue ? "Đúng" : "Sai"}.`, "DS");
+      }},
+      { id: "10b15_ds_d03_fence_garden", dang: "10C6B15_D03", fn: (level) => {
+        const q = randInt(10, 20), L = 4 * q, halfL = 2 * q, maxArea = q * halfL;
+        const dTrue = Math.random() < 0.5;
+        const shownArea = dTrue ? maxArea : maxArea + 20;
+        const keyStr = `Đ-Đ-Đ-${dTrue ? "Đ" : "S"}`;
+        return make10B15Meta("10C6B15_D03", "dung_sai", level,
+          `Một bác nông dân dùng $${L}\\text{ m}$ lưới rào thành một vườn rau hình chữ nhật sát một bức tường có sẵn (chỉ rào $3$ cạnh, gọi độ dài mỗi cạnh vuông góc với tường là $x$ mét). Xét tính đúng sai của các mệnh đề sau:`,
+          [
+            `a) Chiều dài cạnh song song với tường là $${L} - 2x$ (m).`,
+            `b) Điều kiện xác định của $x$ là $0 < x < ${halfL}$.`,
+            `c) Hàm diện tích khu vườn là $S(x) = -2x^2 + ${L}x$ ($\\text{m}^2$).`,
+            `d) Khi $x = ${q}\\text{ m}$, diện tích khu vườn bằng $${shownArea}\\text{ m}^2$.`
+          ].join("||"),
+          keyStr,
+          `a) Đúng. b) Đúng. c) Đúng. d) $S(${q}) = ${q}\\cdot ${halfL} = ${maxArea}$, nên ${dTrue ? "Đúng" : "Sai"}.`, "DS");
+      }}
+    ];
+
+    const PARAM_10B15_TLN_TEMPLATES = [
+      { id: "10b15_tln_d01_tank", dang: "10C6B15_D01", style: "thuc_te", fn: (level) => {
+        const v0 = pickOne([15, 20, 25, 30]), r = pickOne([4, 5, 6, 8]), tMax = randInt(12, 28);
+        const vMax = v0 + r * tMax;
+        return make10B15Meta("10C6B15_D01", "tra_loi_ngan", level,
+          `Một chiếc bể đang có $${v0}$ lít nước, người ta mở vòi chảy vào với tốc độ $${r}$ lít/phút (bể có dung tích tối đa $${vMax}$ lít). Lượng nước trong bể sau $t$ phút là $V(t) = ${v0} + ${r}t$ (lít). Hỏi thời gian $t$ lớn nhất (phút) thuộc tập xác định thực tế của hàm số $V(t)$ là bao nhiêu?`,
+          "", String(tMax), `Điều kiện $${v0} + ${r}t \\le ${vMax} \\Leftrightarrow t \\le ${tMax}$ phút.`, "TLN");
+      }},
+      { id: "10b15_tln_d01_fuel", dang: "10C6B15_D01", style: "thuc_te", fn: (level) => {
+        const r = pickOne([8, 10, 12, 15]), k = randInt(4, 7), V = r * k;
+        const ans = k * 100;
+        const rateStr = (r / 100).toFixed(2).replace(".", "{,}");
+        return make10B15Meta("10C6B15_D01", "tra_loi_ngan", level,
+          `Một xe tải bắt đầu hành trình với $${V}$ lít xăng trong bình, trung bình mỗi $100\\text{ km}$ tiêu thụ $${r}$ lít xăng. Lượng xăng còn lại theo quãng đường $x$ (km) là $f(x) = ${V} - ${rateStr}x$. Tính quãng đường tối đa (km) xe đi được trước khi hết xăng.`,
+          "", String(ans), `$${V} - ${rateStr}x \\ge 0 \\Leftrightarrow x \\le ${ans}\\text{ km}$.`, "TLN");
+      }},
+      { id: "10b15_tln_d01_avgcost", dang: "10C6B15_D01", style: "thuc_te", fn: (level) => {
+        const a = pickOne([60, 70, 80, 90]), add = randInt(15, 45), b = add * 100;
+        const ans = a + add;
+        return make10B15Meta("10C6B15_D01", "tra_loi_ngan", level,
+          `Một xưởng may có chi phí sản xuất $x$ chiếc áo là $C(x) = ${a}x + ${b}$ (nghìn đồng). Chi phí trung bình mỗi chiếc áo là $\\overline{C}(x) = \\frac{${a}x + ${b}}{x}$ (nghìn đồng). Tính chi phí trung bình mỗi chiếc áo (nghìn đồng) khi xưởng may $100$ chiếc áo.`,
+          "", String(ans), `$\\overline{C}(100) = ${a} + \\frac{${b}}{100} = ${ans}$ nghìn đồng.`, "TLN");
+      }},
+      { id: "10b15_tln_d02_temp", dang: "10C6B15_D02", style: "thuc_te", fn: (level) => {
+        const tMin = randInt(9, 14), amp = randInt(11, 18), tMax = tMin + amp;
+        const t0 = tMin + randInt(2, 4), t24 = tMin + randInt(3, 6);
+        return make10B15Meta("10C6B15_D02", "tra_loi_ngan", level,
+          `Biểu đồ nhiệt độ trong một ngày tại Đà Lạt có dạng đường gấp khúc đi qua các mốc $(0\\text{h}; ${t0}^\\circ\\text{C})$, $(6\\text{h}; ${tMin}^\\circ\\text{C})$, $(14\\text{h}; ${tMax}^\\circ\\text{C})$ và $(24\\text{h}; ${t24}^\\circ\\text{C})$. Tính biên độ nhiệt độ (hiệu giữa nhiệt độ cao nhất và thấp nhất, đơn vị: $^\\circ\\text{C}$) trong ngày đó.`,
+          "", String(amp), `Tập giá trị $[${tMin}; ${tMax}] \\Rightarrow$ biên độ nhiệt là $${tMax} - ${tMin} = ${amp}^\\circ\\text{C}$.`, "TLN");
+      }},
+      { id: "10b15_tln_d02_profit", dang: "10C6B15_D02", style: "thuc_te", fn: (level) => {
+        const a = randInt(2, 5), x0 = randInt(35, 55), M = randInt(8, 18) * 100 + pickOne([0, 50]);
+        return make10B15Meta("10C6B15_D02", "tra_loi_ngan", level,
+          `Một cửa hàng bán trà sữa nhận thấy lợi nhuận ngày là $L(x) = -${a}(x - ${x0})^2 + ${M}$ (nghìn đồng), với $x \\in [20; 70]$ là số ly bán ra. Hỏi lợi nhuận tối đa trong ngày của cửa hàng là bao nhiêu nghìn đồng?`,
+          "", String(M), `Vì $x = ${x0} \\in [20; 70]$ nên $L_{\\max} = ${M}$ nghìn đồng.`, "TLN");
+      }},
+      { id: "10b15_tln_d02_water", dang: "10C6B15_D02", style: "thuc_te", fn: (level) => {
+        const hPeak = randInt(7, 13), ans = 24 - hPeak;
+        return make10B15Meta("10C6B15_D02", "tra_loi_ngan", level,
+          `Mực nước tại một trạm thủy văn trong $24$ giờ tăng đều từ $2{,}2\\text{ m}$ lúc $0\\text{h}$ lên đỉnh $5{,}6\\text{ m}$ lúc $${hPeak}\\text{h}$, sau đó giảm đều xuống $2{,}8\\text{ m}$ lúc $24\\text{h}$. Hỏi khoảng thời gian mực nước giảm kéo dài bao nhiêu giờ?`,
+          "", String(ans), `Hàm mực nước nghịch biến trên $(${hPeak}; 24)$, kéo dài $24 - ${hPeak} = ${ans}$ giờ.`, "TLN");
+      }},
+      { id: "10b15_tln_d03_taxi", dang: "10C6B15_D03", style: "thuc_te", fn: (level) => {
+        const a = randInt(16, 24), b = randInt(12, 15), c = b - 2, extra = randInt(3, 8), dist = 15 + extra;
+        const ans = a + 14 * b + extra * c;
+        return make10B15Meta("10C6B15_D03", "tra_loi_ngan", level,
+          `Một hãng taxi tính cước: $${a}$ nghìn đồng cho $1\\text{ km}$ đầu tiên; $${b}$ nghìn đồng/km cho phần từ trên $1\\text{ km}$ đến $15\\text{ km}$; và $${c}$ nghìn đồng/km cho phần trên $15\\text{ km}$. Hỏi hành khách đi quãng đường $${dist}\\text{ km}$ phải trả bao nhiêu nghìn đồng?`,
+          "", String(ans), `$${a} + 14\\cdot ${b} + ${extra}\\cdot ${c} = ${ans}$ nghìn đồng.`, "TLN");
+      }},
+      { id: "10b15_tln_d03_salary", dang: "10C6B15_D03", style: "thuc_te", fn: (level) => {
+        const r1 = pickOne([40, 45, 50]), r2 = r1 + 20, ot = randInt(4, 14), totH = 40 + ot;
+        const wage = 40 * r1 + ot * r2;
+        return make10B15Meta("10C6B15_D03", "tra_loi_ngan", level,
+          `Một công nhân có lương cơ bản $${r1}$ nghìn đồng/giờ cho $40$ giờ làm việc chuẩn mỗi tuần; các giờ tăng ca vượt quá $40$ giờ được trả $${r2}$ nghìn đồng/giờ. Tuần này công nhân nhận được $${wage}$ nghìn đồng. Hỏi người đó đã làm tổng cộng bao nhiêu giờ?`,
+          "", String(totH), `Tiền tăng ca: $${wage} - ${40*r1} = ${ot*r2} \\Rightarrow$ tăng ca $${ot}$ giờ. Tổng $${totH}$ giờ.`, "TLN");
+      }},
+      // 20% Thuần túy
+      { id: "10b15_tln_d01_pure_int", dang: "10C6B15_D01", style: "thuan_tuy", fn: (level) => {
+        const a = randInt(2, 7), b = randInt(4, 10), ans = a + b;
+        return make10B15Meta("10C6B15_D01", "tra_loi_ngan", level,
+          `Có bao nhiêu giá trị nguyên của $x$ thuộc tập xác định của hàm số $y = \\sqrt{x + ${a}} + \\frac{1}{\\sqrt{${b} - x}}$?`,
+          "", String(ans), `TXĐ: $[-${a}; ${b})$. Các số nguyên từ $-${a}$ đến $${b-1}$ gồm $${b-1} - (-${a}) + 1 = ${ans}$ số.`, "TLN");
+      }},
+      { id: "10b15_tln_d03_pure_param", dang: "10C6B15_D03", style: "thuan_tuy", fn: (level) => {
+        const a = randInt(2, 4), c = randInt(1, 5), mVal = randInt(2, 12);
+        const f2 = a * 2 + mVal, f0 = -c, S = f2 + f0;
+        return make10B15Meta("10C6B15_D03", "tra_loi_ngan", level,
+          `Cho hàm số $f(x) = \\begin{cases} ${a}x + m & \\text{khi } x \\ge 1 \\\\ x^2 + 3x - ${c} & \\text{khi } x < 1 \\end{cases}$. Biết $f(2) + f(0) = ${S}$, tìm giá trị của tham số $m$.`,
+          "", String(mVal), `$f(2) = ${a*2} + m$; $f(0) = -${c} \\Rightarrow ${a*2} + m - ${c} = ${S} \\Leftrightarrow m = ${mVal}$.`, "TLN");
+      }}
+    ];
+
+    function getAllParamTemplatesList() {
+      return [
+        ...PARAM_TN_TEMPLATES.map(t => ({ ...t, _type: "trac_nghiem", _maBai: "12C4B11" })),
+        ...PARAM_DS_TEMPLATES.map(t => ({ ...t, _type: "dung_sai", _maBai: "12C4B11" })),
+        ...PARAM_TLN_TEMPLATES.map(t => ({ ...t, _type: "tra_loi_ngan", _maBai: "12C4B11" })),
+        ...PARAM_B12_TN_TEMPLATES.map(t => ({ ...t, _type: "trac_nghiem", _maBai: "12C4B12" })),
+        ...PARAM_B12_DS_TEMPLATES.map(t => ({ ...t, _type: "dung_sai", _maBai: "12C4B12" })),
+        ...PARAM_B12_TLN_TEMPLATES.map(t => ({ ...t, _type: "tra_loi_ngan", _maBai: "12C4B12" })),
+        ...PARAM_10B15_TN_TEMPLATES.map(t => ({ ...t, _type: "trac_nghiem", _maBai: "10C6B15" })),
+        ...PARAM_10B15_DS_TEMPLATES.map(t => ({ ...t, _type: "dung_sai", _maBai: "10C6B15" })),
+        ...PARAM_10B15_TLN_TEMPLATES.map(t => ({ ...t, _type: "tra_loi_ngan", _maBai: "10C6B15" }))
+      ];
+    }
+
+    function getAllParamTemplatesMap() {
+      const m = new Map();
+      getAllParamTemplatesList().forEach(t => m.set(t.id, t));
+      return m;
+    }
+
+    function findMatchingParamTemplate(q, usedTplIds) {
+      if (!q) return null;
+      const all = getAllParamTemplatesList().filter(t => t._maBai === q.MaBai && t._type === q.Loai);
+      if (!all.length) return null;
+      const d = extractMaDang(q);
+      const isPure = q.Loai === "tra_loi_ngan" ? isPureMathTln(q) : null;
+      const candidates = [
+        all.filter(t => !usedTplIds.has(t.id) && (!d || t.dang === d) && (isPure === null || (t.style === "thuan_tuy") === isPure) && (!t.levels || t.levels.includes(q.MucDo))),
+        all.filter(t => !usedTplIds.has(t.id) && (!d || t.dang === d)),
+        all.filter(t => !usedTplIds.has(t.id)),
+        all
+      ].find(arr => arr.length > 0);
+      return candidates ? pickOne(candidates) : null;
+    }
+
+    function cloneExamByReplacingNumbers(baseItems, usedCauHoiBySlot, doShuffleChoices = true) {
+      const tplMap = getAllParamTemplatesMap();
+      const qMap = new Map(state.questions.map(q => [q.ID, q]));
+      const usedFallbackTpls = new Set();
+      return baseItems.map((it, slotIdx) => {
+        const origQ = it.qData || qMap.get(it.id);
+        let tpl = it.tplId ? tplMap.get(it.tplId) : null;
+        if (!tpl && origQ) {
+          tpl = findMatchingParamTemplate(origQ, usedFallbackTpls);
+          if (tpl) usedFallbackTpls.add(tpl.id);
+        }
+        if (tpl) {
+          const level = it.tplLevel || (origQ ? origQ.MucDo : "Hiểu");
+          const seenSet = usedCauHoiBySlot[slotIdx] || (usedCauHoiBySlot[slotIdx] = new Set());
+          let qObj = null;
+          for (let attempt = 0; attempt < 18; attempt++) {
+            const cand = tpl.fn(level);
+            qObj = cand;
+            if (!seenSet.has(cand.CauHoi)) break;
+          }
+          seenSet.add(qObj.CauHoi);
+          return { id: qObj.ID, qData: qObj, shuffledOptions: null, correctKey: qObj.DapAnDung, tplId: tpl.id, tplType: tpl._type, tplLevel: level };
+        }
+        // Fallback for lessons without parametric templates yet: preserve question & shuffle MCQ choices
+        return origQ ? buildExamItem(origQ, doShuffleChoices) : it;
+      });
+    }
+
     function canUseParametricForCurrentScope() {
-      return state.matrixGrade === 12 && (state.matrixSelectedLessons.has("12C4B11") || state.matrixSelectedLessons.has("12C4B12"));
+      if (state.matrixGrade === 12) {
+        return state.matrixSelectedLessons.has("12C4B11") || state.matrixSelectedLessons.has("12C4B12");
+      }
+      if (state.matrixGrade === 10) {
+        return state.matrixSelectedLessons.has("10C6B15");
+      }
+      return false;
     }
 
     function pickDistinctParamTemplates(pool, count, allowedDangs, levelFilter = null) {
@@ -2039,7 +2509,7 @@ function doPost(e) {
     }
 
     function generateParametricVariantItems() {
-      const allowedDangs = [...state.matrixSelectedDangs].filter(d => d.startsWith("12C4B11_") || d.startsWith("12C4B12_"));
+      const allowedDangs = [...state.matrixSelectedDangs].filter(d => d.startsWith("12C4B11_") || d.startsWith("12C4B12_") || d.startsWith("10C6B15_"));
       const items = [];
       const balance = document.getElementById("optBalanceLessons").checked;
       const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
@@ -2054,13 +2524,14 @@ function doPost(e) {
           if (need <= 0) return;
 
           if (canUseParametricForCurrentScope() && ["trac_nghiem", "dung_sai", "tra_loi_ngan"].includes(t.key)) {
-            const useB11 = state.matrixSelectedLessons.has("12C4B11");
-            const useB12 = state.matrixSelectedLessons.has("12C4B12");
+            const useB11 = state.matrixGrade === 12 && state.matrixSelectedLessons.has("12C4B11");
+            const useB12 = state.matrixGrade === 12 && state.matrixSelectedLessons.has("12C4B12");
+            const use10B15 = state.matrixGrade === 10 && state.matrixSelectedLessons.has("10C6B15");
             const fullPool = t.key === "trac_nghiem"
-              ? [...(useB11 ? PARAM_TN_TEMPLATES : []), ...(useB12 ? PARAM_B12_TN_TEMPLATES : [])]
+              ? [...(useB11 ? PARAM_TN_TEMPLATES : []), ...(useB12 ? PARAM_B12_TN_TEMPLATES : []), ...(use10B15 ? PARAM_10B15_TN_TEMPLATES : [])]
               : t.key === "dung_sai"
-              ? [...(useB11 ? PARAM_DS_TEMPLATES : []), ...(useB12 ? PARAM_B12_DS_TEMPLATES : [])]
-              : [...(useB11 ? PARAM_TLN_TEMPLATES : []), ...(useB12 ? PARAM_B12_TLN_TEMPLATES : [])];
+              ? [...(useB11 ? PARAM_DS_TEMPLATES : []), ...(useB12 ? PARAM_B12_DS_TEMPLATES : []), ...(use10B15 ? PARAM_10B15_DS_TEMPLATES : [])]
+              : [...(useB11 ? PARAM_TLN_TEMPLATES : []), ...(useB12 ? PARAM_B12_TLN_TEMPLATES : []), ...(use10B15 ? PARAM_10B15_TLN_TEMPLATES : [])];
             // Prefer templates not yet used in this exam
             const unusedPool = fullPool.filter(tpl => !usedTplIds.has(tpl.id));
             const activePool = unusedPool.length >= need ? unusedPool : fullPool;
@@ -2085,7 +2556,7 @@ function doPost(e) {
             chosenTpls.forEach(tpl => {
               usedTplIds.add(tpl.id);
               const qObj = tpl.fn(l);
-              items.push({ id: qObj.ID, qData: qObj, shuffledOptions: null, correctKey: qObj.DapAnDung });
+              items.push({ id: qObj.ID, qData: qObj, shuffledOptions: null, correctKey: qObj.DapAnDung, tplId: tpl.id, tplType: t.key, tplLevel: l });
             });
           } else {
             const pool = getMatrixPool(t.key, l);
@@ -2465,12 +2936,38 @@ function doPost(e) {
       return { pickedQs, shortages };
     }
 
-    function buildExamVariantsFromBase(count, mode) {
+    function buildExamVariantsFromBase(count, mode, preserveExistingBase = false) {
       const n = Math.max(1, Math.min(24, parseInt(count, 10) || 1));
       state.examCodeCount = n;
-      state.examMultiMode = mode || state.examMultiMode || "parametric";
+      state.examMultiMode = mode || state.examMultiMode || "clone_param";
       const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
       const baseCode = document.getElementById("examCodeInput").value.trim() || String(state.matrixGrade * 10 + 1);
+
+      if (state.examMultiMode === "clone_param") {
+        let baseItems = (preserveExistingBase && state.examItems && state.examItems.length)
+          ? state.examItems
+          : (canUseParametricForCurrentScope() ? generateParametricVariantItems() : state.examItems);
+        if (!baseItems || !baseItems.length) { state.examVariants = []; return; }
+
+        const qMap = new Map(state.questions.map(q => [q.ID, q]));
+        const usedCauHoiBySlot = baseItems.map(it => {
+          const qObj = it.qData || qMap.get(it.id);
+          return new Set(qObj ? [qObj.CauHoi] : []);
+        });
+
+        const variants = [{ code: computeCodeAt(baseCode, 0), items: baseItems }];
+        for (let i = 1; i < n; i++) {
+          const code = computeCodeAt(baseCode, i);
+          variants.push({ code, items: cloneExamByReplacingNumbers(baseItems, usedCauHoiBySlot, doShuffleChoices || true) });
+        }
+        state.examVariants = variants;
+        state.examItems = variants[0].items;
+        if (variants.length > 1) state.examItemsB = variants[1].items;
+        if (state.activeExamVariantIdx !== "ALL" && state.activeExamVariantIdx >= variants.length) {
+          state.activeExamVariantIdx = "ALL";
+        }
+        return;
+      }
 
       if (state.examMultiMode === "parametric" && canUseParametricForCurrentScope()) {
         const variants = [];
@@ -2520,7 +3017,7 @@ function doPost(e) {
       const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
       const mode = document.getElementById("matrixMultiModeSelect").value || "parametric";
       state.examMultiMode = mode;
-      const useParam = mode === "parametric" && canUseParametricForCurrentScope();
+      const useParam = (mode === "clone_param" || mode === "parametric") && canUseParametricForCurrentScope();
       const totalRequested = Object.values(state.matrixCounts).reduce((a, b) => a + (Number(b) || 0), 0);
       const { pickedQs, shortages } = pickQuestionsForCurrentMatrix();
 
@@ -2567,7 +3064,9 @@ function doPost(e) {
         !useParam && shortages.length
           ? `Đã xuất ${count} mã (${codesList}), mỗi đề ${actualPerExam} câu. Kho còn thiếu: ${shortages.join(", ")}`
           : useParam
-            ? `Đã tự sinh ${count} mã đề ĐỔI SỐ (${codesList}) · ${actualPerExam} câu/đề!`
+            ? (mode === "clone_param"
+                ? `Đã khóa đề gốc ${state.examVariants[0]?.code} & thay số sang ${count} mã (${codesList}) · ${actualPerExam} câu/đề!`
+                : `Đã tự sinh ${count} mã đề ĐỔI SỐ (${codesList}) · ${actualPerExam} câu/đề!`)
             : `Đã sinh thành công ${count} mã đề (${codesList}) · ${actualPerExam} câu/đề!`,
         !useParam && shortages.length ? "warn" : "success"
       );
@@ -4423,10 +4922,30 @@ function doPost(e) {
         state.examMultiMode = e.target.value;
         document.getElementById("matrixMultiModeSelect").value = state.examMultiMode;
       });
+            document.getElementById("btnCloneBaseReplaceNumbers").addEventListener("click", () => {
+        const allVars = getActiveExamVariants();
+        if (!allVars.length) {
+          showToast("Chưa có đề gốc! Hãy sinh 1 đề ở tab Ma trận trước.", "warn");
+          return;
+        }
+        const activeIdx = (typeof state.activeExamVariantIdx === "number" && allVars[state.activeExamVariantIdx]) ? state.activeExamVariantIdx : 0;
+        const chosenBase = allVars[activeIdx];
+        state.examItems = chosenBase.items;
+        const count = Math.max(2, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || state.examCodeCount || 4));
+        document.getElementById("examCodeCountInput").value = count;
+        document.getElementById("examMultiModeSelect").value = "clone_param";
+        state.examMultiMode = "clone_param";
+        state.activeExamVariantIdx = "ALL";
+        buildExamVariantsFromBase(count, "clone_param", true);
+        saveState();
+        renderExamView();
+        const codesList = state.examVariants.map(v => v.code).join(", ");
+        showToast(`Đã lấy mã ${chosenBase.code} làm đề gốc và thay số sinh ${count} mã (${codesList}) · giữ nguyên cấu trúc & tự tính lại OMR!`, "success");
+      });
       document.getElementById("btnBuildMultiCodes").addEventListener("click", () => {
         const count = Math.max(1, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || 1));
         const mode = document.getElementById("examMultiModeSelect").value || state.examMultiMode;
-        if (!state.examItems.length && mode !== "parametric") { showToast("Hãy sinh đề từ Ma trận trước!", "warn"); return; }
+        if (!state.examItems.length && mode !== "parametric" && mode !== "clone_param") { showToast("Hãy sinh đề từ Ma trận trước!", "warn"); return; }
         state.activeExamVariantIdx = "ALL";
         buildExamVariantsFromBase(count, mode);
         saveState();
