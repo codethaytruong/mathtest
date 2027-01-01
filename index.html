@@ -34,11 +34,26 @@
     .a4-two-up-col:last-child { padding-right: 0; }
     .a4-two-up-col .katex { font-size: 0.96em; }
     .a4-two-up-col .mcq-row-4 { gap: 0.15rem 0.45rem; }
+    .sheet-a4-grid { display: grid; gap: 0; width: 100%; }
+    .sheet-grid-1 { grid-template-columns: 1fr; }
+    .sheet-grid-2 { grid-template-columns: 1fr; }
+    .sheet-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sheet-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sheet-cut-cell { position: relative; padding: 6px; box-sizing: border-box; }
+    .sheet-cut-dashed { border: 1px dashed #94a3b8; }
+    @media print {
+      .sheet-cut-dashed { border: 1px dashed #64748b !important; }
+      .sheet-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .sheet-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      .sheet-cut-cell { padding: 3.5mm !important; }
+    }
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
       .no-print { display: none !important; }
       main { padding: 0 !important; max-width: 100% !important; }
-      #examPaperContainer { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+      #examPaperContainer, #standaloneSheetPreview { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+      .sheet-a4-grid { width: 100% !important; }
+      .sheet-cut-cell { break-inside: avoid; page-break-inside: avoid; }
       .exam-q-block { break-inside: avoid; page-break-inside: avoid; }
       .page-break-before { break-before: page; page-break-before: always; }
       .mcq-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
@@ -77,6 +92,9 @@
           <i data-lucide="file-text" class="w-4 h-4"></i> Đề thi
           <span id="examBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-indigo-600 text-white font-bold">0</span>
         </button>
+        <button data-tab="sheet" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="grid-2x2" class="w-4 h-4"></i> In phiếu riêng
+        </button>
         <button data-tab="scan" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
           <i data-lucide="scan-line" class="w-4 h-4"></i> CHẤM BÀI BẰNG ĐIỆN THOẠI
         </button>
@@ -113,6 +131,9 @@
       </button>
       <button data-tab="bank" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
         <i data-lucide="database" class="w-4 h-4"></i> Kho câu hỏi
+      </button>
+      <button data-tab="sheet" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
+        <i data-lucide="grid-2x2" class="w-4 h-4"></i> In phiếu tô riêng (tiết kiệm giấy)
       </button>
       <button data-tab="scan" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
         <i data-lucide="scan-line" class="w-4 h-4"></i> CHẤM BÀI BẰNG ĐIỆN THOẠI
@@ -589,11 +610,11 @@
             <button type="button" id="btnCopyExamLatex" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy LaTeX
             </button>
-            <button type="button" id="btnExportWord" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-700">
-              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Tải Word
-            </button>
             <button type="button" id="btnClearExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-xs font-semibold text-rose-600">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa đề
+            </button>
+            <button type="button" id="btnOpenSheetFromExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition" title="In riêng phiếu tô đáp án trống mã đề (nhiều phiếu trên 1 tờ A4 tiết kiệm giấy)">
+              <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i> In phiếu riêng
             </button>
             <button type="button" id="btnPrintExam" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
               <i data-lucide="printer" class="w-4 h-4"></i> In / PDF
@@ -638,6 +659,109 @@
     </section>
 
 
+    <!-- ==================== TAB IN PHIẾU TÔ RIÊNG (KHÔNG TÔ MÃ ĐỀ · TIẾT KIỆM GIẤY) ==================== -->
+    <section id="view-sheet" class="hidden space-y-4">
+      <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="grid-2x2" class="w-5 h-5 text-emerald-600"></i>
+              In phiếu tô đáp án riêng (Không tô mã đề · Tiết kiệm giấy)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Học sinh tự viết và tô 3 chữ số mã đề trên phiếu. Chọn mẫu phiếu và số phiếu/tờ A4 để in rồi cắt dùng chung cho nhiều kỳ kiểm tra, quét chấm trực tiếp bằng điện thoại.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="btnSyncSheetFromExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition" title="Lấy đúng số câu TN, Đ/S, TLN từ đề thi đang mở">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Lấy theo đề đang mở
+            </button>
+            <button type="button" id="btnPrintStandaloneSheet" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4"></i> In phiếu / Lưu PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Step A: Choose Sheet Format Preset -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600">1. Chọn dạng phiếu tô đáp án</div>
+          <div id="sheetPresetGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+        </div>
+
+        <!-- Custom counts (always editable, auto-switches to custom when edited) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-1">
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2">
+            <div class="text-xs font-extrabold text-slate-700">Tùy chỉnh số câu trên mỗi phiếu</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="sheetTnInput" class="block text-[11px] font-bold text-slate-600 mb-1">Trắc nghiệm (TN)</label>
+                <input id="sheetTnInput" type="number" min="0" max="40" value="12" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-indigo-700 text-center" />
+              </div>
+              <div>
+                <label for="sheetDsInput" class="block text-[11px] font-bold text-slate-600 mb-1">Đúng / Sai (Đ/S)</label>
+                <input id="sheetDsInput" type="number" min="0" max="8" value="4" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-emerald-700 text-center" />
+              </div>
+              <div>
+                <label for="sheetTlnInput" class="block text-[11px] font-bold text-slate-600 mb-1">Trả lời ngắn</label>
+                <input id="sheetTlnInput" type="number" min="0" max="6" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-amber-700 text-center" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step B: Paper-Saving Layout on A4 -->
+          <div class="lg:col-span-7 bg-emerald-50/60 rounded-xl border border-emerald-200 p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-emerald-900">2. Ghép nhiều phiếu trên 1 tờ A4 (Tiết kiệm giấy)</span>
+              <span id="sheetPaperSavingBadge" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Tiết kiệm 75% giấy</span>
+            </div>
+            <div id="sheetPerPageBtns" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-per-page="6" class="sheet-per-page-btn px-2.5 py-2 rounded-xl border text-left transition">
+                <div class="text-xs font-extrabold">6 phiếu / A4</div>
+                <div class="text-[10px] opacity-80">Lưới 3×2 ngang (-83%)</div>
+              </button>
+              <button type="button" data-per-page="4" class="sheet-per-page-btn px-2.5 py-2 rounded-xl border text-left transition">
+                <div class="text-xs font-extrabold">4 phiếu / A4</div>
+                <div class="text-[10px] opacity-80">Lưới 2×2 ngang (-75%)</div>
+              </button>
+              <button type="button" data-per-page="2" class="sheet-per-page-btn px-2.5 py-2 rounded-xl border text-left transition">
+                <div class="text-xs font-extrabold">2 phiếu / A4</div>
+                <div class="text-[10px] opacity-80">2 hàng dọc (-50%)</div>
+              </button>
+              <button type="button" data-per-page="1" class="sheet-per-page-btn px-2.5 py-2 rounded-xl border text-left transition">
+                <div class="text-xs font-extrabold">1 phiếu / A4</div>
+                <div class="text-[10px] opacity-80">Khổ lớn dễ tô</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step C: Optional Header Info & Cut Lines -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end pt-1 border-t border-slate-100">
+          <div class="lg:col-span-4">
+            <label for="sheetSchoolInput" class="block text-xs font-semibold text-slate-600 mb-1">Tên trường / Đơn vị</label>
+            <input id="sheetSchoolInput" type="text" value="TRƯỜNG THPT PHAN CHU TRINH" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-200" />
+          </div>
+          <div class="lg:col-span-4">
+            <label for="sheetTitleInput" class="block text-xs font-semibold text-slate-600 mb-1">Tiêu đề phiếu</label>
+            <input id="sheetTitleInput" type="text" value="PHIẾU TRẢ LỜI TRẮC NGHIỆM" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-200" />
+          </div>
+          <div class="lg:col-span-4 flex flex-wrap items-center gap-3 pb-1">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="sheetShowHeaderToggle" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600" />
+              <span>Hiện dòng Họ tên · Lớp · SBD</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="sheetShowCutLinesToggle" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600" />
+              <span>Đường nét đứt cắt giấy</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Print Preview Container -->
+      <div id="standaloneSheetPreview" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 max-w-6xl mx-auto"></div>
+    </section>
+
     <!-- ==================== TAB 5: QUÉT ĐÁP ÁN BẰNG CAMERA (OMR) ==================== -->
     <section id="view-scan" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -658,6 +782,9 @@
             <label for="scanCodeSelect" class="text-xs font-bold text-slate-700 whitespace-nowrap">Mã đề:</label>
             <select id="scanCodeSelect" class="px-2.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-extrabold"></select>
           </div>
+          <button type="button" id="btnOpenSheetFromScan" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition" title="In riêng nhiều phiếu tô đáp án trống mã đề trên 1 tờ A4 tiết kiệm giấy">
+            <i data-lucide="grid-2x2" class="w-4 h-4"></i> In phiếu riêng
+          </button>
           <button type="button" id="btnSimOmrDemo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition" title="Tạo 1 phiếu tô mẫu có học sinh tự tô mã đề ngẫu nhiên trong kỳ thi để thử tự động nhận diện và chấm điểm">
             <i data-lucide="wand-2" class="w-4 h-4"></i> Chấm thử phiếu mẫu
           </button>
@@ -755,7 +882,7 @@
 
             <!-- Alignment Guide Overlay when Camera Active -->
             <div id="scanGuideOverlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div class="w-[84%] h-[78%] border-2 border-dashed border-emerald-400 rounded-xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
+              <div class="w-[90%] h-[76%] border-2 border-dashed border-emerald-400 rounded-xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
                 <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl"></div>
                 <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr"></div>
                 <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl"></div>
@@ -1403,6 +1530,14 @@ function doPost(e) {
       examLayoutMode: "1up", // "1up" | "2up"
       examTwoUpVariant: "different", // "different" | "same"
       showExamMatrixSummary: false,
+      // Standalone blank answer sheet print state
+      sheetPreset: "tn12_ds4",
+      sheetTnCount: 12,
+      sheetDsCount: 4,
+      sheetTlnCount: 0,
+      sheetPerPage: 4,
+      sheetShowHeader: true,
+      sheetShowCutLines: true,
       // OMR Scanner & Gradebook state
       scanStream: null,
       scanSelectedCode: "__AUTO__",
@@ -3748,7 +3883,8 @@ function doPost(e) {
       return { perBand: 10, bands: Math.ceil(tnCount / 10) };
     }
 
-    function renderOmrBubbleSheetHtml(groups, codeStr, compact) {
+    function renderOmrBubbleSheetHtml(groups, codeStr, compact, opts) {
+      const blankCode = Boolean(opts && opts.blankCode);
       const tnGroup = groups.find(g => g.type.key === "trac_nghiem");
       const dsGroup = groups.find(g => g.type.key === "dung_sai");
       const tlnGroup = groups.find(g => g.type.key === "tra_loi_ngan");
@@ -3759,9 +3895,9 @@ function doPost(e) {
 
       const { perBand, bands } = getOmrStripBands(tnCount);
       const bubbleCls = compact
-        ? "w-3 h-3 text-[7px] leading-none"
-        : "w-[16px] h-[16px] text-[8px] leading-none";
-      const numCls = compact ? "text-[8px]" : "text-[9px]";
+        ? "w-[11px] h-[11px] text-[6.5px] leading-none"
+        : "w-[13px] h-[13px] text-[7px] leading-none";
+      const numCls = compact ? "text-[7px]" : "text-[8px]";
 
       let bandsHtml = "";
       for (let b = 0; b < bands; b++) {
@@ -3790,7 +3926,7 @@ function doPost(e) {
               </div>`).join("")}
             </div>
           </div>`).join("");
-        dsHtml = `<div class="${tnCount > 0 ? "border-l border-slate-400 pl-2 ml-2" : ""} shrink-0">
+        dsHtml = `<div class="${tnCount > 0 ? "border-l border-slate-400 pl-1.5 ml-1" : ""} shrink-0">
           <div class="text-center font-bold ${compact ? "text-[7.5px]" : "text-[8.5px]"} uppercase text-slate-600 mb-0.5">Phần II · Đ/S</div>
           <div class="flex items-start gap-1">${dsCols}</div>
         </div>`;
@@ -3798,7 +3934,7 @@ function doPost(e) {
 
       let tlnHtml = "";
       if (tlnCount > 0) {
-        const tlnBub = compact ? "w-2.5 h-2.5 text-[6px] leading-none" : "w-3 h-3 text-[7px] leading-none";
+        const tlnBub = compact ? "w-[9px] h-[9px] text-[5.5px] leading-none" : "w-[10.5px] h-[10.5px] text-[6.5px] leading-none";
         const tlnBlocks = Array.from({ length: tlnCount }, (_, i) => `
           <div class="border border-slate-300 rounded px-1 py-0.5 bg-white">
             <div class="text-center font-bold ${compact ? "text-[7.5px]" : "text-[8.5px]"} text-slate-800 border-b border-slate-200 mb-0.5">Câu ${i + 1}</div>
@@ -3818,28 +3954,28 @@ function doPost(e) {
         </div>`;
       }
 
-      return `<div class="mt-1.5 mb-2 px-3.5 py-2 border border-slate-800 rounded relative bg-white exam-q-block">
-        <div class="absolute top-1 left-1 w-3 h-3 bg-black"></div>
-        <div class="absolute top-1 right-1 w-3 h-3 bg-black"></div>
-        <div class="absolute bottom-1 left-1 w-3 h-3 bg-black"></div>
-        <div class="absolute bottom-1 right-1 w-3 h-3 bg-black"></div>
-        <div class="flex items-center justify-between text-[9px] font-bold uppercase text-slate-700 px-3 mb-1">
-          <span>PHIẾU TÔ ĐÁP ÁN (MÃ ĐỀ TÔ SẴN · HS CHỈ TÔ ĐÁP ÁN)</span>
-          <span>MÃ ĐỀ: ${escHtml(codeStr)}</span>
+      return `<div class="h-full px-2.5 py-1.5 border border-slate-800 rounded relative bg-white exam-q-block flex flex-col justify-between">
+        <div class="absolute top-1 left-1 w-2.5 h-2.5 bg-black"></div>
+        <div class="absolute top-1 right-1 w-2.5 h-2.5 bg-black"></div>
+        <div class="absolute bottom-1 left-1 w-2.5 h-2.5 bg-black"></div>
+        <div class="absolute bottom-1 right-1 w-2.5 h-2.5 bg-black"></div>
+        <div class="flex items-center justify-between text-[8px] font-bold uppercase text-slate-700 px-2.5 mb-1">
+          <span>${blankCode ? "PHIẾU TÔ ĐÁP ÁN (HS TỰ TÔ MÃ ĐỀ)" : "PHIẾU TÔ ĐÁP ÁN (TÔ SẴN MÃ ĐỀ)"}</span>
+          <span>${blankCode ? "MÃ ĐỀ: ______" : "MÃ ĐỀ: " + escHtml(codeStr)}</span>
         </div>
-        <div class="px-3 pb-1">
+        <div class="px-2 pb-1">
           <div class="flex items-start justify-between gap-2">
             <!-- Khối MÃ ĐỀ 3 chữ số tự động tô đen sẵn theo mã đề -->
             <div class="shrink-0 border border-slate-300 rounded px-1.5 py-0.5 bg-slate-50/40">
               <div class="text-[7.5px] font-extrabold uppercase text-center text-slate-700 border-b border-slate-200 mb-0.5">Mã đề</div>
               <div class="grid grid-cols-3 gap-[2px]">
                 ${(() => {
-                  const cd = normalizeCode3Digits(codeStr);
+                  const cd = blankCode ? ["", "", ""] : normalizeCode3Digits(codeStr);
                   return [0,1,2].map(ci => {
                     const digit = cd[ci];
                     return `<div class="flex flex-col items-center gap-[1px]">
-                      <div class="${compact ? "w-2.5 h-2.5 text-[7px]" : "w-3 h-3 text-[8px]"} border border-slate-600 bg-white font-extrabold text-slate-900 inline-flex items-center justify-center leading-none mb-[1px]">${digit}</div>
-                      ${["0","1","2","3","4","5","6","7","8","9"].map(d => d === digit
+                      <div class="${compact ? "w-2.5 h-2.5 text-[7px]" : "w-3 h-3 text-[8px]"} border border-slate-600 bg-white font-extrabold text-slate-900 inline-flex items-center justify-center leading-none mb-[1px]">${blankCode ? "&nbsp;" : digit}</div>
+                      ${["0","1","2","3","4","5","6","7","8","9"].map(d => (!blankCode && d === digit)
                         ? `<span style="-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#000;color:#fff;border-color:#000;" class="inline-flex items-center justify-center rounded-full border font-bold ${compact ? "w-2.5 h-2.5 text-[6px] leading-none" : "w-3 h-3 text-[7px] leading-none"}">${d}</span>`
                         : `<span class="inline-flex items-center justify-center rounded-full border border-slate-700 font-semibold text-slate-700 ${compact ? "w-2.5 h-2.5 text-[6px] leading-none" : "w-3 h-3 text-[7px] leading-none"}">${d}</span>`
                       ).join("")}
@@ -3922,28 +4058,56 @@ function doPost(e) {
         partsHtml += `</div>`;
       });
 
+      const headerHtml = optsCfg.includeOmr
+        ? `<div class="grid grid-cols-12 gap-2.5 items-stretch border-b-2 border-slate-900 ${compact ? "pb-2 mb-1.5" : "pb-2.5 mb-2"}">
+            <!-- BÊN TRÁI (1/3): Tên trường, Kỳ thi, Mã đề & Thông tin học sinh -->
+            <div class="col-span-4 flex flex-col justify-between border border-slate-300 rounded px-2.5 py-2 bg-white">
+              <div class="text-center space-y-0.5 border-b border-slate-200 pb-1.5">
+                <div class="font-bold ${compact ? "text-[10px]" : "text-[11.5px]"} uppercase leading-tight">${escHtml(school)}</div>
+                <div class="font-extrabold ${compact ? "text-[10px]" : "text-[11.5px]"} uppercase leading-tight">TỔ TOÁN</div>
+                <div class="font-extrabold ${compact ? "text-[10.5px]" : "text-xs"} uppercase text-slate-900 pt-1 leading-snug">${escHtml(title)}</div>
+                <div class="${compact ? "text-[9.5px]" : "text-[11px]"} font-semibold text-slate-700">Thời gian: ${escHtml(timeStr)} · (${totalQ} câu)</div>
+                <div class="pt-0.5">
+                  <span class="inline-block px-2 py-0.5 border border-slate-900 font-extrabold ${compact ? "text-[10px]" : "text-xs"}">MÃ ĐỀ: ${escHtml(code)}</span>
+                </div>
+              </div>
+              <div class="pt-1.5 space-y-1 ${compact ? "text-[9.5px]" : "text-[11px]"} text-slate-800">
+                <div class="truncate">Họ tên: ........................................</div>
+                <div class="flex items-center justify-between gap-1">
+                  <span>Lớp: ............</span>
+                  <span>SBD: ............</span>
+                </div>
+                <div class="border border-slate-800 px-2 py-0.5 text-center font-bold ${compact ? "text-[9.5px]" : "text-[11px]"} mt-1">ĐIỂM: .................</div>
+              </div>
+            </div>
+            <!-- BÊN PHẢI (2/3): Phiếu tô đáp án gọn để quét gần bằng điện thoại -->
+            <div class="col-span-8 min-w-0">
+              ${renderOmrBubbleSheetHtml(groups, code, compact)}
+            </div>
+          </div>`
+        : `<div class="grid grid-cols-12 gap-2 border-b-2 border-slate-900 ${compact ? "pb-2" : "pb-3"} text-center">
+            <div class="col-span-5">
+              <div class="font-bold ${compact ? "text-[11px]" : "text-sm"} uppercase">${escHtml(school)}</div>
+              <div class="font-extrabold ${compact ? "text-[11px]" : "text-sm"} uppercase">TỔ TOÁN</div>
+              <div class="${compact ? "text-[10px]" : "text-xs"} italic">(${totalQ} câu)</div>
+            </div>
+            <div class="col-span-7">
+              <div class="font-extrabold ${compact ? "text-[11px]" : "text-sm sm:text-base"} uppercase">${escHtml(title)}</div>
+              <div class="${compact ? "text-[10.5px]" : "text-xs sm:text-sm"} font-semibold">Thời gian: ${escHtml(timeStr)}</div>
+              <div class="inline-block mt-1 px-2.5 py-0.5 border border-slate-900 font-extrabold ${compact ? "text-[10.5px]" : "text-xs sm:text-sm"}">MÃ ĐỀ: ${escHtml(code)}</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 ${compact ? "text-[10.5px] py-1" : "text-xs sm:text-sm py-1.5"} border-b border-slate-300">
+            <div class="flex-1 flex flex-wrap gap-x-4 gap-y-0.5">
+              <span>Họ tên: ..................................................</span>
+              <span>Lớp: ...........</span>
+              <span>SBD: ...........</span>
+            </div>
+            <div class="shrink-0 border border-slate-800 px-2.5 py-0.5 text-center font-bold ${compact ? "text-[10px]" : "text-xs"}">ĐIỂM: .........</div>
+          </div>`;
+
       return `<div class="exam-serif">
-        <div class="grid grid-cols-12 gap-2 border-b-2 border-slate-900 ${compact ? "pb-2" : "pb-3"} text-center">
-          <div class="col-span-5">
-            <div class="font-bold ${compact ? "text-[11px]" : "text-sm"} uppercase">${escHtml(school)}</div>
-            <div class="font-extrabold ${compact ? "text-[11px]" : "text-sm"} uppercase">TỔ TOÁN</div>
-            <div class="${compact ? "text-[10px]" : "text-xs"} italic">(${totalQ} câu)</div>
-          </div>
-          <div class="col-span-7">
-            <div class="font-extrabold ${compact ? "text-[11px]" : "text-sm sm:text-base"} uppercase">${escHtml(title)}</div>
-            <div class="${compact ? "text-[10.5px]" : "text-xs sm:text-sm"} font-semibold">Thời gian: ${escHtml(timeStr)}</div>
-            <div class="inline-block mt-1 px-2.5 py-0.5 border border-slate-900 font-extrabold ${compact ? "text-[10.5px]" : "text-xs sm:text-sm"}">MÃ ĐỀ: ${escHtml(code)}</div>
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 ${compact ? "text-[10.5px] py-1" : "text-xs sm:text-sm py-1.5"} border-b border-slate-300">
-          <div class="flex-1 flex flex-wrap gap-x-4 gap-y-0.5">
-            <span>Họ tên: ..................................................</span>
-            <span>Lớp: ...........</span>
-            <span>SBD: ...........</span>
-          </div>
-          <div class="shrink-0 border border-slate-800 px-2.5 py-0.5 text-center font-bold ${compact ? "text-[10px]" : "text-xs"}">ĐIỂM: .........</div>
-        </div>
-        ${optsCfg.includeOmr ? renderOmrBubbleSheetHtml(groups, code, compact) : ""}
+        ${headerHtml}
         ${partsHtml}
         <div class="text-center font-bold ${compact ? "text-[11px] mt-3" : "text-sm mt-6"} tracking-widest">---------- HẾT ----------</div>
       </div>`;
@@ -4131,28 +4295,6 @@ function doPost(e) {
       showToast(`Đã đổi sang câu ${nextQ.ID}!`, "success");
     }
 
-    function exportExamToWord() {
-      const paper = document.getElementById("examPaperContainer");
-      if (!state.examItems.length) { showToast("Đề đang trống!", "warn"); return; }
-      const clone = paper.cloneNode(true);
-      clone.querySelectorAll(".no-print").forEach(el => el.remove());
-      const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset="utf-8"><title>Đề kiểm tra</title>
-        <style>body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.35;} .mcq-row-4{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:12px;} .mcq-row-4>div{width:24%;display:inline-block;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #333;padding:4px 8px;text-align:center;}</style>
-          <style id="dynamicPrintPageStyle">@page { size: A4 portrait; margin: 12mm; }</style>
-</head><body>${clone.innerHTML}</body></html>`;
-      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `DeKiemTra_Ma${document.getElementById("examCodeInput").value.trim() || "121"}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Đã tải file Word (.doc)!", "success");
-    }
-
     // =========================================================================
     // 7. BANK VIEW & SYNC STATS
     // =========================================================================
@@ -4287,8 +4429,160 @@ function doPost(e) {
       }).join("") + `<tr class="bg-slate-50 font-bold"><td class="px-3 py-2">Tổng cộng</td><td class="px-3 py-2 text-center">${totType[0]}</td><td class="px-3 py-2 text-center">${totType[1]}</td><td class="px-3 py-2 text-center">${totType[2]}</td><td class="px-3 py-2 text-center">${totType[3]}</td><td class="px-3 py-2 text-center text-indigo-700">${totType[4]}</td></tr>`;
     }
 
+    // =========================================================================
+    // 7A. IN PHIẾU TÔ ĐÁP ÁN RIÊNG (KHÔNG TÔ MÃ ĐỀ · TIẾT KIỆM GIẤY)
+    // =========================================================================
+    const STANDALONE_SHEET_PRESETS = [
+      { key: "quick10",   name: "10 câu TN (15p)",   sub: "10 TN · 0 Đ/S · 0 TLN", tn: 10, ds: 0, tln: 0, recPerPage: 6 },
+      { key: "tn20",      name: "20 câu TN",         sub: "20 TN · 0 Đ/S · 0 TLN", tn: 20, ds: 0, tln: 0, recPerPage: 4 },
+      { key: "tn12_ds4",  name: "12 TN + 4 Đ/S",     sub: "Chuẩn kiểm tra 45p",    tn: 12, ds: 4, tln: 0, recPerPage: 4 },
+      { key: "full_2025", name: "Chuẩn 2025",        sub: "12 TN + 4 Đ/S + 6 TLN", tn: 12, ds: 4, tln: 6, recPerPage: 2 },
+      { key: "tn40",      name: "40 câu TN",         sub: "40 TN · 0 Đ/S · 0 TLN", tn: 40, ds: 0, tln: 0, recPerPage: 2 },
+      { key: "custom",    name: "Tùy chỉnh",         sub: "Tự nhập số câu",        tn: null, ds: null, tln: null, recPerPage: null }
+    ];
+
+    function buildDummyGroupsForCounts(tn, ds, tln) {
+      const groups = [];
+      if (tn > 0) groups.push({ type: { key: "trac_nghiem" }, entries: Array.from({ length: tn }, (_, i) => ({ idx: i })) });
+      if (ds > 0) groups.push({ type: { key: "dung_sai" }, entries: Array.from({ length: ds }, (_, i) => ({ idx: i })) });
+      if (tln > 0) groups.push({ type: { key: "tra_loi_ngan" }, entries: Array.from({ length: tln }, (_, i) => ({ idx: i })) });
+      return groups;
+    }
+
+    function syncStandaloneSheetFromCurrentExam() {
+      const variants = getActiveExamVariants();
+      if (!variants.length) {
+        showToast("Chưa có đề thi đang mở — thầy chọn trực tiếp mẫu phiếu bên dưới nhé.", "info");
+        return;
+      }
+      const groups = getExamGroupedFor(variants[0].items);
+      const tn = (groups.find(g => g.type.key === "trac_nghiem")?.entries.length) || 0;
+      const ds = (groups.find(g => g.type.key === "dung_sai")?.entries.length) || 0;
+      const tln = (groups.find(g => g.type.key === "tra_loi_ngan")?.entries.length) || 0;
+      state.sheetTnCount = Math.min(40, Math.max(0, tn));
+      state.sheetDsCount = Math.min(8, Math.max(0, ds));
+      state.sheetTlnCount = Math.min(6, Math.max(0, tln));
+      const matched = STANDALONE_SHEET_PRESETS.find(p => p.tn === state.sheetTnCount && p.ds === state.sheetDsCount && p.tln === state.sheetTlnCount);
+      state.sheetPreset = matched ? matched.key : "custom";
+      state.sheetPerPage = state.sheetTlnCount > 0 || state.sheetTnCount > 24 ? 2 : (state.sheetTnCount <= 10 && state.sheetDsCount === 0 ? 6 : 4);
+      const schoolEl = document.getElementById("examSchoolInput");
+      const sheetSchoolEl = document.getElementById("sheetSchoolInput");
+      if (schoolEl && sheetSchoolEl && schoolEl.value.trim()) sheetSchoolEl.value = schoolEl.value.trim();
+      renderStandaloneSheetView();
+      showToast(`Đã lấy cấu trúc từ đề hiện tại (${tn} TN · ${ds} Đ/S · ${tln} TLN).`, "success");
+    }
+
+    function renderStandaloneSheetView() {
+      const presetGrid = document.getElementById("sheetPresetGrid");
+      if (!presetGrid) return;
+
+      // Render preset cards
+      presetGrid.innerHTML = STANDALONE_SHEET_PRESETS.map(p => {
+        const active = state.sheetPreset === p.key;
+        return `<button type="button" data-sheet-preset="${p.key}" class="sheet-preset-btn p-2.5 rounded-xl border text-left transition ${active ? "border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-200 shadow-xs" : "border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50 text-slate-700"}">
+          <div class="text-xs font-extrabold leading-tight">${escHtml(p.name)}</div>
+          <div class="text-[10px] ${active ? "text-emerald-700 font-semibold" : "text-slate-500"} mt-0.5">${escHtml(p.sub)}</div>
+        </button>`;
+      }).join("");
+
+      // Sync numeric inputs
+      const tnIn = document.getElementById("sheetTnInput");
+      const dsIn = document.getElementById("sheetDsInput");
+      const tlnIn = document.getElementById("sheetTlnInput");
+      if (tnIn) tnIn.value = state.sheetTnCount;
+      if (dsIn) dsIn.value = state.sheetDsCount;
+      if (tlnIn) tlnIn.value = state.sheetTlnCount;
+
+      // Sync per-page buttons & saving badge
+      const perPage = state.sheetPerPage;
+      document.querySelectorAll(".sheet-per-page-btn").forEach(btn => {
+        const val = Number(btn.dataset.perPage);
+        const active = val === perPage;
+        btn.className = `sheet-per-page-btn px-2.5 py-2 rounded-xl border text-left transition ${active ? "border-emerald-600 bg-emerald-600 text-white shadow-xs" : "border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-900"}`;
+      });
+      const saveMap = { 6: "Tiết kiệm 83% giấy (6 phiếu/A4)", 4: "Tiết kiệm 75% giấy (4 phiếu/A4)", 2: "Tiết kiệm 50% giấy (2 phiếu/A4)", 1: "1 phiếu lớn / 1 tờ A4" };
+      const badgeEl = document.getElementById("sheetPaperSavingBadge");
+      if (badgeEl) badgeEl.textContent = saveMap[perPage] || "";
+
+      // Sync checkboxes
+      const hdrCb = document.getElementById("sheetShowHeaderToggle");
+      const cutCb = document.getElementById("sheetShowCutLinesToggle");
+      if (hdrCb) hdrCb.checked = state.sheetShowHeader;
+      if (cutCb) cutCb.checked = state.sheetShowCutLines;
+
+      // Set @page orientation dynamically for crisp 1-page A4 printing
+      const isLandscape = perPage === 4 || perPage === 6;
+      const pageStyle = document.getElementById("dynamicPrintPageStyle");
+      if (pageStyle) {
+        pageStyle.textContent = isLandscape
+          ? "@page { size: A4 landscape; margin: 5mm; }"
+          : "@page { size: A4 portrait; margin: 8mm; }";
+      }
+
+      const preview = document.getElementById("standaloneSheetPreview");
+      if (!preview) return;
+      preview.className = isLandscape
+        ? "bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5 max-w-7xl mx-auto"
+        : "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-8 max-w-4xl mx-auto";
+
+      const tn = Math.max(0, Math.min(40, Number(state.sheetTnCount) || 0));
+      const ds = Math.max(0, Math.min(8, Number(state.sheetDsCount) || 0));
+      const tln = Math.max(0, Math.min(6, Number(state.sheetTlnCount) || 0));
+      if (tn === 0 && ds === 0 && tln === 0) {
+        preview.innerHTML = `<div class="text-center py-12 text-sm text-slate-500">Vui lòng nhập ít nhất 1 câu hỏi (TN, Đ/S hoặc TLN) để hiển thị phiếu tô.</div>`;
+        return;
+      }
+
+      const groups = buildDummyGroupsForCounts(tn, ds, tln);
+      const compact = perPage >= 4;
+      const school = (document.getElementById("sheetSchoolInput")?.value || "").trim();
+      const title = (document.getElementById("sheetTitleInput")?.value || "").trim() || "PHIẾU TRẢ LỜI TRẮC NGHIỆM";
+      const singleBubbleHtml = renderOmrBubbleSheetHtml(groups, "", compact, { blankCode: true });
+
+      const headerBlock = state.sheetShowHeader
+        ? `<div class="mb-1 px-1 space-y-0.5">
+            <div class="flex items-center justify-between gap-2 ${compact ? "text-[8.5px]" : "text-[11px]"} leading-tight">
+              <span class="font-bold uppercase text-slate-700 truncate">${escHtml(school)}</span>
+              <span class="font-extrabold uppercase text-slate-900 truncate">${escHtml(title)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 ${compact ? "text-[8.5px]" : "text-[11px]"} text-slate-800">
+              <span class="truncate flex-1">Họ tên: ........................................</span>
+              <span class="shrink-0">Lớp: ..........</span>
+              <span class="shrink-0">SBD: ..........</span>
+              <span class="shrink-0 border border-slate-700 px-1.5 font-bold">Điểm: ........</span>
+            </div>
+          </div>`
+        : "";
+
+      const cellClass = `sheet-cut-cell ${state.sheetShowCutLines && perPage > 1 ? "sheet-cut-dashed" : ""}`;
+      const cellsHtml = Array.from({ length: perPage }, (_, idx) => `
+        <div class="${cellClass}">
+          ${state.sheetShowCutLines && perPage > 1 && idx === 0 ? `<span class="no-print absolute -top-2 left-2 bg-white px-1 text-[9px] text-slate-400">✂ Cắt theo nét đứt</span>` : ""}
+          <div class="flex flex-col h-full">
+            ${headerBlock}
+            <div class="flex-1">${singleBubbleHtml}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const summaryParts = [];
+      if (tn > 0) summaryParts.push(`${tn} TN`);
+      if (ds > 0) summaryParts.push(`${ds} Đ/S`);
+      if (tln > 0) summaryParts.push(`${tln} TLN`);
+
+      preview.innerHTML = `
+        <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <span>Bản xem trước <strong>1 tờ A4 ${isLandscape ? "Ngang" : "Dọc"}</strong> gồm <strong class="text-emerald-700">${perPage} phiếu</strong> (${summaryParts.join(" · ")} · <strong>không tô sẵn mã đề</strong>).</span>
+          <span class="text-slate-500">Mẹo: Khi bấm In, chỉnh số bản (Copies) theo sĩ số lớp ÷ ${perPage}.</span>
+        </div>
+        <div class="sheet-a4-grid sheet-grid-${perPage}">
+          ${cellsHtml}
+        </div>
+      `;
+    }
+
     function renderAll() {
-      ["matrix", "exam", "scan", "bank", "sync"].forEach(t => {
+      ["matrix", "exam", "sheet", "scan", "bank", "sync"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", state.activeTab !== t);
       });
       document.querySelectorAll(".nav-tab").forEach(btn => {
@@ -4304,6 +4598,7 @@ function doPost(e) {
 
       if (state.activeTab === "matrix") renderMatrixView();
       else if (state.activeTab === "exam") renderExamView();
+      else if (state.activeTab === "sheet") renderStandaloneSheetView();
       else if (state.activeTab === "scan") renderScanView();
       else if (state.activeTab === "bank") renderBankView();
       else if (state.activeTab === "sync") renderSyncStats();
@@ -5737,7 +6032,66 @@ function doPost(e) {
         renderExamView();
       });
       document.getElementById("btnPrintExam").addEventListener("click", () => window.print());
-      document.getElementById("btnExportWord").addEventListener("click", exportExamToWord);
+      // Standalone blank answer sheet events
+      const openSheetTab = () => {
+        const schoolEl = document.getElementById("examSchoolInput");
+        const sheetSchoolEl = document.getElementById("sheetSchoolInput");
+        if (schoolEl && sheetSchoolEl && schoolEl.value.trim()) sheetSchoolEl.value = schoolEl.value.trim();
+        state.activeTab = "sheet";
+        renderAll();
+      };
+      document.getElementById("btnOpenSheetFromExam")?.addEventListener("click", openSheetTab);
+      document.getElementById("btnOpenSheetFromScan")?.addEventListener("click", openSheetTab);
+      document.getElementById("btnSyncSheetFromExam")?.addEventListener("click", syncStandaloneSheetFromCurrentExam);
+      document.getElementById("btnPrintStandaloneSheet")?.addEventListener("click", () => {
+        renderStandaloneSheetView();
+        window.print();
+      });
+      document.getElementById("sheetPresetGrid")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".sheet-preset-btn");
+        if (!btn) return;
+        const key = btn.dataset.sheetPreset;
+        const p = STANDALONE_SHEET_PRESETS.find(x => x.key === key);
+        if (!p) return;
+        state.sheetPreset = key;
+        if (p.tn !== null) {
+          state.sheetTnCount = p.tn;
+          state.sheetDsCount = p.ds;
+          state.sheetTlnCount = p.tln;
+        }
+        if (p.recPerPage) state.sheetPerPage = p.recPerPage;
+        renderStandaloneSheetView();
+      });
+      document.getElementById("sheetPerPageBtns")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".sheet-per-page-btn");
+        if (!btn) return;
+        state.sheetPerPage = Number(btn.dataset.perPage) || 4;
+        renderStandaloneSheetView();
+      });
+      const onSheetCountChange = () => {
+        state.sheetTnCount = Math.max(0, Math.min(40, Number(document.getElementById("sheetTnInput").value) || 0));
+        state.sheetDsCount = Math.max(0, Math.min(8, Number(document.getElementById("sheetDsInput").value) || 0));
+        state.sheetTlnCount = Math.max(0, Math.min(6, Number(document.getElementById("sheetTlnInput").value) || 0));
+        const matched = STANDALONE_SHEET_PRESETS.find(p => p.tn === state.sheetTnCount && p.ds === state.sheetDsCount && p.tln === state.sheetTlnCount);
+        state.sheetPreset = matched ? matched.key : "custom";
+        renderStandaloneSheetView();
+      };
+      ["sheetTnInput", "sheetDsInput", "sheetTlnInput"].forEach(id => {
+        document.getElementById(id)?.addEventListener("input", onSheetCountChange);
+      });
+      ["sheetSchoolInput", "sheetTitleInput"].forEach(id => {
+        document.getElementById(id)?.addEventListener("input", renderStandaloneSheetView);
+      });
+      document.getElementById("sheetShowHeaderToggle")?.addEventListener("change", (e) => {
+        state.sheetShowHeader = e.target.checked;
+        renderStandaloneSheetView();
+      });
+      document.getElementById("sheetShowCutLinesToggle")?.addEventListener("change", (e) => {
+        state.sheetShowCutLines = e.target.checked;
+        renderStandaloneSheetView();
+      });
+
+
       document.getElementById("btnCopyExamLatex").addEventListener("click", () => {
         const allVars = getActiveExamVariants();
         if (!allVars.length) { showToast("Đề đang trống!", "warn"); return; }
