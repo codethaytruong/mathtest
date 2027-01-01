@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; }
     .katex { font-size: 1.04em !important; }
@@ -474,17 +475,37 @@
               </div>
               <input id="matrixCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-slate-300 bg-white font-extrabold text-indigo-700" title="Nhập số lượng mã đề (1–24)" />
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="font-extrabold text-slate-800">Kiểu trộn:</span>
-              <select id="matrixMultiModeSelect" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-white font-semibold text-indigo-900">
-                <option value="clone_param">Từ đề gốc → Thay số (đều độ khó, chống chép)</option>
-                <option value="shuffle_same">Trộn cùng bộ câu từ kho (đều độ khó)</option>
-                <option value="independent">Bốc độc lập từ kho cho từng mã</option>
-              </select>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-indigo-200 text-slate-700 font-semibold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
-                <input id="matrixShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
-                <span>Kèm đảo câu</span>
-              </label>
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800">Kiểu trộn mã đề (chỉ chọn 1 trong 3):</span>
+                <label id="matrixShuffleOrderWrap" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
+                  <input id="matrixShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
+                  <span>Kèm đảo thứ tự câu</span>
+                </label>
+              </div>
+              <div id="matrixMixModeTabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Chọn kiểu trộn mã đề">
+                <button type="button" data-mix-mode="clone_param" role="radio" aria-checked="true" class="mix-mode-tab text-left p-3 rounded-xl border-2 transition">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="text-xs font-extrabold text-slate-900">1. Từ đề gốc → Thay số</span>
+                    <span class="mix-radio-dot w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"></span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-1">Đều độ khó · Tự đổi số liệu, tính lại đáp án &amp; lời giải (chống chép tối đa)</div>
+                </button>
+                <button type="button" data-mix-mode="shuffle_same" role="radio" aria-checked="false" class="mix-mode-tab text-left p-3 rounded-xl border-2 transition">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="text-xs font-extrabold text-slate-900">2. Trộn cùng bộ câu</span>
+                    <span class="mix-radio-dot w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"></span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-1">Đều độ khó · Dùng chung 1 bộ câu từ kho, đảo thứ tự câu &amp; đáp án</div>
+                </button>
+                <button type="button" data-mix-mode="independent" role="radio" aria-checked="false" class="mix-mode-tab text-left p-3 rounded-xl border-2 transition">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="text-xs font-extrabold text-slate-900">3. Bốc độc lập từ kho</span>
+                    <span class="mix-radio-dot w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"></span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-1">Mỗi mã đề bốc ngẫu nhiên các câu hỏi riêng biệt theo đúng ma trận</div>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -640,6 +661,61 @@
           <button type="button" id="btnSimOmrDemo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition" title="Tạo 1 phiếu tô mẫu có học sinh tự tô mã đề ngẫu nhiên trong kỳ thi để thử tự nhận diện OMR">
             <i data-lucide="wand-2" class="w-4 h-4"></i> Chấm thử phiếu mẫu
           </button>
+        </div>
+      </div>
+
+      <!-- Banner when opened directly via Phone QR Code -->
+      <div id="qrImportedBanner" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></span>
+          <div>
+            <div class="text-sm font-extrabold">Đã nạp đủ đáp án từ mã QR!</div>
+            <div id="qrImportedBannerDesc" class="text-xs text-emerald-50 mt-0.5">Sẵn sàng mở camera điện thoại để chấm bài ngay.</div>
+          </div>
+        </div>
+        <button type="button" id="btnQrQuickStartCam" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold shadow-sm transition">
+          <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera chấm ngay
+        </button>
+      </div>
+
+      <!-- QR Code Card: All Exam Codes Answer Keys -> Scan with Phone to Open Scanner Directly -->
+      <div id="scanQrShareCard" class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center gap-4">
+          <!-- QR Canvas / SVG Box -->
+          <div class="shrink-0 flex flex-col items-center gap-2">
+            <div id="scanQrBox" class="w-44 h-44 rounded-2xl border-2 border-indigo-100 bg-white p-2 flex items-center justify-center shadow-xs overflow-hidden">
+              <span class="text-xs text-slate-400 text-center px-2">Chưa có mã đề để tạo QR</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnDownloadScanQr" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">Tải ảnh QR</button>
+              <button type="button" id="btnCopyScanQrLink" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Chép link</button>
+            </div>
+          </div>
+
+          <!-- QR Metadata & Instructions -->
+          <div class="flex-1 min-w-0 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="qr-code" class="w-4 h-4 text-indigo-600"></i>
+                Mã QR bộ đáp án — Quét bằng điện thoại để mở thẳng trang chấm
+              </h3>
+              <span id="scanQrCodeCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">0 mã đề</span>
+            </div>
+            <p class="text-xs text-slate-600">
+              Mã QR chứa sẵn toàn bộ đáp án <strong>TN · Đúng/Sai · Trả lời ngắn</strong> của tất cả các mã đề trong kỳ thi đang chọn. Dùng camera điện thoại quét mã này để mở thẳng giao diện quét OMR mà không cần nạp lại đáp án.
+            </p>
+            <div id="scanQrCodesPills" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Base Web App URL (auto-detected when hosted; editable if opened offline) -->
+            <div id="scanQrUrlRow" class="pt-1 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+              <label for="scanQrBaseUrlInput" class="font-bold text-slate-600 whitespace-nowrap">Link web app:</label>
+              <input id="scanQrBaseUrlInput" type="url" value="https://codethaytruong.github.io/mathtest/" placeholder="https://codethaytruong.github.io/mathtest/" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" id="btnSaveQrBaseUrl" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Cập nhật QR</button>
+            </div>
+            <div id="scanQrOfflineHint" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+              Đang mở file trực tiếp trên máy tính/khung xem trước. Để điện thoại quét mở được thẳng trang chấm, hãy dán link GitHub Pages / web của ứng dụng vào ô <strong>Link web app</strong> phía trên rồi bấm <strong>Cập nhật QR</strong>.
+            </div>
+          </div>
         </div>
       </div>
 
@@ -3192,7 +3268,18 @@ function doPost(e) {
       else scoreText = `Tổng ${grand} câu (${tn} TN · ${ds} Đ/S · ${tln} TLN${tl ? ` · ${tl} TL` : ""})`;
       document.getElementById("matrixScoreEst").textContent = scoreText;
       document.getElementById("matrixCodeCountInput").value = state.examCodeCount;
-      document.getElementById("matrixMultiModeSelect").value = state.examMultiMode;
+      document.querySelectorAll(".mix-mode-tab").forEach(btn => {
+        const active = btn.dataset.mixMode === state.examMultiMode;
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+        btn.className = `mix-mode-tab text-left p-3 rounded-xl border-2 transition ${active ? "border-indigo-600 bg-indigo-50/80 shadow-xs ring-1 ring-indigo-300" : "border-slate-200 bg-white hover:border-indigo-300"}`;
+        const dot = btn.querySelector(".mix-radio-dot");
+        if (dot) {
+          dot.className = `mix-radio-dot w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${active ? "border-indigo-600 bg-indigo-600" : "border-slate-300 bg-white"}`;
+          dot.innerHTML = active ? `<span class="w-1.5 h-1.5 rounded-full bg-white"></span>` : "";
+        }
+      });
+      const shuffleWrap = document.getElementById("matrixShuffleOrderWrap");
+      if (shuffleWrap) shuffleWrap.classList.toggle("hidden", state.examMultiMode !== "clone_param");
       document.querySelectorAll(".code-count-preset").forEach(btn => {
         const active = Number(btn.dataset.codePreset) === Number(state.examCodeCount);
         btn.className = `code-count-preset px-2.5 py-1 rounded-lg border font-bold transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"}`;
@@ -3476,7 +3563,7 @@ function doPost(e) {
     function generateExamFromMatrix() {
       try {
       const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
-      const mode = document.getElementById("matrixMultiModeSelect").value || "clone_param";
+      const mode = state.examMultiMode || "clone_param";
       state.examMultiMode = mode;
       const useParam = mode === "clone_param" && canUseParametricForCurrentScope();
       const totalRequested = Object.values(state.matrixCounts).reduce((a, b) => a + (Number(b) || 0), 0);
@@ -4363,7 +4450,232 @@ function doPost(e) {
       }
       renderScanResultDetails();
       renderScanGradebook();
+      renderScanQrCode();
       safeCreateIcons();
+    }
+
+    // --- QR CODE ANSWER PACK (ENCODE ALL CODES -> SCAN WITH PHONE TO OPEN OMR SCANNER) ---
+    const QR_BASE_URL_KEY = "khode_hk2_qr_base_url_v1";
+    const DEFAULT_QR_BASE_URL = "https://codethaytruong.github.io/mathtest/";
+
+    function encodeUtf8Base64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeUtf8Base64Url(b64url) {
+      const b64 = String(b64url || "").replace(/-/g, "+").replace(/_/g, "/");
+      const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function getScanQrBaseUrl() {
+      const saved = (() => { try { return localStorage.getItem(QR_BASE_URL_KEY) || ""; } catch (e) { return ""; } })();
+      const inp = document.getElementById("scanQrBaseUrlInput");
+      const typed = inp ? inp.value.trim() : "";
+      if (typed && /^https?:\/\//i.test(typed)) return typed.split("#")[0];
+      if (saved && /^https?:\/\//i.test(saved)) return saved.split("#")[0];
+      const loc = (window.location && window.location.href) ? String(window.location.href) : "";
+      if (/^https?:\/\//i.test(loc) && !loc.includes("googleusercontent.com/usercontent")) {
+        return loc.split("#")[0];
+      }
+      return DEFAULT_QR_BASE_URL;
+    }
+
+    function buildOmrQrPayload() {
+      const vars = getScanSessionVariants();
+      if (!vars.length) return null;
+      let sessName = (document.getElementById("examTitleInput")?.value || "Đề kiểm tra Toán").trim();
+      if (state.scanSessionId && state.scanSessionId !== "__CURRENT__") {
+        const found = state.omrSessions.find(s => s.id === state.scanSessionId);
+        if (found && found.name) sessName = found.name;
+      }
+      const codes = vars.map(v => {
+        const keys = getScanKeys(v);
+        const tnStr = (keys.tn || []).map(x => String(x.correct || "A").trim().charAt(0).toUpperCase()).join("");
+        const dsStr = (keys.ds || []).map(x => {
+          const raw = Array.isArray(x.correct) ? x.correct.join("") : String(x.correct || "ĐĐĐĐ");
+          return raw.replace(/[^ĐDSđds]/g, "").toUpperCase().replace(/Đ/g, "D").padEnd(4, "D").slice(0, 4);
+        }).join("");
+        const tlnStr = (keys.tln || []).map(x => String(x.correct || "").trim().replace(/\|/g, "")).join("|");
+        return [normalizeCode3Digits(v.code), tnStr, dsStr, tlnStr];
+      });
+      return { v: 1, n: sessName.slice(0, 48), c: codes };
+    }
+
+    function decodeOmrQrPayload(encoded) {
+      const json = decodeUtf8Base64Url(encoded);
+      const data = JSON.parse(json);
+      if (!data || !Array.isArray(data.c) || !data.c.length) return null;
+      const codes = data.c.map(row => {
+        const codeStr = normalizeCode3Digits(row[0]);
+        const tnStr = String(row[1] || "");
+        const dsStr = String(row[2] || "");
+        const tlnStr = String(row[3] || "");
+        const tn = tnStr.split("").filter(Boolean).map((ch, i) => ({ num: i + 1, correct: ch.toUpperCase() }));
+        const ds = [];
+        for (let i = 0; i + 4 <= dsStr.length; i += 4) {
+          const chunk = dsStr.slice(i, i + 4).split("").map(ch => ch === "S" ? "S" : "Đ").join("");
+          ds.push({ num: ds.length + 1, correct: chunk });
+        }
+        const tln = tlnStr ? tlnStr.split("|").map((ans, i) => ({ num: i + 1, correct: ans })) : [];
+        return { code: codeStr, codeDigits: codeStr, savedKeys: { tn, ds, tln } };
+      });
+      return {
+        name: String(data.n || "Bộ đề từ QR").trim(),
+        codes
+      };
+    }
+
+    function buildScanQrUrl() {
+      const payload = buildOmrQrPayload();
+      if (!payload) return { url: "", payload: null, isHttp: false };
+      const encoded = encodeUtf8Base64Url(JSON.stringify(payload));
+      const base = getScanQrBaseUrl();
+      if (base) return { url: `${base}#omr=${encoded}`, payload, isHttp: true };
+      return { url: `#omr=${encoded}`, payload, isHttp: false };
+    }
+
+    function renderScanQrCode() {
+      const box = document.getElementById("scanQrBox");
+      const badge = document.getElementById("scanQrCodeCountBadge");
+      const pills = document.getElementById("scanQrCodesPills");
+      const urlInp = document.getElementById("scanQrBaseUrlInput");
+      const offHint = document.getElementById("scanQrOfflineHint");
+      if (!box) return;
+
+      const base = getScanQrBaseUrl();
+      if (urlInp && !urlInp.value && base) urlInp.value = base;
+
+      const { url, payload, isHttp } = buildScanQrUrl();
+      if (offHint) offHint.classList.toggle("hidden", isHttp);
+
+      if (!payload || !payload.c.length) {
+        box.innerHTML = `<span class="text-xs text-slate-400 text-center px-2">Chưa có mã đề để tạo QR</span>`;
+        if (badge) badge.textContent = "0 mã đề";
+        if (pills) pills.innerHTML = "";
+        return;
+      }
+
+      if (badge) badge.textContent = `${payload.c.length} mã đề`;
+      if (pills) {
+        pills.innerHTML = payload.c.map(row => {
+          const tnLen = row[1].length;
+          const dsLen = Math.floor(row[2].length / 4);
+          const tlnLen = row[3] ? row[3].split("|").length : 0;
+          return `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-bold">Mã ${escHtml(row[0])} <span class="font-normal text-slate-500">(${tnLen} TN · ${dsLen} Đ/S · ${tlnLen} TLN)</span></span>`;
+        }).join("");
+      }
+
+      try {
+        if (typeof window.qrcode === "function") {
+          const qr = window.qrcode(0, "L");
+          qr.addData(url);
+          qr.make();
+          const svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+          box.innerHTML = svg.replace("<svg ", '<svg class="w-full h-full" ');
+          box.dataset.qrUrl = url;
+          return;
+        }
+      } catch (err) {
+        console.warn("QR render error:", err);
+      }
+      // Fallback image API if client-side QR library unavailable
+      const fallbackSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=L&data=${encodeURIComponent(url)}`;
+      box.innerHTML = `<img src="${fallbackSrc}" alt="Mã QR đáp án OMR" class="w-full h-full object-contain" />`;
+      box.dataset.qrUrl = url;
+    }
+
+    function downloadScanQrImage() {
+      const { url, payload } = buildScanQrUrl();
+      if (!payload) { showToast("Chưa có mã đề để tải QR!", "warn"); return; }
+      try {
+        if (typeof window.qrcode === "function") {
+          const qr = window.qrcode(0, "L");
+          qr.addData(url);
+          qr.make();
+          const count = qr.getModuleCount();
+          const scale = Math.max(4, Math.floor(420 / (count + 8)));
+          const margin = 4 * scale;
+          const size = count * scale + margin * 2;
+          const c = document.createElement("canvas");
+          c.width = size;
+          c.height = size + 44;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.fillStyle = "#0f172a";
+          for (let r = 0; r < count; r++) {
+            for (let col = 0; col < count; col++) {
+              if (qr.isDark(r, col)) ctx.fillRect(margin + col * scale, margin + r * scale, scale, scale);
+            }
+          }
+          ctx.fillStyle = "#312e81";
+          ctx.font = "bold 15px sans-serif";
+          ctx.textAlign = "center";
+          const codesStr = payload.c.map(x => x[0]).join(", ");
+          ctx.fillText(`QR Đáp án OMR (${payload.c.length} mã: ${codesStr})`, size / 2, size + 24);
+          const a = document.createElement("a");
+          a.href = c.toDataURL("image/png");
+          a.download = `QR_DapAn_OMR_${payload.c.length}ma.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast("Đã tải ảnh mã QR bộ đáp án!", "success");
+          return;
+        }
+      } catch (e) {}
+      showToast("Không thể xuất ảnh QR trên trình duyệt này.", "warn");
+    }
+
+    function importOmrSessionFromUrlHash() {
+      try {
+        const hash = String(window.location.hash || "");
+        const search = String(window.location.search || "");
+        let encoded = "";
+        const mHash = hash.match(/omr=([A-Za-z0-9_-]+)/);
+        const mSearch = search.match(/[?&]omr=([A-Za-z0-9_-]+)/);
+        if (mHash) encoded = mHash[1];
+        else if (mSearch) encoded = mSearch[1];
+        if (!encoded) return false;
+
+        const decoded = decodeOmrQrPayload(encoded);
+        if (!decoded || !decoded.codes.length) return false;
+
+        const sessId = "qr_" + encoded.slice(0, 14);
+        const nowStr = new Date().toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const session = {
+          id: sessId,
+          name: `[QR] ${decoded.name} (${decoded.codes.length} mã · ${nowStr})`,
+          createdAt: nowStr,
+          codes: decoded.codes
+        };
+        state.omrSessions = [session, ...state.omrSessions.filter(s => s.id !== sessId)].slice(0, 20);
+        saveOmrSessionsToStorage();
+        state.scanSessionId = sessId;
+        state.scanSelectedCode = "__AUTO__";
+        state.scanResolvedCode = "";
+        state.activeTab = "scan";
+        renderAll();
+
+        const banner = document.getElementById("qrImportedBanner");
+        const desc = document.getElementById("qrImportedBannerDesc");
+        if (banner) banner.classList.remove("hidden");
+        if (desc) {
+          const codeList = decoded.codes.map(c => c.code).join(", ");
+          desc.textContent = `Đã nạp ${decoded.codes.length} mã đề (${codeList}) từ "${decoded.name}". Chạm nút bên cạnh để mở Camera chấm ngay!`;
+        }
+        showToast(`Đã nạp ${decoded.codes.length} mã đề từ QR — sẵn sàng quét OMR!`, "success");
+        return true;
+      } catch (err) {
+        console.warn("Failed to decode OMR QR payload:", err);
+        return false;
+      }
     }
 
     // --- 4-CORNER BLACK FIDUCIAL DETECTOR ---
@@ -5403,8 +5715,11 @@ function doPost(e) {
           btn.className = `code-count-preset px-2.5 py-1 rounded-lg border font-bold transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"}`;
         });
       });
-      document.getElementById("matrixMultiModeSelect").addEventListener("change", e => {
-        state.examMultiMode = e.target.value;
+      document.querySelectorAll(".mix-mode-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.examMultiMode = btn.dataset.mixMode || "clone_param";
+          renderMatrixView();
+        });
       });
       document.getElementById("examCodeTabsBar").addEventListener("click", e => {
         const tab = e.target.closest(".exam-variant-tab");
@@ -5565,6 +5880,27 @@ function doPost(e) {
       document.getElementById("btnSaveOmrSessionFromExam").addEventListener("click", saveCurrentExamAsOmrSession);
       document.getElementById("btnSaveOmrSession").addEventListener("click", saveCurrentExamAsOmrSession);
       document.getElementById("btnDeleteOmrSession").addEventListener("click", deleteSelectedOmrSession);
+      document.getElementById("btnDownloadScanQr").addEventListener("click", downloadScanQrImage);
+      document.getElementById("btnCopyScanQrLink").addEventListener("click", () => {
+        const { url, payload, isHttp } = buildScanQrUrl();
+        if (!payload) { showToast("Chưa có mã đề để sao chép!", "warn"); return; }
+        copyText(url, isHttp ? "Đã sao chép link chấm OMR (chứa đủ đáp án)!" : "Đã sao chép chuỗi mã đáp án (hãy nhập Link web app để mở trực tiếp trên điện thoại).");
+      });
+      document.getElementById("btnSaveQrBaseUrl").addEventListener("click", () => {
+        const val = (document.getElementById("scanQrBaseUrlInput")?.value || "").trim().split("#")[0];
+        if (val && !/^https?:\/\//i.test(val)) {
+          showToast("Link web app cần bắt đầu bằng https:// hoặc http://", "warn");
+          return;
+        }
+        try { localStorage.setItem(QR_BASE_URL_KEY, val); } catch (e) {}
+        renderScanQrCode();
+        showToast(val ? "Đã cập nhật Link web app cho mã QR!" : "Đã xóa Link web app tùy chỉnh.", "success");
+      });
+      document.getElementById("btnQrQuickStartCam").addEventListener("click", () => {
+        const banner = document.getElementById("qrImportedBanner");
+        if (banner) banner.classList.add("hidden");
+        startScanCamera();
+      });
       document.getElementById("scanSessionSelect").addEventListener("change", e => {
         state.scanSessionId = e.target.value;
         state.scanSelectedCode = "__AUTO__";
@@ -5730,6 +6066,7 @@ function doPost(e) {
     bindEvents();
     initMatrixStateForGrade(12);
     renderAll();
+    importOmrSessionFromUrlHash();
     window.addEventListener("load", () => {
       renderMathIn(document.getElementById("questionList"));
       renderMathIn(document.getElementById("examPaperContainer"));
