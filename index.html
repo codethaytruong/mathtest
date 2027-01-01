@@ -465,8 +465,12 @@
               <option value="shuffle_same">Trộn cùng bộ câu</option>
               <option value="independent">Bốc độc lập</option>
             </select>
-            <button type="button" id="btnCloneBaseReplaceNumbers" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold shadow-xs transition" title="Giữ nguyên cấu trúc và độ khó của đề đang chọn làm đề gốc, thay số sang các mã còn lại và tính lại đáp án + OMR">Thay số từ đề gốc</button>
-            <button type="button" id="btnBuildMultiCodes" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs transition">Tạo lại bộ mã</button>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-indigo-200 text-slate-700 font-semibold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
+              <input id="examShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
+              <span>Kèm đảo câu</span>
+            </label>
+            <button type="button" id="btnBuildMultiCodes" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shadow-xs transition" title="Áp dụng lựa chọn ở trên để sinh bộ mã đề">OK</button>
+            <button type="button" id="btnQuickShuffleVariants" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-xs transition" title="Đảo thứ tự câu hỏi trong từng phần và đảo đáp án A-B-C-D cho các mã đề đang có (tự cập nhật đáp án và OMR)">Đảo đề</button>
             <button type="button" id="btnSaveOmrSessionFromExam" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition" title="Lưu toàn bộ đáp án các mã đề thành 1 Kỳ thi để quét OMR tự nhận mã đề">Lưu kỳ thi OMR</button>
           </div>
         </div>
@@ -2479,6 +2483,34 @@ function doPost(e) {
       });
     }
 
+    function shuffleExamItemsBySection(items, doShuffleChoices = true) {
+      const qMap = new Map(state.questions.map(q => [q.ID, q]));
+      const out = [];
+      TYPES.forEach(t => {
+        const sec = (items || []).filter(it => {
+          const q = it.qData || qMap.get(it.id);
+          return q && q.Loai === t.key;
+        });
+        shuffleArray(sec).forEach(it => {
+          const q = it.qData || qMap.get(it.id);
+          if (!q) { out.push(it); return; }
+          if (q.Loai === "trac_nghiem" && doShuffleChoices) {
+            const rebuilt = buildExamItem(q, true);
+            out.push({
+              ...rebuilt,
+              qData: it.qData || undefined,
+              tplId: it.tplId,
+              tplType: it.tplType,
+              tplLevel: it.tplLevel
+            });
+          } else {
+            out.push(it);
+          }
+        });
+      });
+      return out;
+    }
+
     function canUseParametricForCurrentScope() {
       if (state.matrixGrade === 12) {
         return state.matrixSelectedLessons.has("12C4B11") || state.matrixSelectedLessons.has("12C4B12");
@@ -2955,10 +2987,13 @@ function doPost(e) {
           return new Set(qObj ? [qObj.CauHoi] : []);
         });
 
+        const alsoShuffle = !!document.getElementById("examShuffleOrderCheck")?.checked;
         const variants = [{ code: computeCodeAt(baseCode, 0), items: baseItems }];
         for (let i = 1; i < n; i++) {
           const code = computeCodeAt(baseCode, i);
-          variants.push({ code, items: cloneExamByReplacingNumbers(baseItems, usedCauHoiBySlot, doShuffleChoices || true) });
+          let clonedItems = cloneExamByReplacingNumbers(baseItems, usedCauHoiBySlot, doShuffleChoices || true);
+          if (alsoShuffle) clonedItems = shuffleExamItemsBySection(clonedItems, true);
+          variants.push({ code, items: clonedItems });
         }
         state.examVariants = variants;
         state.examItems = variants[0].items;
@@ -2998,11 +3033,7 @@ function doPost(e) {
           const useQs = pickedQs.length > 0 ? pickedQs : shuffleArray(baseQs);
           variants.push({ code, items: useQs.map(q => buildExamItem(q, true)) });
         } else {
-          const shuffledQs = [];
-          TYPES.forEach(t => {
-            shuffledQs.push(...shuffleArray(baseQs.filter(q => q.Loai === t.key)));
-          });
-          variants.push({ code, items: shuffledQs.map(q => buildExamItem(q, doShuffleChoices || true)) });
+          variants.push({ code, items: shuffleExamItemsBySection(state.examItems, doShuffleChoices || true) });
         }
       }
       state.examVariants = variants;
@@ -4922,40 +4953,66 @@ function doPost(e) {
         state.examMultiMode = e.target.value;
         document.getElementById("matrixMultiModeSelect").value = state.examMultiMode;
       });
-            document.getElementById("btnCloneBaseReplaceNumbers").addEventListener("click", () => {
+            document.getElementById("btnBuildMultiCodes").addEventListener("click", () => {
+        const count = Math.max(1, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || 1));
+        const mode = document.getElementById("examMultiModeSelect").value || state.examMultiMode;
         const allVars = getActiveExamVariants();
-        if (!allVars.length) {
-          showToast("Chưa có đề gốc! Hãy sinh 1 đề ở tab Ma trận trước.", "warn");
+        if (!allVars.length && !state.examItems.length && mode !== "parametric" && mode !== "clone_param") {
+          showToast("Hãy sinh đề từ Ma trận trước!", "warn");
           return;
         }
-        const activeIdx = (typeof state.activeExamVariantIdx === "number" && allVars[state.activeExamVariantIdx]) ? state.activeExamVariantIdx : 0;
-        const chosenBase = allVars[activeIdx];
-        state.examItems = chosenBase.items;
-        const count = Math.max(2, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || state.examCodeCount || 4));
-        document.getElementById("examCodeCountInput").value = count;
-        document.getElementById("examMultiModeSelect").value = "clone_param";
-        state.examMultiMode = "clone_param";
+        let preserveBase = false;
+        let baseLabel = "";
+        if (mode === "clone_param" && allVars.length > 0) {
+          const activeIdx = (typeof state.activeExamVariantIdx === "number" && allVars[state.activeExamVariantIdx]) ? state.activeExamVariantIdx : 0;
+          state.examItems = allVars[activeIdx].items;
+          baseLabel = allVars[activeIdx].code;
+          preserveBase = true;
+        }
         state.activeExamVariantIdx = "ALL";
-        buildExamVariantsFromBase(count, "clone_param", true);
+        buildExamVariantsFromBase(count, mode, preserveBase);
         saveState();
         renderExamView();
         const codesList = state.examVariants.map(v => v.code).join(", ");
-        showToast(`Đã lấy mã ${chosenBase.code} làm đề gốc và thay số sinh ${count} mã (${codesList}) · giữ nguyên cấu trúc & tự tính lại OMR!`, "success");
+        const alsoShuffle = !!document.getElementById("examShuffleOrderCheck")?.checked;
+        const modeLabel = mode === "clone_param"
+          ? `Đã khóa đề gốc ${baseLabel || state.examVariants[0]?.code} → thay số${alsoShuffle ? " + đảo câu" : ""} sang ${count} mã (${codesList})!`
+          : mode === "parametric"
+            ? `Đã tự sinh ${count} mã đề ĐỔI SỐ độc lập (${codesList})!`
+            : mode === "shuffle_same"
+              ? `Đã trộn cùng bộ câu thành ${count} mã (${codesList})!`
+              : `Đã bốc độc lập ${count} mã đề (${codesList})!`;
+        showToast(modeLabel, "success");
       });
-      document.getElementById("btnBuildMultiCodes").addEventListener("click", () => {
-        const count = Math.max(1, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || 1));
-        const mode = document.getElementById("examMultiModeSelect").value || state.examMultiMode;
-        if (!state.examItems.length && mode !== "parametric" && mode !== "clone_param") { showToast("Hãy sinh đề từ Ma trận trước!", "warn"); return; }
-        state.activeExamVariantIdx = "ALL";
-        buildExamVariantsFromBase(count, mode);
-        saveState();
-        renderExamView();
-        showToast(
-          mode === "parametric"
-            ? `Đã tự sinh ${count} mã đề ĐỔI SỐ mới (${state.examVariants.map(v => v.code).join(", ")})!`
-            : `Đã tạo bộ ${count} mã đề (${state.examVariants.map(v => v.code).join(", ")})!`,
-          "success"
-        );
+
+      document.getElementById("btnQuickShuffleVariants").addEventListener("click", () => {
+        const allVars = getActiveExamVariants();
+        if (!allVars.length) {
+          showToast("Chưa có đề để đảo! Hãy sinh đề trước.", "warn");
+          return;
+        }
+        const activeIdx = state.activeExamVariantIdx;
+        if (typeof activeIdx === "number" && state.examVariants[activeIdx]) {
+          state.examVariants[activeIdx] = {
+            ...state.examVariants[activeIdx],
+            items: shuffleExamItemsBySection(state.examVariants[activeIdx].items, true)
+          };
+          if (activeIdx === 0) state.examItems = state.examVariants[0].items;
+          if (activeIdx === 1) state.examItemsB = state.examVariants[1].items;
+          saveState();
+          renderExamView();
+          showToast(`Đã đảo thứ tự câu hỏi và đáp án A-B-C-D cho mã ${state.examVariants[activeIdx].code}!`, "success");
+        } else {
+          state.examVariants = allVars.map(v => ({
+            ...v,
+            items: shuffleExamItemsBySection(v.items, true)
+          }));
+          if (state.examVariants[0]) state.examItems = state.examVariants[0].items;
+          if (state.examVariants[1]) state.examItemsB = state.examVariants[1].items;
+          saveState();
+          renderExamView();
+          showToast(`Đã đảo thứ tự câu hỏi và đáp án A-B-C-D cho cả ${state.examVariants.length} mã đề!`, "success");
+        }
       });
       document.getElementById("examCodeTabsBar").addEventListener("click", e => {
         const tab = e.target.closest(".exam-variant-tab");
