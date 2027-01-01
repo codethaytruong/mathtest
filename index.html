@@ -127,121 +127,106 @@
 
     <!-- ==================== TAB 1: MA TRẬN & SINH ĐỀ ==================== -->
     <section id="view-matrix" class="space-y-5">
-      <!-- 4-Step Visual Workflow Roadmap -->
+      <!-- 4-Step Interactive Wizard Stepper -->
       <div id="matrixRoadmapBar" class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-3.5 sm:p-4 shadow-md text-white">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
             <span class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="compass" class="w-4 h-4 text-amber-300"></i></span>
             <div>
               <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">Quy trình 4 bước tạo bộ đề kiểm tra</h1>
-              <p class="text-[11px] sm:text-xs text-indigo-100/90">Làm lần lượt từ Bước 1 → Bước 4 (bấm vào từng bước để nhảy nhanh tới mục đó)</p>
+              <p class="text-[11px] sm:text-xs text-indigo-100/90">Bấm chọn từng bước để thiết lập gọn gàng — màn hình chỉ hiển thị đúng bước đang làm</p>
             </div>
           </div>
           <span id="roadmapReadyBadge" class="px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-xs font-bold">Sẵn sàng sinh đề</span>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          <button type="button" data-scroll-step="stepCard1" class="roadmap-step-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">
+          <button type="button" data-wizard-step="1" class="roadmap-step-btn text-left p-2.5 rounded-xl transition">
             <div class="flex items-center justify-between gap-1">
-              <span class="px-2 py-0.5 rounded-md bg-white text-indigo-700 text-[10px] font-black uppercase">Bước 1</span>
-              <span id="step1Check" class="text-[11px] font-bold text-emerald-300">✓ Đã chọn</span>
+              <span class="step-pill px-2 py-0.5 rounded-md text-[10px] font-black uppercase">Bước 1</span>
+              <span id="step1Check" class="text-[11px] font-bold">✓ Đã chọn</span>
             </div>
             <div class="text-xs font-extrabold mt-1.5">Chọn Khối &amp; Bài học</div>
-            <div id="step1Status" class="text-[11px] text-indigo-100/90 truncate mt-0.5">Toán 12 · 1 bài</div>
+            <div id="step1Status" class="step-sub text-[11px] truncate mt-0.5">Toán 12 · 1 bài</div>
           </button>
-          <button type="button" data-scroll-step="stepCard2" class="roadmap-step-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">
+          <button type="button" data-wizard-step="2" class="roadmap-step-btn text-left p-2.5 rounded-xl transition">
             <div class="flex items-center justify-between gap-1">
-              <span class="px-2 py-0.5 rounded-md bg-sky-300 text-slate-900 text-[10px] font-black uppercase">Bước 2</span>
-              <span id="step2Check" class="text-[11px] font-bold text-emerald-300">✓ Đã chọn</span>
+              <span class="step-pill px-2 py-0.5 rounded-md text-[10px] font-black uppercase">Bước 2</span>
+              <span id="step2Check" class="text-[11px] font-bold">✓ Đã chọn</span>
             </div>
             <div class="text-xs font-extrabold mt-1.5">Chọn Dạng thức đề</div>
-            <div id="step2Status" class="text-[11px] text-indigo-100/90 truncate mt-0.5">Chuẩn 2025 · 22 câu</div>
+            <div id="step2Status" class="step-sub text-[11px] truncate mt-0.5">Chuẩn 2025 · 22 câu</div>
           </button>
-          <button type="button" data-scroll-step="stepCard3" class="roadmap-step-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition">
+          <button type="button" data-wizard-step="3" class="roadmap-step-btn text-left p-2.5 rounded-xl transition">
             <div class="flex items-center justify-between gap-1">
-              <span class="px-2 py-0.5 rounded-md bg-amber-300 text-slate-900 text-[10px] font-black uppercase">Bước 3</span>
-              <span id="step3Check" class="text-[11px] font-bold text-emerald-300">✓ Đã chọn</span>
+              <span class="step-pill px-2 py-0.5 rounded-md text-[10px] font-black uppercase">Bước 3</span>
+              <span id="step3Check" class="text-[11px] font-bold">✓ Đã chọn</span>
             </div>
             <div class="text-xs font-extrabold mt-1.5">Đối tượng HS &amp; Ma trận</div>
-            <div id="step3Status" class="text-[11px] text-indigo-100/90 truncate mt-0.5">Trung bình – Khá</div>
+            <div id="step3Status" class="step-sub text-[11px] truncate mt-0.5">Trung bình – Khá</div>
           </button>
-          <button type="button" data-scroll-step="stepCard4" class="roadmap-step-btn text-left p-2.5 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-300/40 transition">
+          <button type="button" data-wizard-step="4" class="roadmap-step-btn text-left p-2.5 rounded-xl transition">
             <div class="flex items-center justify-between gap-1">
-              <span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-900 text-[10px] font-black uppercase">Bước 4</span>
-              <span class="text-[11px] font-bold text-amber-200">→ Xuất đề</span>
+              <span class="step-pill px-2 py-0.5 rounded-md text-[10px] font-black uppercase">Bước 4</span>
+              <span id="step4Check" class="text-[11px] font-bold">→ Xuất đề</span>
             </div>
             <div class="text-xs font-extrabold mt-1.5">Số mã đề &amp; Sinh đề</div>
-            <div id="step4Status" class="text-[11px] text-emerald-100 truncate mt-0.5">4 mã · Thay số từ đề gốc</div>
+            <div id="step4Status" class="step-sub text-[11px] truncate mt-0.5">4 mã · Thay số từ đề gốc</div>
           </button>
         </div>
       </div>
 
-      <!-- Top Bar: Grade + Pool Summary -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Chọn khối lớp HK2</div>
-            <div class="flex items-center gap-2">
-              <select id="matrixGradeSelect" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="10">Toán 10 – HK2</option>
-                <option value="11">Toán 11 – HK2</option>
-                <option value="12" selected>Toán 12 – HK2</option>
-              </select>
-              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
-                <button type="button" id="btnScopeModeLesson" class="scope-mode-btn px-3 py-1.5 rounded-lg transition">Theo Bài (1 / nhiều bài)</button>
-                <button type="button" id="btnScopeModeChapter" class="scope-mode-btn px-3 py-1.5 rounded-lg transition">Theo Chương</button>
+      <!-- ==================== STEP 1 PANEL ==================== -->
+      <div id="stepPanel1" class="wizard-step-panel max-w-4xl mx-auto space-y-4">
+        <div id="stepCard1" class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-indigo-600 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 bg-indigo-50/40 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-black tracking-wide">BƯỚC 1</span>
+                  Chọn Khối lớp &amp; Phạm vi kiến thức
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">Chọn khối lớp HK2 rồi tích chọn 1 hoặc nhiều bài muốn kiểm tra (bấm <strong>Chỉ bài này</strong> để chọn nhanh).</p>
               </div>
+              <span id="selectedScopeBadge" class="shrink-0 text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-lg">0 bài</span>
             </div>
-          </div>
-        </div>
 
-        <!-- Live Pool KPI Pills -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">
-            Nguồn đang chọn: <span id="matrixPoolTotal" class="text-sm font-extrabold">0</span> câu
-          </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
-            TN: <strong id="poolCountTN">0</strong>
-          </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
-            Đ/S: <strong id="poolCountDS">0</strong>
-          </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
-            TLN: <strong id="poolCountTLN">0</strong>
-          </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
-            TL: <strong id="poolCountTL">0</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- LEFT COLUMN: PHẠM VI KIẾN THỨC (CHƯƠNG / BÀI / DẠNG TOÁN) -->
-        <div class="lg:col-span-5 space-y-4">
-          <div id="stepCard1" class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-indigo-600 shadow-sm overflow-hidden scroll-mt-20">
-            <div class="p-4 border-b border-slate-100 bg-indigo-50/40 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-black tracking-wide">BƯỚC 1</span>
-                    Chọn phạm vi kiến thức
-                  </h2>
-                  <p class="text-[11px] text-slate-500 mt-1">Tích chọn 1 hoặc nhiều bài muốn kiểm tra (bấm <strong>Chỉ bài này</strong> để chọn nhanh).</p>
+            <!-- Grade selector + Scope mode + Live Pool KPIs inside Step 1 -->
+            <div class="p-3 rounded-xl bg-white border border-indigo-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">Khối lớp:</span>
+                <select id="matrixGradeSelect" class="px-3 py-1.5 rounded-xl border border-indigo-300 text-sm font-bold bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="10">Toán 10 – HK2</option>
+                  <option value="11">Toán 11 – HK2</option>
+                  <option value="12" selected>Toán 12 – HK2</option>
+                </select>
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                  <button type="button" id="btnScopeModeLesson" class="scope-mode-btn px-3 py-1 rounded-lg transition">Theo Bài (1 / nhiều bài)</button>
+                  <button type="button" id="btnScopeModeChapter" class="scope-mode-btn px-3 py-1 rounded-lg transition">Theo Chương</button>
                 </div>
-                <span id="selectedScopeBadge" class="shrink-0 text-xs font-bold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-lg">0 bài</span>
               </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <button type="button" id="btnMatrixSelectAllCh" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-indigo-700">Chọn tất cả</button>
-                <button type="button" id="btnMatrixSelectHasData" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-50 text-emerald-700">Chỉ bài đã có câu</button>
-                <button type="button" id="btnMatrixClearCh" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600">Bỏ chọn hết</button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">
+                  Nguồn: <span id="matrixPoolTotal" class="font-extrabold">0</span> câu
+                </div>
+                <div class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">TN: <strong id="poolCountTN">0</strong></div>
+                <div class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Đ/S: <strong id="poolCountDS">0</strong></div>
+                <div class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">TLN: <strong id="poolCountTLN">0</strong></div>
+                <div class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">TL: <strong id="poolCountTL">0</strong></div>
               </div>
             </div>
 
-            <!-- Chapter / Lesson Selector Tree -->
-            <div id="matrixChaptersGrid" class="p-3 max-h-[52vh] overflow-y-auto custom-scroll space-y-2.5"></div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <button type="button" id="btnMatrixSelectAllCh" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-indigo-700">Chọn tất cả</button>
+              <button type="button" id="btnMatrixSelectHasData" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-50 text-emerald-700">Chỉ bài đã có câu</button>
+              <button type="button" id="btnMatrixClearCh" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600">Bỏ chọn hết</button>
+            </div>
           </div>
+
+          <!-- Chapter / Lesson Selector Tree -->
+          <div id="matrixChaptersGrid" class="p-3.5 max-h-[48vh] overflow-y-auto custom-scroll space-y-2.5"></div>
 
           <!-- Optional MaDang Sub-filter -->
-          <div id="matrixDangBox" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+          <div id="matrixDangBox" class="mx-3.5 mb-3.5 bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                 <i data-lucide="filter" class="w-3.5 h-3.5 text-indigo-600"></i>
@@ -252,155 +237,175 @@
                 <button type="button" id="btnClearDangs" class="text-slate-500 hover:underline">Bỏ lọc</button>
               </div>
             </div>
-            <div id="matrixDangPills" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto custom-scroll"></div>
+            <div id="matrixDangPills" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <!-- Step 1 Footer Nav -->
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+            <button type="button" data-goto-step="2" class="wizard-nav-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+              Tiếp tục → Bước 2: Chọn dạng thức đề
+            </button>
           </div>
         </div>
+      </div>
 
-        <!-- RIGHT COLUMN: DẠNG THỨC ĐỀ + MỨC ĐỘ + MA TRẬN + SINH ĐỀ -->
-        <div class="lg:col-span-7 space-y-4">
-          <!-- Step 2: Dạng thức đề (Presets) -->
-          <div id="stepCard2" class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-sky-500 shadow-sm p-4 sm:p-5 space-y-3.5 scroll-mt-20">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[11px] font-black tracking-wide">BƯỚC 2</span>
-                  Chọn dạng thức đề thi
-                </h2>
-                <p class="text-[11px] text-slate-500 mt-1">Chọn nhanh cấu trúc đề theo thời lượng (15 phút, 45 phút, hoặc 90 phút chuẩn 2025).</p>
-              </div>
-              <span id="activeFormatLabel" class="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg">Chưa chọn mẫu</span>
+      <!-- ==================== STEP 2 PANEL ==================== -->
+      <div id="stepPanel2" class="wizard-step-panel hidden max-w-4xl mx-auto">
+        <div id="stepCard2" class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-sky-500 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-sky-600 text-white text-xs font-black tracking-wide">BƯỚC 2</span>
+                Chọn dạng thức đề thi
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Chọn nhanh cấu trúc đề theo thời lượng (15 phút, 45 phút, hoặc 90 phút chuẩn 2025).</p>
             </div>
+            <span id="activeFormatLabel" class="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg">Chưa chọn mẫu</span>
+          </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="formatPresetGrid">
-              <button type="button" data-preset="tn20" class="preset-card text-left p-3 rounded-xl border-2 transition hover:border-indigo-400">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-sm text-slate-900">20 câu Trắc nghiệm</span>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">20 câu</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-1">20 TN 4 lựa chọn (Biết – Hiểu) · 30–45 phút</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="formatPresetGrid">
+            <button type="button" data-preset="tn20" class="preset-card text-left p-4 rounded-xl border-2 transition hover:border-indigo-400">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-slate-900">20 câu Trắc nghiệm</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">20 câu</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1.5">20 TN 4 lựa chọn (Biết – Hiểu) · 30–45 phút</div>
+            </button>
+
+            <button type="button" data-preset="tn12_ds4" class="preset-card text-left p-4 rounded-xl border-2 transition hover:border-indigo-400">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-slate-900">12 TN + 4 Đúng/Sai</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">16 câu</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1.5">12 TN (Biết–Hiểu) + 4 Đ/S (Hiểu/VD) · 45 phút</div>
+            </button>
+
+            <button type="button" data-preset="full_2025" class="preset-card text-left p-4 rounded-xl border-2 transition hover:border-indigo-400">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-slate-900">Đủ 3 phần: 12 TN + 4 Đ/S + 6 TLN</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">22 câu</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1.5">Chuẩn đề thi TN THPT 2025 · 90 phút</div>
+            </button>
+
+            <button type="button" data-preset="quick10" class="preset-card text-left p-4 rounded-xl border-2 transition hover:border-indigo-400">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-slate-900">Kiểm tra 15 phút (10 TN)</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">10 câu</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1.5">10 TN nhanh (5 Biết, 5 Hiểu) · 15 phút</div>
+            </button>
+          </div>
+
+          <!-- Step 2 Footer Nav -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" data-goto-step="1" class="wizard-nav-btn px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition">
+              ← Quay lại Bước 1
+            </button>
+            <button type="button" data-goto-step="3" class="wizard-nav-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition">
+              Tiếp tục → Bước 3: Đối tượng HS &amp; Ma trận
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 3 PANEL ==================== -->
+      <div id="stepPanel3" class="wizard-step-panel hidden max-w-4xl mx-auto">
+        <div id="stepCard3" class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-white text-xs font-black tracking-wide">BƯỚC 3</span>
+                Chọn đối tượng HS &amp; Tinh chỉnh ma trận
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">Chọn trình độ lớp để tự động cân đối Biết–Hiểu–Vận dụng, hoặc sửa tay số câu trong bảng.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5" id="levelToggleBar">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold cursor-pointer">
+                <input type="checkbox" class="matrix-lvl-toggle rounded text-emerald-600" data-level="Biết" checked /> Biết
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 text-xs font-bold cursor-pointer">
+                <input type="checkbox" class="matrix-lvl-toggle rounded text-sky-600" data-level="Hiểu" checked /> Hiểu
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs font-bold cursor-pointer">
+                <input type="checkbox" class="matrix-lvl-toggle rounded text-amber-600" data-level="Vận dụng" checked /> Vận dụng
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-xs font-bold cursor-pointer">
+                <input type="checkbox" class="matrix-lvl-toggle rounded text-rose-600" data-level="Vận dụng cao" checked /> VD cao
+              </label>
+            </div>
+          </div>
+
+          <!-- Đối tượng học sinh (Mức độ phân phối đề) -->
+          <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>
+                Đối tượng học sinh (Phân phối độ khó tự động):
+              </span>
+              <span id="studentLevelHint" class="text-[11px] font-semibold text-indigo-700">Chuẩn cân bằng đại trà</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="studentLevelBar">
+              <button type="button" data-student-level="kha_gioi" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
+                <div class="text-xs font-extrabold text-slate-900">Khá – Giỏi</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Tăng Hiểu · Đủ VD/VDC</div>
               </button>
-
-              <button type="button" data-preset="tn12_ds4" class="preset-card text-left p-3 rounded-xl border-2 transition hover:border-indigo-400">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-sm text-slate-900">12 TN + 4 Đúng/Sai</span>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">16 câu</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-1">12 TN (Biết–Hiểu) + 4 Đ/S (Hiểu/VD) · 45 phút</div>
+              <button type="button" data-student-level="tb_kha" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
+                <div class="text-xs font-extrabold text-slate-900">Trung bình – Khá</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Cân bằng chuẩn đại trà</div>
               </button>
-
-              <button type="button" data-preset="full_2025" class="preset-card text-left p-3 rounded-xl border-2 transition hover:border-indigo-400">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-sm text-slate-900">Đủ 3 phần: 12 TN + 4 Đ/S + 6 TLN</span>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">22 câu</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-1">Chuẩn đề thi TN THPT 2025 · 90 phút</div>
+              <button type="button" data-student-level="trung_binh" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
+                <div class="text-xs font-extrabold text-slate-900">Trung bình</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Tăng Biết · Giảm tải VD</div>
               </button>
-
-              <button type="button" data-preset="quick10" class="preset-card text-left p-3 rounded-xl border-2 transition hover:border-indigo-400">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-sm text-slate-900">Kiểm tra 15 phút (10 TN)</span>
-                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">10 câu</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-1">10 TN nhanh (5 Biết, 5 Hiểu) · 15 phút</div>
+              <button type="button" data-student-level="yeu" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
+                <div class="text-xs font-extrabold text-slate-900">Yếu</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Củng cố nền · Nhiều Biết</div>
               </button>
             </div>
           </div>
 
-          <!-- Step 3: Mức độ & Bảng ma trận chi tiết -->
-          <div id="stepCard3" class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 shadow-sm p-4 sm:p-5 space-y-4 scroll-mt-20">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-black tracking-wide">BƯỚC 3</span>
-                  Chọn đối tượng HS &amp; Tinh chỉnh ma trận
-                </h2>
-                <p class="text-[11px] text-slate-500 mt-1">Chọn trình độ lớp để tự động cân đối Biết–Hiểu–Vận dụng, hoặc sửa tay số câu trong bảng.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5" id="levelToggleBar">
-                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold cursor-pointer">
-                  <input type="checkbox" class="matrix-lvl-toggle rounded text-emerald-600" data-level="Biết" checked /> Biết
-                </label>
-                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-200 bg-sky-50 text-sky-800 text-xs font-bold cursor-pointer">
-                  <input type="checkbox" class="matrix-lvl-toggle rounded text-sky-600" data-level="Hiểu" checked /> Hiểu
-                </label>
-                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs font-bold cursor-pointer">
-                  <input type="checkbox" class="matrix-lvl-toggle rounded text-amber-600" data-level="Vận dụng" checked /> Vận dụng
-                </label>
-                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-xs font-bold cursor-pointer">
-                  <input type="checkbox" class="matrix-lvl-toggle rounded text-rose-600" data-level="Vận dụng cao" checked /> VD cao
-                </label>
-              </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-700 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-3.5 py-2.5 font-bold">Dạng câu hỏi</th>
+                  <th class="px-2 py-2.5 text-center text-emerald-700 font-bold">Biết</th>
+                  <th class="px-2 py-2.5 text-center text-sky-700 font-bold">Hiểu</th>
+                  <th class="px-2 py-2.5 text-center text-amber-700 font-bold">Vận dụng</th>
+                  <th class="px-2 py-2.5 text-center text-rose-700 font-bold">VD cao</th>
+                  <th class="px-3 py-2.5 text-center font-bold">Tổng</th>
+                </tr>
+              </thead>
+              <tbody id="matrixTableBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
+                <tr>
+                  <td class="px-3.5 py-2.5 text-slate-800">Tổng số câu</td>
+                  <td id="matrixColBiet" class="px-2 py-2.5 text-center text-emerald-700">0</td>
+                  <td id="matrixColHieu" class="px-2 py-2.5 text-center text-sky-700">0</td>
+                  <td id="matrixColVD" class="px-2 py-2.5 text-center text-amber-700">0</td>
+                  <td id="matrixColVDC" class="px-2 py-2.5 text-center text-rose-700">0</td>
+                  <td id="matrixGrandTotal" class="px-3 py-2.5 text-center text-indigo-700 text-base">0</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Ratio bar & Options -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div id="matrixRatioText" class="text-slate-600 font-medium">Tỷ lệ mức độ: Biết 0% · Hiểu 0% · VD 0% · VDC 0%</div>
+              <div id="matrixScoreEst" class="font-bold text-indigo-700">Dự kiến: 10,0 điểm</div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex" id="matrixRatioBar">
+              <div id="barBiet" class="bg-emerald-500 h-full transition-all" style="width:0%"></div>
+              <div id="barHieu" class="bg-sky-500 h-full transition-all" style="width:0%"></div>
+              <div id="barVD" class="bg-amber-500 h-full transition-all" style="width:0%"></div>
+              <div id="barVDC" class="bg-rose-500 h-full transition-all" style="width:0%"></div>
             </div>
 
-            <!-- Đối tượng học sinh (Mức độ phân phối đề) -->
-            <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                  <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>
-                  Đối tượng học sinh (Phân phối độ khó tự động):
-                </span>
-                <span id="studentLevelHint" class="text-[11px] font-semibold text-indigo-700">Chuẩn cân bằng đại trà</span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="studentLevelBar">
-                <button type="button" data-student-level="kha_gioi" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
-                  <div class="text-xs font-extrabold text-slate-900">Khá – Giỏi</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Tăng Hiểu · Đủ VD/VDC</div>
-                </button>
-                <button type="button" data-student-level="tb_kha" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
-                  <div class="text-xs font-extrabold text-slate-900">Trung bình – Khá</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Cân bằng chuẩn đại trà</div>
-                </button>
-                <button type="button" data-student-level="trung_binh" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
-                  <div class="text-xs font-extrabold text-slate-900">Trung bình</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Tăng Biết · Giảm tải VD</div>
-                </button>
-                <button type="button" data-student-level="yeu" class="student-level-btn text-left px-3 py-2 rounded-xl border-2 transition">
-                  <div class="text-xs font-extrabold text-slate-900">Yếu</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Củng cố nền · Nhiều Biết</div>
-                </button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-700 text-xs uppercase border-b border-slate-200">
-                  <tr>
-                    <th class="px-3.5 py-2.5 font-bold">Dạng câu hỏi</th>
-                    <th class="px-2 py-2.5 text-center text-emerald-700 font-bold">Biết</th>
-                    <th class="px-2 py-2.5 text-center text-sky-700 font-bold">Hiểu</th>
-                    <th class="px-2 py-2.5 text-center text-amber-700 font-bold">Vận dụng</th>
-                    <th class="px-2 py-2.5 text-center text-rose-700 font-bold">VD cao</th>
-                    <th class="px-3 py-2.5 text-center font-bold">Tổng</th>
-                  </tr>
-                </thead>
-                <tbody id="matrixTableBody" class="divide-y divide-slate-100"></tbody>
-                <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
-                  <tr>
-                    <td class="px-3.5 py-2.5 text-slate-800">Tổng số câu</td>
-                    <td id="matrixColBiet" class="px-2 py-2.5 text-center text-emerald-700">0</td>
-                    <td id="matrixColHieu" class="px-2 py-2.5 text-center text-sky-700">0</td>
-                    <td id="matrixColVD" class="px-2 py-2.5 text-center text-amber-700">0</td>
-                    <td id="matrixColVDC" class="px-2 py-2.5 text-center text-rose-700">0</td>
-                    <td id="matrixGrandTotal" class="px-3 py-2.5 text-center text-indigo-700 text-base">0</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            <!-- Ratio bar & Options -->
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div id="matrixRatioText" class="text-slate-600 font-medium">Tỷ lệ mức độ: Biết 0% · Hiểu 0% · VD 0% · VDC 0%</div>
-                <div id="matrixScoreEst" class="font-bold text-indigo-700">Dự kiến: 10,0 điểm</div>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex" id="matrixRatioBar">
-                <div id="barBiet" class="bg-emerald-500 h-full transition-all" style="width:0%"></div>
-                <div id="barHieu" class="bg-sky-500 h-full transition-all" style="width:0%"></div>
-                <div id="barVD" class="bg-amber-500 h-full transition-all" style="width:0%"></div>
-                <div id="barVDC" class="bg-rose-500 h-full transition-all" style="width:0%"></div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-medium text-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700">
                 <label class="inline-flex items-center gap-1.5 cursor-pointer">
                   <input id="optBalanceLessons" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600" />
                   <span>Trải đều câu hỏi giữa các bài / dạng đã chọn</span>
@@ -410,63 +415,93 @@
                   <span>Tự động đảo đáp án A-B-C-D</span>
                 </label>
               </div>
-
-              <div class="flex items-center gap-2 flex-wrap pt-1">
+              <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" id="btnPresetDemoMatrix" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">Điền tối đa theo kho</button>
                 <button type="button" id="btnClearMatrix" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600">Đặt lại 0</button>
               </div>
             </div>
           </div>
 
-          <!-- Step 4: Chọn số mã đề, kiểu trộn & Sinh đề -->
-          <div id="stepCard4" class="bg-gradient-to-br from-emerald-50/80 via-white to-indigo-50/70 rounded-2xl border-2 border-emerald-400/80 shadow-md p-4 sm:p-5 space-y-3.5 scroll-mt-20">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black tracking-wide">BƯỚC 4</span>
-                  Chọn số mã đề, kiểu trộn &amp; Sinh đề
-                </h2>
-                <p class="text-[11px] text-slate-600 mt-1">Chọn số mã cần phát cho lớp, kiểu trộn chống chép bài rồi bấm nút xanh để tạo đề &amp; phiếu OMR.</p>
-              </div>
-            </div>
+          <!-- Step 3 Footer Nav -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" data-goto-step="2" class="wizard-nav-btn px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition">
+              ← Quay lại Bước 2
+            </button>
+            <button type="button" data-goto-step="4" class="wizard-nav-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">
+              Tiếp tục → Bước 4: Số mã đề &amp; Sinh đề
+            </button>
+          </div>
+        </div>
+      </div>
 
-            <!-- Multi-code generation selector -->
-            <div class="p-3 rounded-xl bg-white/90 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-extrabold text-slate-800">Số mã đề cần xuất:</span>
-                <div class="inline-flex items-center gap-1">
-                  <button type="button" data-code-preset="1" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">1 mã</button>
-                  <button type="button" data-code-preset="2" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">2 mã</button>
-                  <button type="button" data-code-preset="4" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">4 mã</button>
-                  <button type="button" data-code-preset="6" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">6 mã</button>
-                  <button type="button" data-code-preset="8" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">8 mã</button>
-                </div>
-                <input id="matrixCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-slate-300 bg-white font-extrabold text-indigo-700" title="Nhập số lượng mã đề (1–24)" />
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-semibold text-slate-600">Kiểu trộn:</span>
-                <select id="matrixMultiModeSelect" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-white font-semibold text-indigo-900">
-                  <option value="clone_param">Từ đề gốc → Thay số (đều độ khó, chống chép)</option>
-                  <option value="shuffle_same">Trộn cùng bộ câu từ kho (đều độ khó)</option>
-                  <option value="independent">Bốc độc lập từ kho cho từng mã</option>
-                </select>
-                <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-indigo-200 text-slate-700 font-semibold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
-                  <input id="matrixShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
-                  <span>Kèm đảo câu</span>
-                </label>
-              </div>
-            </div>
+      <!-- ==================== STEP 4 PANEL ==================== -->
+      <div id="stepPanel4" class="wizard-step-panel hidden max-w-4xl mx-auto">
+        <div id="stepCard4" class="bg-gradient-to-br from-emerald-50/80 via-white to-indigo-50/70 rounded-2xl border-2 border-emerald-400/80 shadow-md p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-black tracking-wide">BƯỚC 4</span>
+              Chọn số mã đề, kiểu trộn &amp; Sinh đề
+            </h2>
+            <p class="text-xs text-slate-600 mt-1">Kiểm tra nhanh thiết lập, chọn số mã đề cần phát rồi bấm nút xanh để tạo đề thi &amp; phiếu tô OMR.</p>
+          </div>
 
-            <!-- Final CTA -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <!-- Quick Review Strip of Steps 1-3 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-white/90 border border-slate-200">
+              <div class="text-[11px] font-bold text-indigo-600 uppercase">Bước 1 · Phạm vi</div>
+              <div id="step4Review1" class="font-bold text-slate-800 mt-0.5 truncate">Toán 12 · 1 bài</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/90 border border-slate-200">
+              <div class="text-[11px] font-bold text-sky-600 uppercase">Bước 2 · Dạng thức</div>
+              <div id="step4Review2" class="font-bold text-slate-800 mt-0.5 truncate">Chuẩn 2025</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/90 border border-slate-200">
+              <div class="text-[11px] font-bold text-amber-600 uppercase">Bước 3 · Đối tượng &amp; Tỷ lệ</div>
+              <div id="step4Review3" class="font-bold text-slate-800 mt-0.5 truncate">Trung bình – Khá</div>
+            </div>
+          </div>
+
+          <!-- Multi-code generation selector -->
+          <div class="p-3.5 rounded-xl bg-white/95 border border-emerald-200 space-y-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-extrabold text-slate-800">Số mã đề cần xuất:</span>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-code-preset="1" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">1 mã</button>
+                <button type="button" data-code-preset="2" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">2 mã</button>
+                <button type="button" data-code-preset="4" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">4 mã</button>
+                <button type="button" data-code-preset="6" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">6 mã</button>
+                <button type="button" data-code-preset="8" class="code-count-preset px-2.5 py-1 rounded-lg border font-bold transition">8 mã</button>
+              </div>
+              <input id="matrixCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-slate-300 bg-white font-extrabold text-indigo-700" title="Nhập số lượng mã đề (1–24)" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-extrabold text-slate-800">Kiểu trộn:</span>
+              <select id="matrixMultiModeSelect" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-white font-semibold text-indigo-900">
+                <option value="clone_param">Từ đề gốc → Thay số (đều độ khó, chống chép)</option>
+                <option value="shuffle_same">Trộn cùng bộ câu từ kho (đều độ khó)</option>
+                <option value="independent">Bốc độc lập từ kho cho từng mã</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-indigo-200 text-slate-700 font-semibold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
+                <input id="matrixShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
+                <span>Kèm đảo câu</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Final CTA & Back -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-200/70">
+            <div class="flex items-center gap-3 flex-wrap">
+              <button type="button" data-goto-step="3" class="wizard-nav-btn px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition">
+                ← Quay lại Bước 3
+              </button>
               <div id="step4SummaryNote" class="text-xs font-semibold text-slate-600">
                 Sẽ sinh <strong class="text-indigo-700">4 mã đề</strong> kèm bảng đáp án, lời giải và phiếu tô OMR.
               </div>
-              <button type="button" id="btnGenerateExamFromMatrix" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 text-white text-sm font-extrabold shadow-lg shadow-emerald-200/80 transition">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span id="btnGenerateExamLabel">Sinh đề xem thử ngay</span>
-              </button>
             </div>
+            <button type="button" id="btnGenerateExamFromMatrix" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 text-white text-sm font-extrabold shadow-lg shadow-emerald-200/80 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span id="btnGenerateExamLabel">Sinh đề xem thử ngay</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1272,6 +1307,7 @@ function doPost(e) {
       matrixCounts: {},
       matrixActivePreset: "full_2025",
       matrixStudentLevel: "tb_kha",
+      matrixWizardStep: 1,
       // Exam state
       examItems: [], // base code items: array of { id, shuffledOptions: [...]|null, correctKey: "..." }
       examItemsB: [], // legacy compat
@@ -3162,7 +3198,34 @@ function doPost(e) {
         btn.className = `code-count-preset px-2.5 py-1 rounded-lg border font-bold transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"}`;
       });
 
-      // Live 4-step roadmap updates
+      // Live 4-step wizard visibility & roadmap updates
+      const curStep = Number(state.matrixWizardStep || 1);
+      [1, 2, 3, 4].forEach(n => {
+        const panel = document.getElementById(`stepPanel${n}`);
+        if (panel) panel.classList.toggle("hidden", n !== curStep);
+      });
+      document.querySelectorAll(".roadmap-step-btn").forEach(btn => {
+        const n = Number(btn.dataset.wizardStep);
+        const isActive = n === curStep;
+        btn.className = isActive
+          ? "roadmap-step-btn text-left p-2.5 rounded-xl bg-white text-slate-900 shadow-md ring-2 ring-amber-300 transition"
+          : "roadmap-step-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition";
+        const pill = btn.querySelector(".step-pill");
+        if (pill) {
+          const pillColors = {
+            1: isActive ? "bg-indigo-600 text-white" : "bg-white/90 text-indigo-700",
+            2: isActive ? "bg-sky-600 text-white" : "bg-sky-300 text-slate-900",
+            3: isActive ? "bg-amber-500 text-white" : "bg-amber-300 text-slate-900",
+            4: isActive ? "bg-emerald-600 text-white" : "bg-emerald-400 text-slate-900"
+          };
+          pill.className = `step-pill px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${pillColors[n] || ""}`;
+        }
+        const sub = btn.querySelector(".step-sub");
+        if (sub) {
+          sub.className = `step-sub text-[11px] truncate mt-0.5 ${isActive ? "text-slate-600 font-semibold" : "text-indigo-100/90"}`;
+        }
+      });
+
       const s1Status = document.getElementById("step1Status");
       const s1Check = document.getElementById("step1Check");
       const s2Status = document.getElementById("step2Status");
@@ -3170,53 +3233,68 @@ function doPost(e) {
       const s3Status = document.getElementById("step3Status");
       const s3Check = document.getElementById("step3Check");
       const s4Status = document.getElementById("step4Status");
+      const s4Check = document.getElementById("step4Check");
       const readyBadge = document.getElementById("roadmapReadyBadge");
       const s4Note = document.getElementById("step4SummaryNote");
       const genLabel = document.getElementById("btnGenerateExamLabel");
 
       const hasPool = state.matrixSelectedLessons.size > 0 && pool.length > 0;
-      if (s1Status) s1Status.textContent = `Toán ${state.matrixGrade} · ${state.matrixSelectedLessons.size} bài (${pool.length} câu)`;
-      if (s1Check) {
-        s1Check.textContent = hasPool ? "✓ Đã chọn" : "⚠ Chọn bài";
-        s1Check.className = `text-[11px] font-bold ${hasPool ? "text-emerald-300" : "text-amber-300"}`;
-      }
-      if (s2Status) {
-        s2Status.textContent = state.matrixActivePreset && FORMAT_PRESETS[state.matrixActivePreset]
-          ? `${FORMAT_PRESETS[state.matrixActivePreset].name}`
-          : `Tùy chỉnh · ${grand} câu`;
-      }
-      if (s2Check) {
-        s2Check.textContent = grand > 0 ? "✓ Đã chọn" : "⚠ 0 câu";
-        s2Check.className = `text-[11px] font-bold ${grand > 0 ? "text-emerald-300" : "text-amber-300"}`;
-      }
-      if (s3Status) {
-        const lvlName = state.matrixStudentLevel && STUDENT_LEVEL_PROFILES[state.matrixStudentLevel]
-          ? STUDENT_LEVEL_PROFILES[state.matrixStudentLevel].name
-          : "Tùy chỉnh";
-        s3Status.textContent = `${lvlName} · ${pB}B–${pH}H–${pVD}VD`;
-      }
-      if (s3Check) {
-        s3Check.textContent = grand > 0 ? `✓ ${grand} câu` : "⚠ 0 câu";
-        s3Check.className = `text-[11px] font-bold ${grand > 0 ? "text-emerald-300" : "text-amber-300"}`;
-      }
+      const s1Text = `Toán ${state.matrixGrade} · ${state.matrixSelectedLessons.size} bài (${pool.length} câu)`;
+      const s2Text = state.matrixActivePreset && FORMAT_PRESETS[state.matrixActivePreset]
+        ? `${FORMAT_PRESETS[state.matrixActivePreset].name}`
+        : `Tùy chỉnh · ${grand} câu`;
+      const lvlName = state.matrixStudentLevel && STUDENT_LEVEL_PROFILES[state.matrixStudentLevel]
+        ? STUDENT_LEVEL_PROFILES[state.matrixStudentLevel].name
+        : "Tùy chỉnh";
+      const s3Text = `${lvlName} · ${pB}B–${pH}H–${pVD}VD`;
       const modeShort = state.examMultiMode === "clone_param"
         ? "Thay số từ đề gốc"
         : state.examMultiMode === "shuffle_same"
           ? "Trộn cùng bộ câu"
           : "Bốc độc lập";
+
+      if (s1Status) s1Status.textContent = s1Text;
+      if (s1Check) {
+        s1Check.textContent = hasPool ? "✓ Đã chọn" : "⚠ Chọn bài";
+        s1Check.className = `text-[11px] font-bold ${hasPool ? (curStep === 1 ? "text-emerald-600" : "text-emerald-300") : (curStep === 1 ? "text-amber-600" : "text-amber-300")}`;
+      }
+      if (s2Status) s2Status.textContent = s2Text;
+      if (s2Check) {
+        s2Check.textContent = grand > 0 ? "✓ Đã chọn" : "⚠ 0 câu";
+        s2Check.className = `text-[11px] font-bold ${grand > 0 ? (curStep === 2 ? "text-emerald-600" : "text-emerald-300") : (curStep === 2 ? "text-amber-600" : "text-amber-300")}`;
+      }
+      if (s3Status) s3Status.textContent = s3Text;
+      if (s3Check) {
+        s3Check.textContent = grand > 0 ? `✓ ${grand} câu` : "⚠ 0 câu";
+        s3Check.className = `text-[11px] font-bold ${grand > 0 ? (curStep === 3 ? "text-emerald-600" : "text-emerald-300") : (curStep === 3 ? "text-amber-600" : "text-amber-300")}`;
+      }
       if (s4Status) s4Status.textContent = `${state.examCodeCount} mã · ${modeShort}`;
+      if (s4Check) {
+        s4Check.className = `text-[11px] font-bold ${curStep === 4 ? "text-emerald-600" : "text-amber-200"}`;
+      }
       if (readyBadge) {
-        readyBadge.textContent = (hasPool && grand > 0) ? `Sẵn sàng sinh ${state.examCodeCount} mã (${grand} câu)` : "Hãy chọn bài & số câu";
+        readyBadge.textContent = (hasPool && grand > 0) ? `Bước ${curStep}/4 · Sẵn sàng (${state.examCodeCount} mã)` : `Bước ${curStep}/4 · Hãy chọn bài`;
         readyBadge.className = (hasPool && grand > 0)
           ? "px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 text-xs font-bold"
           : "px-2.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-100 text-xs font-bold";
       }
+      const r1 = document.getElementById("step4Review1");
+      const r2 = document.getElementById("step4Review2");
+      const r3 = document.getElementById("step4Review3");
+      if (r1) r1.textContent = s1Text;
+      if (r2) r2.textContent = s2Text;
+      if (r3) r3.textContent = s3Text;
       if (s4Note) {
-        s4Note.innerHTML = `Sẽ sinh <strong class="text-indigo-700">${state.examCodeCount} mã đề</strong> (${grand} câu/đề · ${modeShort}) kèm đáp án, lời giải và phiếu OMR.`;
+        s4Note.innerHTML = `Sẽ sinh <strong class="text-indigo-700">${state.examCodeCount} mã đề</strong> (${grand} câu/đề · ${modeShort}).`;
       }
       if (genLabel) {
         genLabel.textContent = `Sinh ${state.examCodeCount} mã đề ngay (${grand} câu)`;
       }
+    }
+
+    function setMatrixWizardStep(step) {
+      state.matrixWizardStep = Math.min(4, Math.max(1, Number(step) || 1));
+      renderMatrixView();
     }
 
     function pickBalancedQuestions(pool, need, balanceLessons) {
@@ -5200,12 +5278,10 @@ function doPost(e) {
 
       // Matrix: Presets & Student Level Profiles & Level Toggles & Number Inputs
       document.querySelectorAll(".roadmap-step-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const target = document.getElementById(btn.dataset.scrollStep);
-          if (target && typeof target.scrollIntoView === "function") {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        });
+        btn.addEventListener("click", () => setMatrixWizardStep(btn.dataset.wizardStep));
+      });
+      document.querySelectorAll(".wizard-nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => setMatrixWizardStep(btn.dataset.gotoStep));
       });
       document.querySelectorAll(".preset-card").forEach(btn => {
         btn.addEventListener("click", () => applyFormatPreset(btn.dataset.preset));
