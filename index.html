@@ -14,7 +14,10 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; }
-    .katex { font-size: 1.03em; }
+    .katex { font-size: 1.04em !important; }
+    .katex-display { margin: 0.45em 0 !important; }
+    .exam-serif { line-height: 1.68; }
+    .exam-serif .katex { font-size: 1.04em !important; }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -414,11 +417,11 @@
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" id="btnRegenerateExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700">
-              <i data-lucide="dices" class="w-3.5 h-3.5"></i> Sinh mã đề mới
+            <button type="button" id="btnRegenerateExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700" title="Sinh bộ mã đề mới ngẫu nhiên theo ma trận đã chọn">
+              <i data-lucide="dices" class="w-3.5 h-3.5"></i> Sinh đề mới ngẫu nhiên
             </button>
-            <button type="button" id="btnShuffleExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
-              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Đảo câu &amp; A-B-C-D
+            <button type="button" id="btnShuffleExam" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-800" title="Đảo đồng thời thứ tự câu hỏi trong từng phần và các phương án đáp án A-B-C-D (tự cập nhật đáp án và phiếu OMR)">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Đảo thứ tự câu &amp; đáp án
             </button>
             <button type="button" id="btnToggleExamMatrixSummary" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
               <i data-lucide="table-2" class="w-3.5 h-3.5"></i> Ma trận đề này
@@ -458,22 +461,8 @@
             </div>
           </div>
 
-          <!-- Quick Number of Codes Control in Exam Tab -->
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="font-extrabold text-indigo-900">Xuất số mã:</span>
-            <input id="examCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-indigo-300 bg-white font-extrabold text-indigo-700" />
-            <select id="examMultiModeSelect" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white font-semibold text-indigo-900">
-              <option value="clone_param">Từ đề gốc → Thay số</option>
-              <option value="shuffle_same">Trộn cùng bộ câu từ kho</option>
-              <option value="independent">Bốc độc lập từ kho</option>
-            </select>
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-indigo-200 text-slate-700 font-semibold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
-              <input id="examShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
-              <span>Kèm đảo câu</span>
-            </label>
-            <button type="button" id="btnBuildMultiCodes" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold shadow-xs transition" title="Áp dụng lựa chọn ở trên để sinh bộ mã đề">OK</button>
-            <button type="button" id="btnQuickShuffleVariants" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-xs transition" title="Đảo thứ tự câu hỏi trong từng phần và đảo đáp án A-B-C-D cho các mã đề đang có (tự cập nhật đáp án và OMR)">Đảo đề</button>
-            <button type="button" id="btnSaveOmrSessionFromExam" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition" title="Lưu toàn bộ đáp án các mã đề thành 1 Kỳ thi để quét OMR tự nhận mã đề">Lưu kỳ thi OMR</button>
+            <button type="button" id="btnSaveOmrSessionFromExam" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition" title="Lưu toàn bộ đáp án các mã đề thành 1 Kỳ thi để quét OMR tự nhận mã đề">Lưu kỳ thi OMR</button>
           </div>
         </div>
 
@@ -1217,6 +1206,55 @@ function doPost(e) {
       }
     }
 
+    function upgradeInlineTex(tex) {
+      if (!tex || typeof tex !== "string") return tex;
+      let out = "";
+      let braceDepth = 0;
+      let inScriptDepth = 0;
+      let i = 0;
+      while (i < tex.length) {
+        const ch = tex[i];
+        if ((ch === "^" || ch === "_") && tex[i + 1] === "{") {
+          out += ch + "{";
+          braceDepth++;
+          if (inScriptDepth === 0) inScriptDepth = braceDepth;
+          i += 2;
+          continue;
+        }
+        if (ch === "{") {
+          braceDepth++;
+          out += ch;
+          i++;
+          continue;
+        }
+        if (ch === "}") {
+          if (inScriptDepth === braceDepth) inScriptDepth = 0;
+          braceDepth = Math.max(0, braceDepth - 1);
+          out += ch;
+          i++;
+          continue;
+        }
+        if (inScriptDepth === 0 && tex.startsWith("\\frac", i) && !/[a-zA-Z]/.test(tex[i + 5] || "")) {
+          out += "\\dfrac";
+          i += 5;
+          continue;
+        }
+        if (inScriptDepth === 0 && tex.startsWith("\\int", i) && !/[a-zA-Z]/.test(tex[i + 4] || "")) {
+          const nextNonSpace = tex.slice(i + 4).trimStart();
+          if (nextNonSpace.startsWith("\\nolimits") || nextNonSpace.startsWith("\\limits")) {
+            out += "\\displaystyle\\int";
+          } else {
+            out += "\\displaystyle\\int\\nolimits";
+          }
+          i += 4;
+          continue;
+        }
+        out += ch;
+        i++;
+      }
+      return out;
+    }
+
     function renderMathIn(el) {
       if (!el || typeof renderMathInElement !== "function") return;
       try {
@@ -1227,6 +1265,7 @@ function doPost(e) {
             { left: "\\(", right: "\\)", display: false },
             { left: "\\[", right: "\\]", display: true }
           ],
+          preProcess: upgradeInlineTex,
           throwOnError: false
         });
       } catch (e) {}
@@ -1870,9 +1909,9 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "trac_nghiem", MucDo: level,
-          CauHoi: `Giá trị của tích phân $I = \int_0^{${u}} (${3*a}x^2 + ${2*b}x + ${c})\,dx$ bằng:`,
+          CauHoi: `Giá trị của tích phân $I = \\int_0^{${u}} (${3*a}x^2 + ${2*b}x + ${c})\\,dx$ bằng:`,
           DapAn: optStr, DapAnDung: key,
-          LoiGiai: `$I = (${a}x^3 + ${b}x^2 + ${c}x)\big|_0^{${u}} = ${ans}$.`,
+          LoiGiai: `$I = (${a}x^3 + ${b}x^2 + ${c}x)\\big|_0^{${u}} = ${ans}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01 - TN Tự sinh`, TrangThai: "Hoạt động"
         };
       }},
@@ -1884,9 +1923,9 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "trac_nghiem", MucDo: level,
-          CauHoi: `Tính tích phân $I = \int_0^{\frac{\pi}{2}} (${a}\sin x + ${b}\cos x)\,dx$.`,
+          CauHoi: `Tính tích phân $I = \\int_0^{\\frac{\\pi}{2}} (${a}\\sin x + ${b}\\cos x)\\,dx$.`,
           DapAn: optStr, DapAnDung: key,
-          LoiGiai: `$I = (-${a}\cos x + ${b}\sin x)\big|_0^{\frac{\pi}{2}} = ${b} - (-${a}) = ${ans}$.`,
+          LoiGiai: `$I = (-${a}\\cos x + ${b}\\sin x)\\big|_0^{\\frac{\\pi}{2}} = ${b} - (-${a}) = ${ans}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01 - TN Tự sinh`, TrangThai: "Hoạt động"
         };
       }},
@@ -1899,9 +1938,9 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "trac_nghiem", MucDo: level,
-          CauHoi: `Tính tích phân $I = \int_0^1 (${a}e^x + ${2*b}x)\,dx$.`,
+          CauHoi: `Tính tích phân $I = \\int_0^1 (${a}e^x + ${2*b}x)\\,dx$.`,
           DapAn: optStr, DapAnDung: key,
-          LoiGiai: `$I = (${a}e^x + ${b}x^2)\big|_0^1 = ${fmt(a, cTerm)}$.`,
+          LoiGiai: `$I = (${a}e^x + ${b}x^2)\\big|_0^1 = ${fmt(a, cTerm)}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01 - TN Tự sinh`, TrangThai: "Hoạt động"
         };
       }},
@@ -1913,9 +1952,9 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "trac_nghiem", MucDo: level,
-          CauHoi: `Giá trị của tích phân $I = \int_1^4 (${3*a}\sqrt{x} + ${b})\,dx$ bằng:`,
+          CauHoi: `Giá trị của tích phân $I = \\int_1^4 (${3*a}\\sqrt{x} + ${b})\\,dx$ bằng:`,
           DapAn: optStr, DapAnDung: key,
-          LoiGiai: `$I = (${2*a}x\sqrt{x} + ${b}x)\big|_1^4 = (${16*a + 4*b}) - (${2*a + b}) = ${ans}$.`,
+          LoiGiai: `$I = (${2*a}x\\sqrt{x} + ${b}x)\\big|_1^4 = (${16*a + 4*b}) - (${2*a + b}) = ${ans}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01 - TN Tự sinh`, TrangThai: "Hoạt động"
         };
       }}
@@ -1929,9 +1968,9 @@ function doPost(e) {
         const diff12 = f2 - f1;
         const items = [
           { t: `Một nguyên hàm của $f(x)$ là $F(x) = ${a}x^3 - ${b}x^2 + ${c}x$.`, ok: true },
-          { t: `$\int_0^1 f(x)\,dx = ${f1}$.`, ok: true },
-          { t: `$\int_1^2 f(x)\,dx = ${diff12 + 2}$.`, ok: false },
-          { t: `$\int_0^2 f(x)\,dx = ${f2}$.`, ok: true }
+          { t: `$\\int_0^1 f(x)\\,dx = ${f1}$.`, ok: true },
+          { t: `$\\int_1^2 f(x)\\,dx = ${diff12 + 2}$.`, ok: false },
+          { t: `$\\int_0^2 f(x)\\,dx = ${f2}$.`, ok: true }
         ];
         const key = items.map(x => x.ok ? "Đ" : "S").join("");
         return {
@@ -1947,19 +1986,19 @@ function doPost(e) {
       { id: "b12_ds_trig", dang: "12C4B12_D01", fn: (level) => {
         const a = randInt(2, 5), b = randInt(1, 4);
         const items = [
-          { t: `$\int_0^{\frac{\pi}{2}} \cos x\,dx = 1$.`, ok: true },
-          { t: `$\int_0^{\frac{\pi}{2}} \sin x\,dx = 1$.`, ok: true },
-          { t: `$\int_0^{\frac{\pi}{2}} (${a}\cos x + ${b}\sin x)\,dx = ${a + b}$.`, ok: true },
-          { t: `$\int_0^{\pi} (${a}\cos x + ${b}\sin x)\,dx = ${2*b + 1}$.`, ok: false }
+          { t: `$\\int_0^{\\frac{\\pi}{2}} \\cos x\\,dx = 1$.`, ok: true },
+          { t: `$\\int_0^{\\frac{\\pi}{2}} \\sin x\\,dx = 1$.`, ok: true },
+          { t: `$\\int_0^{\\frac{\\pi}{2}} (${a}\\cos x + ${b}\\sin x)\\,dx = ${a + b}$.`, ok: true },
+          { t: `$\\int_0^{\\pi} (${a}\\cos x + ${b}\\sin x)\\,dx = ${2*b + 1}$.`, ok: false }
         ];
         const key = items.map(x => x.ok ? "Đ" : "S").join("");
         return {
           ID: `GEN12_B12_DS_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "dung_sai", MucDo: level,
-          CauHoi: `Cho hàm số $f(x) = ${a}\cos x + ${b}\sin x$. Xét tính đúng sai của các mệnh đề sau:`,
+          CauHoi: `Cho hàm số $f(x) = ${a}\\cos x + ${b}\\sin x$. Xét tính đúng sai của các mệnh đề sau:`,
           DapAn: items.map((x, i) => `${["a","b","c","d"][i]}) ${x.t}`).join("||"),
           DapAnDung: key,
-          LoiGiai: `$\int_0^{\pi} f(x)\,dx = ${2*b}$. Đáp án: ${key}.`,
+          LoiGiai: `$\\int_0^{\\pi} f(x)\\,dx = ${2*b}$. Đáp án: ${key}.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_DS02 - Đ/S Tự sinh`, TrangThai: "Hoạt động"
         };
       }}
@@ -1973,7 +2012,7 @@ function doPost(e) {
           ID: `GEN12_B12_TLN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "tra_loi_ngan", MucDo: level,
           CauHoi: `Một ô tô chuyển động thẳng với vận tốc $v(t) = ${3*a}t^2 + ${2*b}t$ (m/s). Tính quãng đường (mét) ô tô đi được từ $t = ${t1}$ giây đến $t = ${t2}$ giây.`,
-          DapAn: "", DapAnDung: String(ans), LoiGiai: `$S = (${a}t^3 + ${b}t^2)\big|_{${t1}}^{${t2}} = ${ans}\text{ m}$.`,
+          DapAn: "", DapAnDung: String(ans), LoiGiai: `$S = (${a}t^3 + ${b}t^2)\\big|_{${t1}}^{${t2}} = ${ans}\\text{ m}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_TLN01 | ThucTe - Quãng đường ô tô`, TrangThai: "Hoạt động"
         };
       }},
@@ -1983,8 +2022,8 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TLN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "tra_loi_ngan", MucDo: level,
-          CauHoi: `Nước được bơm vào bể với lưu lượng $r(t) = ${2*a}t + ${b}$ ($\text{m}^3$/giờ). Tính tổng lượng nước ($\text{m}^3$) bơm thêm từ giờ thứ $${t1}$ đến giờ thứ $${t2}$.`,
-          DapAn: "", DapAnDung: String(ans), LoiGiai: `$V = (${a}t^2 + ${b}t)\big|_{${t1}}^{${t2}} = ${ans}\text{ m}^3$.`,
+          CauHoi: `Nước được bơm vào bể với lưu lượng $r(t) = ${2*a}t + ${b}$ ($\\text{m}^3$/giờ). Tính tổng lượng nước ($\\text{m}^3$) bơm thêm từ giờ thứ $${t1}$ đến giờ thứ $${t2}$.`,
+          DapAn: "", DapAnDung: String(ans), LoiGiai: `$V = (${a}t^2 + ${b}t)\\big|_{${t1}}^{${t2}} = ${ans}\\text{ m}^3$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_TLN02 | ThucTe - Lưu lượng bơm nước`, TrangThai: "Hoạt động"
         };
       }},
@@ -1995,7 +2034,7 @@ function doPost(e) {
           ID: `GEN12_B12_TLN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "tra_loi_ngan", MucDo: level,
           CauHoi: `Hàm chi phí biên của một xưởng là $C'(x) = ${3*a}x^2 + ${2*b}x + ${c}$ (nghìn đồng/sản phẩm). Tính phần chi phí tăng thêm (nghìn đồng) khi sản lượng tăng từ $${x1}$ lên $${x2}$ sản phẩm.`,
-          DapAn: "", DapAnDung: String(ans), LoiGiai: `$\Delta C = (${a}x^3 + ${b}x^2 + ${c}x)\big|_{${x1}}^{${x2}} = ${ans}$.`,
+          DapAn: "", DapAnDung: String(ans), LoiGiai: `$\Delta C = (${a}x^3 + ${b}x^2 + ${c}x)\\big|_{${x1}}^{${x2}} = ${ans}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_TLN03 | ThucTe - Chi phí sản xuất`, TrangThai: "Hoạt động"
         };
       }},
@@ -2006,7 +2045,7 @@ function doPost(e) {
           ID: `GEN12_B12_TLN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "tra_loi_ngan", MucDo: level,
           CauHoi: `Công suất tiêu thụ điện của một dây chuyền là $P(t) = ${2*a}t + ${b}$ (kW). Tính lượng điện năng (kWh) tiêu thụ từ $t = 0$ đến $t = ${T}$ giờ.`,
-          DapAn: "", DapAnDung: String(ans), LoiGiai: `$E = (${a}t^2 + ${b}t)\big|_0^{${T}} = ${ans}\text{ kWh}$.`,
+          DapAn: "", DapAnDung: String(ans), LoiGiai: `$E = (${a}t^2 + ${b}t)\\big|_0^{${T}} = ${ans}\\text{ kWh}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_TLN05 | ThucTe - Điện năng tiêu thụ`, TrangThai: "Hoạt động"
         };
       }},
@@ -2017,8 +2056,8 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TLN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "tra_loi_ngan", MucDo: level,
-          CauHoi: `Tốc độ tăng chiều cao của một loại cây rừng là $h'(t) = ${3*a}\sqrt{t} + ${b}$ (dm/năm). Tính chiều cao cây tăng thêm (dm) từ năm thứ $1$ đến năm thứ $9$.`,
-          DapAn: "", DapAnDung: String(ans), LoiGiai: `$\Delta h = (${2*a}t\sqrt{t} + ${b}t)\big|_1^9 = ${ans}\text{ dm}$.`,
+          CauHoi: `Tốc độ tăng chiều cao của một loại cây rừng là $h'(t) = ${3*a}\\sqrt{t} + ${b}$ (dm/năm). Tính chiều cao cây tăng thêm (dm) từ năm thứ $1$ đến năm thứ $9$.`,
+          DapAn: "", DapAnDung: String(ans), LoiGiai: `$\Delta h = (${2*a}t\\sqrt{t} + ${b}t)\\big|_1^9 = ${ans}\\text{ dm}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_TLN06 | ThucTe - Tăng trưởng chiều cao cây`, TrangThai: "Hoạt động"
         };
       }},
@@ -2028,8 +2067,8 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TLN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "tra_loi_ngan", MucDo: level,
-          CauHoi: `Tìm giá trị thực dương của tham số $m$ thỏa mãn $\int_0^m (3x^2 - ${2*b}x)\,dx = ${rhs}$.`,
-          DapAn: "", DapAnDung: String(m), LoiGiai: `$m^3 - ${b}m^2 = ${rhs}$ với $m > 0 \Rightarrow m = ${m}$.`,
+          CauHoi: `Tìm giá trị thực dương của tham số $m$ thỏa mãn $\\int_0^m (3x^2 - ${2*b}x)\\,dx = ${rhs}$.`,
+          DapAn: "", DapAnDung: String(m), LoiGiai: `$m^3 - ${b}m^2 = ${rhs}$ với $m > 0 \\Rightarrow m = ${m}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_TLN09 | ThuanTuy - Tích phân chứa tham số`, TrangThai: "Hoạt động"
         };
       }},
@@ -2040,8 +2079,8 @@ function doPost(e) {
         return {
           ID: `GEN12_B12_TLN_${Math.floor(Math.random()*9000+1000)}`, Khoi: 12, Chuong: "Chương IV. Nguyên hàm và tích phân", Bai: "Bài 12. Tích phân", MaBai: "12C4B12",
           Loai: "tra_loi_ngan", MucDo: level,
-          CauHoi: `Tính giá trị của tích phân $I = \int_1^2 \frac{${2*a}x^3 - ${b}x^2 + ${c}}{x^2}\,dx$.`,
-          DapAn: "", DapAnDung: String(ans), LoiGiai: `$I = \left(${a}x^2 - ${b}x - \frac{${c}}{x}\right)\Big|_1^2 = ${ans}$.`,
+          CauHoi: `Tính giá trị của tích phân $I = \\int_1^2 \\frac{${2*a}x^3 - ${b}x^2 + ${c}}{x^2}\\,dx$.`,
+          DapAn: "", DapAnDung: String(ans), LoiGiai: `$I = \\left(${a}x^2 - ${b}x - \\frac{${c}}{x}\\right)\\Big|_1^2 = ${ans}$.`,
           HinhAnh: "", GhiChu: `12C4B12_D01_TLN10 | ThuanTuy - Tích phân hàm phân thức`, TrangThai: "Hoạt động"
         };
       }}
@@ -2989,7 +3028,7 @@ function doPost(e) {
           return new Set(qObj ? [qObj.CauHoi] : []);
         });
 
-        const alsoShuffle = !!(document.getElementById("examShuffleOrderCheck")?.checked || document.getElementById("matrixShuffleOrderCheck")?.checked);
+        const alsoShuffle = !!document.getElementById("matrixShuffleOrderCheck")?.checked;
         const variants = [{ code: computeCodeAt(baseCode, 0), items: baseItems }];
         for (let i = 1; i < n; i++) {
           const code = computeCodeAt(baseCode, i);
@@ -3450,8 +3489,6 @@ function doPost(e) {
       document.getElementById("btnLayout2Up").className = `layout-mode-btn px-3 py-1 rounded-lg transition ${is2Up ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
       document.getElementById("twoUpSubOptions").classList.toggle("hidden", !is2Up);
       document.getElementById("twoUpVariantSelect").value = state.examTwoUpVariant;
-      document.getElementById("examCodeCountInput").value = state.examCodeCount;
-      document.getElementById("examMultiModeSelect").value = state.examMultiMode;
 
       const pageStyle = document.getElementById("dynamicPrintPageStyle");
       if (pageStyle) {
@@ -4904,16 +4941,33 @@ function doPost(e) {
       });
       document.getElementById("btnRegenerateExam").addEventListener("click", generateExamFromMatrix);
       document.getElementById("btnShuffleExam").addEventListener("click", () => {
-        if (!state.examItems.length) { showToast("Đề đang trống!", "warn"); return; }
-        const qMap = new Map(state.questions.map(q => [q.ID, q]));
-        state.examItems = shuffleArray(state.examItems).map(it => {
-          const q = qMap.get(it.id);
-          return q ? buildExamItem(q, true) : it;
-        });
-        buildExamVariantsFromBase(state.examCodeCount, state.examMultiMode);
-        saveState();
-        renderExamView();
-        showToast("Đã đảo thứ tự câu hỏi và các phương án A-B-C-D!", "success");
+        const allVars = getActiveExamVariants();
+        if (!allVars.length) {
+          showToast("Chưa có đề để đảo! Hãy sinh đề trước.", "warn");
+          return;
+        }
+        const activeIdx = state.activeExamVariantIdx;
+        if (typeof activeIdx === "number" && state.examVariants[activeIdx]) {
+          state.examVariants[activeIdx] = {
+            ...state.examVariants[activeIdx],
+            items: shuffleExamItemsBySection(state.examVariants[activeIdx].items, true)
+          };
+          if (activeIdx === 0) state.examItems = state.examVariants[0].items;
+          if (activeIdx === 1) state.examItemsB = state.examVariants[1].items;
+          saveState();
+          renderExamView();
+          showToast(`Đã đảo thứ tự câu hỏi và đáp án A-B-C-D cho mã ${state.examVariants[activeIdx].code}!`, "success");
+        } else {
+          state.examVariants = allVars.map(v => ({
+            ...v,
+            items: shuffleExamItemsBySection(v.items, true)
+          }));
+          if (state.examVariants[0]) state.examItems = state.examVariants[0].items;
+          if (state.examVariants[1]) state.examItemsB = state.examVariants[1].items;
+          saveState();
+          renderExamView();
+          showToast(`Đã đảo thứ tự câu hỏi và đáp án A-B-C-D cho cả ${state.examVariants.length} mã đề!`, "success");
+        }
       });
       document.getElementById("btnToggleExamMatrixSummary").addEventListener("click", () => {
         state.showExamMatrixSummary = !state.showExamMatrixSummary;
@@ -4950,77 +5004,6 @@ function doPost(e) {
       });
       document.getElementById("matrixMultiModeSelect").addEventListener("change", e => {
         state.examMultiMode = e.target.value;
-      });
-      document.getElementById("examMultiModeSelect").addEventListener("change", e => {
-        state.examMultiMode = e.target.value;
-        document.getElementById("matrixMultiModeSelect").value = state.examMultiMode;
-      });
-            const matShufCb = document.getElementById("matrixShuffleOrderCheck");
-      const exShufCb = document.getElementById("examShuffleOrderCheck");
-      if (matShufCb && exShufCb) {
-        matShufCb.addEventListener("change", () => { exShufCb.checked = matShufCb.checked; });
-        exShufCb.addEventListener("change", () => { matShufCb.checked = exShufCb.checked; });
-      }
-      document.getElementById("btnBuildMultiCodes").addEventListener("click", () => {
-        const count = Math.max(1, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || 1));
-        const mode = document.getElementById("examMultiModeSelect").value || state.examMultiMode;
-        const allVars = getActiveExamVariants();
-        if (!allVars.length && !state.examItems.length && mode !== "clone_param") {
-          showToast("Hãy sinh đề từ Ma trận trước!", "warn");
-          return;
-        }
-        let preserveBase = false;
-        let baseLabel = "";
-        if (mode === "clone_param" && allVars.length > 0) {
-          const activeIdx = (typeof state.activeExamVariantIdx === "number" && allVars[state.activeExamVariantIdx]) ? state.activeExamVariantIdx : 0;
-          state.examItems = allVars[activeIdx].items;
-          baseLabel = allVars[activeIdx].code;
-          preserveBase = true;
-        }
-        state.activeExamVariantIdx = "ALL";
-        buildExamVariantsFromBase(count, mode, preserveBase);
-        saveState();
-        renderExamView();
-        const codesList = state.examVariants.map(v => v.code).join(", ");
-        const alsoShuffle = !!document.getElementById("examShuffleOrderCheck")?.checked;
-        const modeLabel = mode === "clone_param"
-          ? `Đã khóa đề gốc ${baseLabel || state.examVariants[0]?.code} → thay số${alsoShuffle ? " + đảo câu" : ""} sang ${count} mã (${codesList})!`
-          : mode === "parametric"
-            ? `Đã tự sinh ${count} mã đề ĐỔI SỐ độc lập (${codesList})!`
-            : mode === "shuffle_same"
-              ? `Đã trộn cùng bộ câu thành ${count} mã (${codesList})!`
-              : `Đã bốc độc lập ${count} mã đề (${codesList})!`;
-        showToast(modeLabel, "success");
-      });
-
-      document.getElementById("btnQuickShuffleVariants").addEventListener("click", () => {
-        const allVars = getActiveExamVariants();
-        if (!allVars.length) {
-          showToast("Chưa có đề để đảo! Hãy sinh đề trước.", "warn");
-          return;
-        }
-        const activeIdx = state.activeExamVariantIdx;
-        if (typeof activeIdx === "number" && state.examVariants[activeIdx]) {
-          state.examVariants[activeIdx] = {
-            ...state.examVariants[activeIdx],
-            items: shuffleExamItemsBySection(state.examVariants[activeIdx].items, true)
-          };
-          if (activeIdx === 0) state.examItems = state.examVariants[0].items;
-          if (activeIdx === 1) state.examItemsB = state.examVariants[1].items;
-          saveState();
-          renderExamView();
-          showToast(`Đã đảo thứ tự câu hỏi và đáp án A-B-C-D cho mã ${state.examVariants[activeIdx].code}!`, "success");
-        } else {
-          state.examVariants = allVars.map(v => ({
-            ...v,
-            items: shuffleExamItemsBySection(v.items, true)
-          }));
-          if (state.examVariants[0]) state.examItems = state.examVariants[0].items;
-          if (state.examVariants[1]) state.examItemsB = state.examVariants[1].items;
-          saveState();
-          renderExamView();
-          showToast(`Đã đảo thứ tự câu hỏi và đáp án A-B-C-D cho cả ${state.examVariants.length} mã đề!`, "success");
-        }
       });
       document.getElementById("examCodeTabsBar").addEventListener("click", e => {
         const tab = e.target.closest(".exam-variant-tab");
