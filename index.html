@@ -98,6 +98,10 @@
         <button data-tab="scan" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
           <i data-lucide="scan-line" class="w-4 h-4"></i> CHẤM BÀI BẰNG ĐIỆN THOẠI
         </button>
+        <button data-tab="results" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i> Kết quả
+          <span id="resultsBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-emerald-600 text-white font-bold">0</span>
+        </button>
         <button data-tab="bank" class="nav-tab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
           <i data-lucide="database" class="w-4 h-4"></i> Kho đề
         </button>
@@ -137,6 +141,10 @@
       </button>
       <button data-tab="scan" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
         <i data-lucide="scan-line" class="w-4 h-4"></i> CHẤM BÀI BẰNG ĐIỆN THOẠI
+      </button>
+      <button data-tab="results" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center justify-between">
+        <span class="flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4"></i> Kết quả chấm bài</span>
+        <span id="resultsBadgeCountMobile" class="px-2 py-0.5 text-xs rounded-full bg-emerald-600 text-white font-bold">0</span>
       </button>
       <button data-tab="sync" class="nav-tab-mobile px-3 py-2 rounded-lg text-sm font-semibold text-left flex items-center gap-2">
         <i data-lucide="cloud" class="w-4 h-4"></i> Kết nối Sheet
@@ -762,212 +770,271 @@
       <div id="standaloneSheetPreview" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 max-w-6xl mx-auto"></div>
     </section>
 
-    <!-- ==================== TAB 5: QUÉT ĐÁP ÁN BẰNG CAMERA (OMR) ==================== -->
-    <section id="view-scan" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <i data-lucide="scan-line" class="w-5 h-5 text-emerald-600"></i> Chấm bài nhanh bằng Camera hoặc Ảnh trên điện thoại
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Chấm bài bằng <strong>Camera trực tiếp</strong>, <strong>Chụp ảnh</strong> hoặc <strong>Chọn ảnh phiếu tô từ thư viện điện thoại</strong> — hệ thống tự nhận diện mã đề và tính điểm ngay.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-            <label for="scanSessionSelect" class="text-xs font-bold text-slate-700 whitespace-nowrap">Kỳ thi:</label>
-            <select id="scanSessionSelect" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold max-w-[200px]"></select>
-            <button type="button" id="btnSaveOmrSession" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition" title="Lưu bộ mã đề hiện tại thành Kỳ thi">Lưu</button>
-            <button type="button" id="btnDeleteOmrSession" class="hidden px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition" title="Xóa kỳ thi đã lưu này">Xóa</button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <label for="scanCodeSelect" class="text-xs font-bold text-slate-700 whitespace-nowrap">Mã đề:</label>
-            <select id="scanCodeSelect" class="px-2.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-extrabold"></select>
-          </div>
-          <button type="button" id="btnOpenSheetFromScan" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition" title="In riêng nhiều phiếu tô đáp án trống mã đề trên 1 tờ A4 tiết kiệm giấy">
-            <i data-lucide="grid-2x2" class="w-4 h-4"></i> In phiếu riêng
-          </button>
-          <button type="button" id="btnSimOmrDemo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition" title="Tạo 1 phiếu tô mẫu có học sinh tự tô mã đề ngẫu nhiên trong kỳ thi để thử tự động nhận diện và chấm điểm">
-            <i data-lucide="wand-2" class="w-4 h-4"></i> Chấm thử phiếu mẫu
-          </button>
-        </div>
-      </div>
+    <!-- ==================== TAB CHẤM BÀI BẰNG ĐIỆN THOẠI (TỐI GIẢN 9:16) ==================== -->
+    <section id="view-scan" class="hidden">
+      <div class="w-full max-w-[410px] mx-auto">
+        <!-- 9:16 Minimalist Camera Viewport (ONLY capture content) -->
+        <div class="relative w-full aspect-[9/16] rounded-3xl bg-black overflow-hidden shadow-2xl border border-slate-800 select-none flex items-center justify-center">
+          <video id="scanVideo" playsinline autoplay muted class="hidden w-full h-full object-cover"></video>
+          <canvas id="scanCanvas" class="hidden w-full h-full object-contain bg-black"></canvas>
 
-      <!-- Banner when opened directly via Phone QR Code -->
-      <div id="qrImportedBanner" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i data-lucide="qr-code" class="w-5 h-5"></i></span>
-          <div>
-            <div class="text-sm font-extrabold">Đã nạp đủ đáp án từ mã QR!</div>
-            <div id="qrImportedBannerDesc" class="text-xs text-emerald-50 mt-0.5">Sẵn sàng mở camera điện thoại để chấm bài ngay.</div>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button type="button" id="btnQrQuickStartCam" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold shadow-sm transition">
-            <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera
-          </button>
-          <label class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-800/40 hover:bg-emerald-800/60 border border-white/30 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
-            <i data-lucide="image" class="w-4 h-4"></i> Chấm bằng ảnh
-            <input id="qrQuickPhotoUpload" type="file" accept="image/*" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <!-- QR Code Card: All Exam Codes Answer Keys -> Scan with Phone to Open Scanner Directly -->
-      <div id="scanQrShareCard" class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm p-4 sm:p-5">
-        <div class="flex flex-col md:flex-row md:items-center gap-4">
-          <!-- QR Canvas / SVG Box -->
-          <div class="shrink-0 flex flex-col items-center gap-2">
-            <div id="scanQrBox" class="w-44 h-44 rounded-2xl border-2 border-indigo-100 bg-white p-2 flex items-center justify-center shadow-xs overflow-hidden">
-              <span class="text-xs text-slate-400 text-center px-2">Chưa có mã đề để tạo QR</span>
+          <!-- Top Minimal Translucent Overlay Controls -->
+          <div class="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-2">
+            <button type="button" id="btnOpenScanSettings" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/55 backdrop-blur text-white text-[11px] font-bold border border-white/15 max-w-[60%] truncate" title="Đổi kỳ thi / Mã đề / Mã QR">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="scanMiniStatusText" class="truncate">Tự nhận mã đề</span>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnToggleTorch" class="hidden w-8 h-8 rounded-full bg-black/55 backdrop-blur text-white border border-white/15 flex items-center justify-center" title="Bật/tắt đèn flash">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btnCycleZoom" class="hidden px-2.5 h-8 rounded-full bg-black/55 backdrop-blur text-white text-[11px] font-extrabold border border-white/15" title="Đổi góc rộng / tiêu cự 20–30 cm">
+                1.0×
+              </button>
+              <button type="button" id="btnOpenQrModal" class="w-8 h-8 rounded-full bg-black/55 backdrop-blur text-white border border-white/15 flex items-center justify-center" title="Mã QR &amp; Tùy chọn">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+              </button>
             </div>
+          </div>
+
+          <!-- Compact QR Imported Pill (only shown right after scanning QR on phone) -->
+          <div id="qrImportedBanner" class="hidden absolute top-14 inset-x-3 z-20 bg-emerald-600/95 backdrop-blur text-white rounded-2xl px-3 py-2 shadow-lg flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">Đã nạp đủ đáp án từ QR</div>
+              <div id="qrImportedBannerDesc" class="text-[10px] text-emerald-100 truncate">Sẵn sàng chụp chấm ngay</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnQrQuickStartCam" class="px-2.5 py-1 rounded-xl bg-white text-emerald-700 text-[11px] font-extrabold">Mở Cam</button>
+              <label class="px-2 py-1 rounded-xl bg-emerald-800/60 text-white text-[11px] font-bold cursor-pointer">
+                Ảnh
+                <input id="qrQuickPhotoUpload" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 20-30cm Close-Up Framing Guide Overlay (9:16 optimized) -->
+          <div id="scanGuideOverlay" class="hidden pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+            <div class="w-[92%] h-[42%] -mt-8 border-2 border-dashed border-emerald-400/90 rounded-2xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.42)]">
+              <div class="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg"></div>
+              <div class="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg"></div>
+              <div class="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg"></div>
+              <div class="absolute -bottom-1 -right-1 w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-lg"></div>
+              <div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-black/70 backdrop-blur text-emerald-300 text-[11px] font-bold px-3 py-0.5 rounded-full whitespace-nowrap border border-emerald-400/30">
+                Cách phiếu 20–30 cm · Khớp 4 góc đen
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimalist Standby Placeholder -->
+          <div id="scanPlaceholder" class="text-center px-6 text-slate-300 space-y-3 z-10">
+            <button type="button" id="btnPlaceholderStartCam" class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400/70 text-emerald-400 flex items-center justify-center mx-auto hover:bg-emerald-500/30 transition">
+              <i data-lucide="camera" class="w-8 h-8"></i>
+            </button>
+            <div class="text-sm font-bold text-white">Chạm nút tròn để mở Camera</div>
+            <div class="text-[11px] text-slate-400">Giữ điện thoại cách phiếu 20–30 cm</div>
+          </div>
+
+          <!-- Compact Bottom Result Overlay (only shown after scanning a sheet) -->
+          <div id="scanQuickResultOverlay" class="hidden absolute inset-x-3 bottom-24 z-30 bg-slate-900/92 backdrop-blur-md text-white rounded-2xl p-3 border border-white/15 shadow-2xl space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-baseline gap-1.5">
+                <span id="scanScoreBig" class="text-2xl font-extrabold text-emerald-400">--</span>
+                <span class="text-xs font-bold text-slate-300">/ 10</span>
+              </div>
+              <span id="scanCorrectRatio" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 truncate">Chưa quét</span>
+              <button type="button" id="btnOpenScanDetailModal" class="text-[11px] font-bold text-indigo-300 hover:text-indigo-200 underline shrink-0">Sửa tay</button>
+            </div>
+            <div id="scanCornerStatus" class="hidden text-[10px] font-semibold px-2 py-1 rounded-lg"></div>
             <div class="flex items-center gap-1.5">
-              <button type="button" id="btnDownloadScanQr" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition">Tải ảnh QR</button>
-              <button type="button" id="btnCopyScanQrLink" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Chép link</button>
+              <input id="scanStudentName" type="text" placeholder="Tên HS / SBD (tùy chọn)..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              <button type="button" id="btnSaveScanScore" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shrink-0">Lưu</button>
+              <button type="button" id="btnScanNextSheet" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold shrink-0">Tiếp</button>
             </div>
           </div>
 
-          <!-- QR Metadata & Instructions -->
-          <div class="flex-1 min-w-0 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <i data-lucide="qr-code" class="w-4 h-4 text-indigo-600"></i>
-                Mã QR bộ đáp án — Quét bằng điện thoại để mở thẳng trang chấm
-              </h3>
-              <span id="scanQrCodeCountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">0 mã đề</span>
-            </div>
-            <p class="text-xs text-slate-600">
-              Mã QR chứa sẵn toàn bộ đáp án <strong>TN · Đúng/Sai · Trả lời ngắn</strong> của tất cả các mã đề trong kỳ thi đang chọn. Dùng camera điện thoại quét mã này để mở thẳng trang chấm bài trên điện thoại mà không cần nạp lại đáp án.
-            </p>
-            <div id="scanQrCodesPills" class="flex flex-wrap gap-1.5"></div>
-
-            <!-- Base Web App URL (auto-detected when hosted; editable if opened offline) -->
-            <div id="scanQrUrlRow" class="hidden pt-1 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-              <label for="scanQrBaseUrlInput" class="font-bold text-slate-600 whitespace-nowrap">Link web app:</label>
-              <input id="scanQrBaseUrlInput" type="url" value="https://codethaytruong.github.io/mathtest/" placeholder="https://codethaytruong.github.io/mathtest/" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="button" id="btnSaveQrBaseUrl" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Cập nhật QR</button>
-            </div>
-            <div id="scanQrOfflineHint" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-              Đang mở file trực tiếp trên máy tính/khung xem trước. Để điện thoại quét mở được thẳng trang chấm, hãy dán link GitHub Pages / web của ứng dụng vào ô <strong>Link web app</strong> phía trên rồi bấm <strong>Cập nhật QR</strong>.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- LEFT: CAMERA / IMAGE SCANNER -->
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btnStartCamera" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera trực tiếp
-            </button>
-            <button type="button" id="btnCaptureScan" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-              <i data-lucide="aperture" class="w-4 h-4"></i> Chụp &amp; Chấm ngay
-            </button>
-            <button type="button" id="btnStopCamera" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
-              Tắt Cam
-            </button>
-            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-bold cursor-pointer transition" title="Chọn ảnh bài làm đã chụp sẵn trong thư viện ảnh / Zalo trên điện thoại">
-              <i data-lucide="image" class="w-4 h-4 text-indigo-600"></i> Chọn ảnh từ thư viện
+          <!-- Native-Phone-Style Bottom Capture Bar (Gallery | Shutter | Camera Photo / Stop) -->
+          <div class="absolute bottom-4 inset-x-4 z-20 flex items-center justify-around">
+            <!-- Left: Gallery Photo -->
+            <label class="w-12 h-12 rounded-2xl bg-black/55 backdrop-blur border border-white/20 text-white flex flex-col items-center justify-center cursor-pointer hover:bg-white/15 transition" title="Chọn ảnh từ thư viện điện thoại">
+              <i data-lucide="image" class="w-5 h-5"></i>
+              <span class="text-[9px] font-bold mt-0.5">Ảnh</span>
               <input id="scanGalleryUpload" type="file" accept="image/*" class="hidden" />
             </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer transition" title="Mở camera gốc của điện thoại để chụp ảnh nét cao rồi chấm">
-              <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i> Chụp ảnh chấm bài
+
+            <!-- Center: Main Shutter (Start Camera when off, Capture & Grade when live) -->
+            <button type="button" id="btnStartCamera" class="w-16 h-16 rounded-full bg-white p-1 shadow-xl active:scale-95 transition flex items-center justify-center" title="Mở Camera trực tiếp">
+              <span class="w-full h-full rounded-full border-2 border-slate-900 bg-emerald-500 flex items-center justify-center text-white">
+                <i data-lucide="camera" class="w-6 h-6"></i>
+              </span>
+            </button>
+            <button type="button" id="btnCaptureScan" class="hidden w-16 h-16 rounded-full bg-white p-1 shadow-xl active:scale-95 transition flex items-center justify-center" title="Chụp &amp; Chấm ngay">
+              <span class="w-full h-full rounded-full border-[3px] border-slate-900 bg-white"></span>
+            </button>
+
+            <!-- Right: Native Phone Camera Photo (when live -> Stop Cam) -->
+            <label id="lblNativePhotoBtn" class="w-12 h-12 rounded-2xl bg-black/55 backdrop-blur border border-white/20 text-white flex flex-col items-center justify-center cursor-pointer hover:bg-white/15 transition" title="Chụp ảnh bằng camera gốc điện thoại">
+              <i data-lucide="aperture" class="w-5 h-5"></i>
+              <span class="text-[9px] font-bold mt-0.5">Chụp</span>
               <input id="scanImageUpload" type="file" accept="image/*" capture="environment" class="hidden" />
             </label>
-          </div>
-
-          <!-- Camera / Result Viewport -->
-          <div class="relative rounded-2xl bg-slate-900 overflow-hidden border-2 border-slate-800 aspect-[4/3] flex items-center justify-center">
-            <video id="scanVideo" playsinline autoplay muted class="hidden w-full h-full object-cover"></video>
-            <canvas id="scanCanvas" class="hidden max-w-full max-h-full object-contain"></canvas>
-
-            <!-- Alignment Guide Overlay when Camera Active -->
-            <div id="scanGuideOverlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div class="w-[90%] h-[76%] border-2 border-dashed border-emerald-400 rounded-xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
-                <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl"></div>
-                <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr"></div>
-                <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl"></div>
-                <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br"></div>
-                <div class="absolute -top-7 left-1/2 -translate-x-1/2 bg-emerald-600/90 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">Căn 4 chấm vuông đen khớp 4 góc khung</div>
-              </div>
-            </div>
-
-            <div id="scanPlaceholder" class="text-center p-6 text-slate-300 space-y-2">
-              <div class="w-12 h-12 rounded-2xl bg-slate-800 text-emerald-400 flex items-center justify-center mx-auto">
-                <i data-lucide="camera" class="w-6 h-6"></i>
-              </div>
-              <div class="text-sm font-bold text-white">Sẵn sàng quét phiếu tô đáp án</div>
-              <p class="text-xs text-slate-400 max-w-xs mx-auto">Bấm <strong>Mở Camera trực tiếp</strong>, <strong>Chọn ảnh từ thư viện</strong> trên điện thoại, <strong>Chụp ảnh chấm bài</strong>, hoặc bấm <strong>Chấm thử phiếu mẫu</strong> để chấm ngay.</p>
-            </div>
-          </div>
-
-          <!-- 4-Corner Fiducial Status Bar -->
-          <div id="scanCornerStatus" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-bold"></div>
-
-          <!-- Sensitivity Slider -->
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-slate-700">Độ nhạy nhận diện bút chì/bút mực:</span>
-              <input id="scanThresholdSlider" type="range" min="15" max="60" value="32" class="w-28 accent-emerald-600" />
-              <span id="scanThresholdVal" class="font-mono font-bold text-emerald-700">32%</span>
-            </div>
-            <button type="button" id="btnReanalyzeScan" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">Quét lại ảnh này</button>
+            <button type="button" id="btnStopCamera" class="hidden w-12 h-12 rounded-2xl bg-rose-600/85 backdrop-blur border border-white/20 text-white flex flex-col items-center justify-center hover:bg-rose-600 transition" title="Tắt Camera">
+              <i data-lucide="x" class="w-5 h-5"></i>
+              <span class="text-[9px] font-bold mt-0.5">Tắt</span>
+            </button>
           </div>
         </div>
+      </div>
 
-        <!-- RIGHT: INSTANT GRADE RESULT & CLASS GRADEBOOK -->
-        <div class="lg:col-span-6 space-y-4">
-          <!-- Current Scanned Student Result -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kết quả chấm hiện tại</div>
-                <div class="flex items-baseline gap-2 mt-0.5">
-                  <span id="scanScoreBig" class="text-3xl font-extrabold text-emerald-600">--</span>
-                  <span class="text-sm font-bold text-slate-500">/ 10 điểm</span>
-                  <span id="scanCorrectRatio" class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Chưa quét</span>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <input id="scanStudentName" type="text" placeholder="Họ tên / SBD học sinh..." class="px-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 w-40 sm:w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                <button type="button" id="btnSaveScanScore" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">Lưu điểm</button>
+      <!-- Hidden-by-default Modal: QR Code & Session/Sensitivity Settings -->
+      <div id="scanQrSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="qr-code" class="w-4 h-4 text-indigo-600"></i> Mã QR đáp án &amp; Kỳ thi đang chấm
+            </h3>
+            <button type="button" id="btnCloseQrModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <!-- Session & Exam Code -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="space-y-1">
+              <label for="scanSessionSelect" class="font-bold text-slate-700">Kỳ thi:</label>
+              <div class="flex items-center gap-1">
+                <select id="scanSessionSelect" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-bold"></select>
+                <button type="button" id="btnSaveOmrSession" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Lưu</button>
+                <button type="button" id="btnDeleteOmrSession" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-bold">Xóa</button>
               </div>
             </div>
-
-            <!-- Interactive Answer Review Grid (1-click manual override) -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs text-slate-500">
-                <span class="font-bold text-slate-700">Chi tiết từng câu (chạm ô đáp án nếu cần sửa tay):</span>
-                <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>Đúng · <span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>Sai</span>
-              </div>
-              <div id="scanDetailGrid" class="space-y-3 max-h-72 overflow-y-auto custom-scroll p-1"></div>
+            <div class="space-y-1">
+              <label for="scanCodeSelect" class="font-bold text-slate-700">Mã đề:</label>
+              <select id="scanCodeSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-900 font-extrabold"></select>
             </div>
           </div>
 
-          <!-- Class Gradebook Table -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold text-slate-900">Bảng điểm đã chấm (<span id="scanGradebookCount">0</span> bài)</h3>
-              <div class="flex items-center gap-2">
-                <button type="button" id="btnExportGradesCSV" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">Xuất CSV Excel</button>
-                <button type="button" id="btnClearGradebook" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold">Xóa bảng</button>
+          <!-- QR Code Box -->
+          <div id="scanQrShareCard" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row items-center gap-4">
+            <div class="shrink-0 flex flex-col items-center gap-2">
+              <div id="scanQrBox" class="w-40 h-40 rounded-xl border-2 border-indigo-100 bg-white p-2 flex items-center justify-center overflow-hidden">
+                <span class="text-xs text-slate-400 text-center px-2">Chưa có mã đề để tạo QR</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnDownloadScanQr" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">Tải ảnh QR</button>
+                <button type="button" id="btnCopyScanQrLink" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold">Chép link</button>
               </div>
             </div>
-            <div class="overflow-x-auto max-h-52 custom-scroll">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200 sticky top-0">
-                  <tr>
-                    <th class="px-2.5 py-2">#</th>
-                    <th class="px-2.5 py-2">Học sinh / SBD</th>
-                    <th class="px-2 py-2 text-center">Mã đề</th>
-                    <th class="px-2 py-2 text-center">Đúng</th>
-                    <th class="px-2.5 py-2 text-center font-bold">Điểm</th>
-                    <th class="px-2 py-2 text-right">Xóa</th>
-                  </tr>
-                </thead>
-                <tbody id="scanGradebookBody" class="divide-y divide-slate-100"></tbody>
-              </table>
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800">Quét QR mở thẳng Camera</span>
+                <span id="scanQrCodeCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">0 mã đề</span>
+              </div>
+              <p class="text-[11px] text-slate-600">Chứa sẵn đáp án TN · Đ/S · TLN của tất cả các mã đề trong kỳ thi này.</p>
+              <div id="scanQrCodesPills" class="flex flex-wrap gap-1"></div>
+              <div id="scanQrUrlRow" class="hidden pt-1 flex items-center gap-1.5 text-xs">
+                <input id="scanQrBaseUrlInput" type="url" value="https://codethaytruong.github.io/mathtest/" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 text-xs" />
+                <button type="button" id="btnSaveQrBaseUrl" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">Lưu</button>
+              </div>
+              <div id="scanQrOfflineHint" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1"></div>
             </div>
           </div>
+
+          <!-- Sensitivity & Utilities -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Độ nhạy nét tô:</span>
+              <input id="scanThresholdSlider" type="range" min="15" max="60" value="32" class="w-24 accent-emerald-600" />
+              <span id="scanThresholdVal" class="font-mono font-bold text-emerald-700">32%</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnReanalyzeScan" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-700">Quét lại</button>
+              <button type="button" id="btnSimOmrDemo" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 font-bold text-amber-800">Chấm thử mẫu</button>
+              <button type="button" id="btnOpenSheetFromScan" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 font-bold text-emerald-800">In phiếu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden-by-default Modal: Manual Answer Detail Editor -->
+      <div id="scanDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">Chi tiết từng câu (chạm để sửa tay)</h3>
+            <button type="button" id="btnCloseDetailModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div id="scanDetailGrid" class="space-y-3 overflow-y-auto custom-scroll p-1 flex-1"></div>
+          <div class="flex justify-end pt-2 border-t border-slate-100">
+            <button type="button" id="btnDoneDetailModal" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Xong</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB KẾT QUẢ CHẤM BÀI (LƯU TRỮ LÂU DÀI) ==================== -->
+    <section id="view-results" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-600"></i>
+            Kết quả chấm bài (<span id="scanGradebookCount">0</span> bài đã lưu)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Toàn bộ bài đã chấm được tự động lưu trên máy, hỗ trợ lọc theo kỳ thi/mã đề và xuất file Excel (CSV).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnGoScanFromResults" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="camera" class="w-4 h-4"></i> Chấm thêm bài
+          </button>
+          <button type="button" id="btnExportGradesCSV" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+            <i data-lucide="download" class="w-4 h-4"></i> Xuất Excel (CSV)
+          </button>
+          <button type="button" id="btnClearGradebook" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa tất cả
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="text-[11px] font-bold uppercase text-slate-500">Tổng số bài</div>
+          <div id="resKpiTotal" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="text-[11px] font-bold uppercase text-slate-500">Điểm trung bình</div>
+          <div id="resKpiAvg" class="text-2xl font-extrabold text-indigo-700 mt-0.5">--</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="text-[11px] font-bold uppercase text-slate-500">Điểm cao nhất</div>
+          <div id="resKpiMax" class="text-2xl font-extrabold text-emerald-600 mt-0.5">--</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+          <div class="text-[11px] font-bold uppercase text-slate-500">Đạt từ 5,0 trở lên</div>
+          <div id="resKpiPass" class="text-2xl font-extrabold text-amber-600 mt-0.5">--</div>
+        </div>
+      </div>
+
+      <!-- Filter & Saved Results Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="resultsSearchInput" type="text" placeholder="Tìm tên học sinh / SBD..." class="flex-1 min-w-[180px] px-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="resultsCodeFilter" class="px-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white font-semibold text-slate-700">
+            <option value="ALL">Tất cả mã đề</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200 text-[11px]">
+              <tr>
+                <th class="px-3 py-2.5">#</th>
+                <th class="px-3 py-2.5">Học sinh / SBD</th>
+                <th class="px-2.5 py-2.5 text-center">Mã đề</th>
+                <th class="px-2.5 py-2.5">Chi tiết</th>
+                <th class="px-2.5 py-2.5 text-center">Thời gian</th>
+                <th class="px-3 py-2.5 text-center font-bold">Điểm</th>
+                <th class="px-2.5 py-2.5 text-right">Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="scanGradebookBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -4582,7 +4649,7 @@ function doPost(e) {
     }
 
     function renderAll() {
-      ["matrix", "exam", "sheet", "scan", "bank", "sync"].forEach(t => {
+      ["matrix", "exam", "sheet", "scan", "results", "bank", "sync"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", state.activeTab !== t);
       });
       document.querySelectorAll(".nav-tab").forEach(btn => {
@@ -4595,11 +4662,17 @@ function doPost(e) {
       });
       document.getElementById("examBadgeCount").textContent = state.examItems.length;
       document.getElementById("examBadgeCountMobile").textContent = state.examItems.length;
+      const resCount = state.scanGradebook ? state.scanGradebook.length : 0;
+      const rBadge = document.getElementById("resultsBadgeCount");
+      const rBadgeMob = document.getElementById("resultsBadgeCountMobile");
+      if (rBadge) rBadge.textContent = resCount;
+      if (rBadgeMob) rBadgeMob.textContent = resCount;
 
       if (state.activeTab === "matrix") renderMatrixView();
       else if (state.activeTab === "exam") renderExamView();
       else if (state.activeTab === "sheet") renderStandaloneSheetView();
       else if (state.activeTab === "scan") renderScanView();
+      else if (state.activeTab === "results") renderScanGradebook();
       else if (state.activeTab === "bank") renderBankView();
       else if (state.activeTab === "sync") renderSyncStats();
       safeCreateIcons();
@@ -5650,58 +5723,172 @@ function doPost(e) {
         summary: `${keys.tn.length ? `TN ${tnRight}/${keys.tn.length}` : ""}${keys.ds.length ? ` · Đ/S ${dsFullRight}/${keys.ds.length}` : ""}${keys.tln.length ? ` · TLN ${tlnRight}/${keys.tln.length}` : ""}`.replace(/^ · /, "")
       };
       document.getElementById("scanScoreBig").textContent = finalScore.toFixed(2).replace(".", ",");
-      document.getElementById("scanCorrectRatio").textContent = state.scanCurrentScore.summary;
+      const codeTag = state.scanResolvedCode ? `Mã ${state.scanResolvedCode} · ` : "";
+      document.getElementById("scanCorrectRatio").textContent = codeTag + state.scanCurrentScore.summary;
+      const quickOverlay = document.getElementById("scanQuickResultOverlay");
+      if (quickOverlay && state.scanLastImageSource) quickOverlay.classList.remove("hidden");
+      const miniSt = document.getElementById("scanMiniStatusText");
+      if (miniSt) miniSt.textContent = state.scanResolvedCode ? `Mã đề ${state.scanResolvedCode}` : "Tự nhận mã đề";
     }
 
     function renderScanGradebook() {
-      document.getElementById("scanGradebookCount").textContent = state.scanGradebook.length;
+      const totalAll = state.scanGradebook.length;
+      const cntEl = document.getElementById("scanGradebookCount");
+      if (cntEl) cntEl.textContent = totalAll;
+      const rBadge = document.getElementById("resultsBadgeCount");
+      const rBadgeMob = document.getElementById("resultsBadgeCountMobile");
+      if (rBadge) rBadge.textContent = totalAll;
+      if (rBadgeMob) rBadgeMob.textContent = totalAll;
+
+      // Update code filter options
+      const codeFilterEl = document.getElementById("resultsCodeFilter");
+      if (codeFilterEl) {
+        const prev = codeFilterEl.value || "ALL";
+        const codes = [...new Set(state.scanGradebook.map(r => String(r.code || "")).filter(Boolean))].sort();
+        codeFilterEl.innerHTML = `<option value="ALL">Tất cả mã đề (${codes.length})</option>` +
+          codes.map(c => `<option value="${escHtml(c)}">Mã đề ${escHtml(c)}</option>`).join("");
+        codeFilterEl.value = codes.includes(prev) ? prev : "ALL";
+      }
+
+      const qSearch = (document.getElementById("resultsSearchInput")?.value || "").trim().toLowerCase();
+      const qCode = codeFilterEl ? codeFilterEl.value : "ALL";
+      const rows = state.scanGradebook.filter(r => {
+        if (qCode !== "ALL" && String(r.code || "") !== qCode) return false;
+        if (qSearch && !String(r.name || "").toLowerCase().includes(qSearch) && !String(r.code || "").toLowerCase().includes(qSearch)) return false;
+        return true;
+      });
+
+      // KPIs
+      const kTotal = document.getElementById("resKpiTotal");
+      const kAvg = document.getElementById("resKpiAvg");
+      const kMax = document.getElementById("resKpiMax");
+      const kPass = document.getElementById("resKpiPass");
+      if (kTotal) kTotal.textContent = rows.length;
+      if (rows.length) {
+        const scores = rows.map(r => Number(r.score) || 0);
+        const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+        const max = Math.max(...scores);
+        const passCnt = scores.filter(s => s >= 5).length;
+        if (kAvg) kAvg.textContent = avg.toFixed(2).replace(".", ",");
+        if (kMax) kMax.textContent = max.toFixed(2).replace(".", ",");
+        if (kPass) kPass.textContent = `${passCnt}/${rows.length} (${Math.round(passCnt * 100 / rows.length)}%)`;
+      } else {
+        if (kAvg) kAvg.textContent = "--";
+        if (kMax) kMax.textContent = "--";
+        if (kPass) kPass.textContent = "--";
+      }
+
       const body = document.getElementById("scanGradebookBody");
-      if (!state.scanGradebook.length) {
-        body.innerHTML = `<tr><td colspan="6" class="px-3 py-5 text-center text-slate-400">Chưa có bài nào được lưu vào bảng điểm.</td></tr>`;
+      if (!body) return;
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="7" class="px-3 py-8 text-center text-slate-400">Chưa có bài chấm nào được lưu.</td></tr>`;
         return;
       }
-      body.innerHTML = state.scanGradebook.map((row, i) => `<tr>
-        <td class="px-2.5 py-2 text-slate-500">${i + 1}</td>
-        <td class="px-2.5 py-2 font-semibold text-slate-800">${escHtml(row.name)}</td>
-        <td class="px-2 py-2 text-center font-mono font-bold text-indigo-700">${escHtml(row.code)}</td>
-        <td class="px-2 py-2 text-center text-[11px]">${escHtml(row.summary || `${row.correct}/${row.total}`)}</td>
-        <td class="px-2.5 py-2 text-center font-extrabold text-emerald-700">${Number(row.score).toFixed(2).replace(".", ",")}</td>
-        <td class="px-2 py-2 text-right"><button type="button" class="btn-del-grade text-rose-500 hover:text-rose-700 font-bold" data-grade-id="${escHtml(row.id)}">✕</button></td>
+      body.innerHTML = rows.map((row, i) => `<tr class="hover:bg-slate-50/80">
+        <td class="px-3 py-2.5 text-slate-500 font-semibold">${i + 1}</td>
+        <td class="px-3 py-2.5 font-bold text-slate-800">${escHtml(row.name)}</td>
+        <td class="px-2.5 py-2.5 text-center"><span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono font-bold text-xs">${escHtml(row.code)}</span></td>
+        <td class="px-2.5 py-2.5 text-xs text-slate-600">${escHtml(row.summary || `${row.correct}/${row.total}`)}</td>
+        <td class="px-2.5 py-2.5 text-center text-[11px] text-slate-500 whitespace-nowrap">${escHtml(row.time || "")}</td>
+        <td class="px-3 py-2.5 text-center font-extrabold text-emerald-700 text-sm">${Number(row.score).toFixed(2).replace(".", ",")}</td>
+        <td class="px-2.5 py-2.5 text-right"><button type="button" class="btn-del-grade px-2 py-1 rounded-lg hover:bg-rose-50 text-rose-500 hover:text-rose-700 font-bold" data-grade-id="${escHtml(row.id)}" title="Xóa bài này">✕</button></td>
       </tr>`).join("");
+    }
+
+    let scanZoomState = { min: 1, max: 1, current: 1, steps: [1] };
+    let scanTorchOn = false;
+
+    async function applyCameraCloseUpFocus(track) {
+      if (!track || !track.getCapabilities || !track.applyConstraints) return;
+      try {
+        const caps = track.getCapabilities();
+        const adv = {};
+        // 1. Set widest available focal length (min zoom, e.g. 0.5x or 1.0x) so sheet fits cleanly at 20-30cm
+        if (caps.zoom && typeof caps.zoom.min === "number") {
+          const zMin = Number(caps.zoom.min);
+          const zMax = Number(caps.zoom.max || zMin);
+          adv.zoom = zMin;
+          const steps = [zMin];
+          if (zMin < 1 && zMax >= 1) steps.push(1);
+          if (zMax >= 1.3) steps.push(Number(Math.min(1.5, zMax).toFixed(1)));
+          scanZoomState = { min: zMin, max: zMax, current: zMin, steps };
+          const zBtn = document.getElementById("btnCycleZoom");
+          if (zBtn && zMax > zMin) {
+            zBtn.textContent = `${Number(zMin).toFixed(1)}×`;
+            zBtn.classList.remove("hidden");
+          }
+        }
+        // 2. Enable continuous autofocus for sharp 20-30cm close-up reading
+        if (Array.isArray(caps.focusMode)) {
+          if (caps.focusMode.includes("continuous")) adv.focusMode = "continuous";
+          else if (caps.focusMode.includes("single-shot")) adv.focusMode = "single-shot";
+        }
+        if (caps.focusDistance && typeof caps.focusDistance.min === "number") {
+          // Prefer close-up range (~0.25m) if manual distance is supported alongside autofocus
+          const dMin = caps.focusDistance.min;
+          const dMax = caps.focusDistance.max || 1;
+          if (!adv.focusMode && dMin <= 0.3 && dMax >= 0.2) adv.focusDistance = 0.25;
+        }
+        if (caps.torch) {
+          document.getElementById("btnToggleTorch")?.classList.remove("hidden");
+        }
+        if (Object.keys(adv).length) {
+          await track.applyConstraints({ advanced: [adv] });
+        }
+      } catch (_) {}
     }
 
     async function startScanCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast("Trình duyệt chưa hỗ trợ Camera trực tiếp — hãy dùng nút Tải ảnh phiếu tô!", "warn");
+        showToast("Trình duyệt chưa hỗ trợ Camera trực tiếp — hãy bấm nút Ảnh hoặc Chụp!", "warn");
         return;
       }
       try {
         stopScanCamera();
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            aspectRatio: { ideal: 9 / 16 },
+            width: { ideal: 1080 },
+            height: { ideal: 1920 }
+          },
+          audio: false
+        });
         state.scanStream = stream;
+        const track = stream.getVideoTracks()[0];
+        await applyCameraCloseUpFocus(track);
         const vid = document.getElementById("scanVideo");
         vid.srcObject = stream;
         vid.classList.remove("hidden");
-        document.getElementById("scanCanvas").classList.add("hidden");
-        document.getElementById("scanPlaceholder").classList.add("hidden");
-        document.getElementById("scanGuideOverlay").classList.remove("hidden");
-        document.getElementById("btnCaptureScan").classList.remove("hidden");
-        document.getElementById("btnStopCamera").classList.remove("hidden");
+        document.getElementById("scanCanvas")?.classList.add("hidden");
+        document.getElementById("scanPlaceholder")?.classList.add("hidden");
+        document.getElementById("scanQuickResultOverlay")?.classList.add("hidden");
+        document.getElementById("qrImportedBanner")?.classList.add("hidden");
+        document.getElementById("scanGuideOverlay")?.classList.remove("hidden");
+        document.getElementById("btnStartCamera")?.classList.add("hidden");
+        document.getElementById("btnCaptureScan")?.classList.remove("hidden");
+        document.getElementById("lblNativePhotoBtn")?.classList.add("hidden");
+        document.getElementById("btnStopCamera")?.classList.remove("hidden");
       } catch (err) {
-        showToast("Không mở được Camera (kiểm tra quyền Camera hoặc dùng nút Tải ảnh phiếu tô).", "warn");
+        showToast("Không mở được Camera (kiểm tra quyền Camera hoặc dùng nút Ảnh/Chụp).", "warn");
       }
     }
 
     function stopScanCamera() {
+      scanTorchOn = false;
       if (state.scanStream) {
         state.scanStream.getTracks().forEach(t => t.stop());
         state.scanStream = null;
       }
       const vid = document.getElementById("scanVideo");
       if (vid) { vid.srcObject = null; vid.classList.add("hidden"); }
-      document.getElementById("scanGuideOverlay").classList.add("hidden");
-      document.getElementById("btnCaptureScan").classList.add("hidden");
-      document.getElementById("btnStopCamera").classList.add("hidden");
+      document.getElementById("scanGuideOverlay")?.classList.add("hidden");
+      document.getElementById("btnCaptureScan")?.classList.add("hidden");
+      document.getElementById("btnStopCamera")?.classList.add("hidden");
+      document.getElementById("btnStartCamera")?.classList.remove("hidden");
+      document.getElementById("lblNativePhotoBtn")?.classList.remove("hidden");
+      document.getElementById("btnToggleTorch")?.classList.add("hidden");
+      document.getElementById("btnCycleZoom")?.classList.add("hidden");
     }
 
     // =========================================================================
@@ -6310,6 +6497,60 @@ function doPost(e) {
         if (el) el.addEventListener("change", handleScanPhotoFileInput);
       });
       document.getElementById("btnSimOmrDemo").addEventListener("click", simulateOmrSheetAndScan);
+      // Minimalist 9:16 camera & Results tab controls
+      document.getElementById("btnPlaceholderStartCam")?.addEventListener("click", startScanCamera);
+      document.getElementById("btnOpenQrModal")?.addEventListener("click", () => {
+        document.getElementById("scanQrSettingsModal")?.classList.remove("hidden");
+        renderScanQrCard();
+      });
+      document.getElementById("btnOpenScanSettings")?.addEventListener("click", () => {
+        document.getElementById("scanQrSettingsModal")?.classList.remove("hidden");
+        renderScanQrCard();
+      });
+      document.getElementById("btnCloseQrModal")?.addEventListener("click", () => {
+        document.getElementById("scanQrSettingsModal")?.classList.add("hidden");
+      });
+      document.getElementById("btnOpenScanDetailModal")?.addEventListener("click", () => {
+        document.getElementById("scanDetailModal")?.classList.remove("hidden");
+      });
+      ["btnCloseDetailModal", "btnDoneDetailModal"].forEach(id => {
+        document.getElementById(id)?.addEventListener("click", () => {
+          document.getElementById("scanDetailModal")?.classList.add("hidden");
+        });
+      });
+      document.getElementById("btnScanNextSheet")?.addEventListener("click", () => {
+        document.getElementById("scanQuickResultOverlay")?.classList.add("hidden");
+        document.getElementById("scanCanvas")?.classList.add("hidden");
+        startScanCamera();
+      });
+      document.getElementById("btnCycleZoom")?.addEventListener("click", async () => {
+        const track = state.scanStream?.getVideoTracks()?.[0];
+        if (!track || !track.applyConstraints || !scanZoomState.steps.length) return;
+        const idx = (scanZoomState.steps.indexOf(scanZoomState.current) + 1) % scanZoomState.steps.length;
+        const nextZ = scanZoomState.steps[idx];
+        try {
+          await track.applyConstraints({ advanced: [{ zoom: nextZ }] });
+          scanZoomState.current = nextZ;
+          document.getElementById("btnCycleZoom").textContent = `${Number(nextZ).toFixed(1)}×`;
+        } catch (_) {}
+      });
+      document.getElementById("btnToggleTorch")?.addEventListener("click", async () => {
+        const track = state.scanStream?.getVideoTracks()?.[0];
+        if (!track || !track.applyConstraints) return;
+        scanTorchOn = !scanTorchOn;
+        try {
+          await track.applyConstraints({ advanced: [{ torch: scanTorchOn }] });
+          document.getElementById("btnToggleTorch").classList.toggle("bg-amber-400", scanTorchOn);
+          document.getElementById("btnToggleTorch").classList.toggle("text-slate-900", scanTorchOn);
+        } catch (_) { scanTorchOn = false; }
+      });
+      document.getElementById("btnGoScanFromResults")?.addEventListener("click", () => {
+        state.activeTab = "scan";
+        renderAll();
+      });
+      document.getElementById("resultsSearchInput")?.addEventListener("input", renderScanGradebook);
+      document.getElementById("resultsCodeFilter")?.addEventListener("change", renderScanGradebook);
+
       document.getElementById("scanThresholdSlider").addEventListener("input", e => {
         document.getElementById("scanThresholdVal").textContent = `${e.target.value}%`;
       });
@@ -6346,6 +6587,8 @@ function doPost(e) {
         if (!state.scanCurrentScore) { showToast("Chưa có kết quả quét để lưu!", "warn"); return; }
         const variant = getScanTargetVariant();
         const name = document.getElementById("scanStudentName").value.trim() || `Học sinh #${state.scanGradebook.length + 1}`;
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")} ${String(now.getDate()).padStart(2,"0")}/${String(now.getMonth()+1).padStart(2,"0")}`;
         state.scanGradebook.unshift({
           id: String(Date.now()),
           name,
@@ -6353,12 +6596,13 @@ function doPost(e) {
           correct: state.scanCurrentScore.correct,
           total: state.scanCurrentScore.total,
           score: state.scanCurrentScore.score,
-          summary: state.scanCurrentScore.summary
+          summary: state.scanCurrentScore.summary,
+          time: timeStr
         });
         document.getElementById("scanStudentName").value = "";
         saveState();
         renderScanGradebook();
-        showToast(`Đã lưu điểm ${state.scanCurrentScore.score} cho ${name}!`, "success");
+        showToast(`Đã lưu ${Number(state.scanCurrentScore.score).toFixed(2).replace(".", ",")}đ cho ${name} vào mục Kết quả!`, "success");
       });
       document.getElementById("scanGradebookBody").addEventListener("click", e => {
         const btn = e.target.closest(".btn-del-grade");
