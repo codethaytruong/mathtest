@@ -338,11 +338,14 @@
                 <div class="flex items-center gap-2 text-xs">
                   <span class="font-semibold text-slate-600">Kiểu trộn:</span>
                   <select id="matrixMultiModeSelect" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-white font-semibold text-indigo-900">
-                    <option value="clone_param">Khóa 1 đề gốc → Thay số sang các mã khác (10B15, 12B11–12)</option>
-                    <option value="parametric">Tự sinh số độc lập từng mã (10B15, 12B11–12)</option>
-                    <option value="shuffle_same">Trộn cùng bộ câu hỏi (đều độ khó)</option>
-                    <option value="independent">Bốc câu độc lập từ kho cho từng mã</option>
+                    <option value="clone_param">Từ đề gốc → Thay số (đều độ khó, chống chép)</option>
+                    <option value="shuffle_same">Trộn cùng bộ câu từ kho (đều độ khó)</option>
+                    <option value="independent">Bốc độc lập từ kho cho từng mã</option>
                   </select>
+                  <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-indigo-200 text-slate-700 font-semibold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
+                    <input id="matrixShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
+                    <span>Kèm đảo câu</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -461,9 +464,8 @@
             <input id="examCodeCountInput" type="number" min="1" max="24" value="4" class="w-14 text-center px-2 py-1 rounded-lg border border-indigo-300 bg-white font-extrabold text-indigo-700" />
             <select id="examMultiModeSelect" class="px-2 py-1 rounded-lg border border-indigo-200 bg-white font-semibold text-indigo-900">
               <option value="clone_param">Từ đề gốc → Thay số</option>
-              <option value="parametric">Tự đổi số độc lập</option>
-              <option value="shuffle_same">Trộn cùng bộ câu</option>
-              <option value="independent">Bốc độc lập</option>
+              <option value="shuffle_same">Trộn cùng bộ câu từ kho</option>
+              <option value="independent">Bốc độc lập từ kho</option>
             </select>
             <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-indigo-200 text-slate-700 font-semibold cursor-pointer select-none" title="Khi chọn Từ đề gốc → Thay số, tích ô này để vừa thay số vừa đảo thứ tự câu trong từng phần">
               <input id="examShuffleOrderCheck" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
@@ -1120,7 +1122,7 @@ function doPost(e) {
       examItemsB: [], // legacy compat
       examVariants: [], // array of { code: "121", items: [...] }
       examCodeCount: 4, // 1..24
-      examMultiMode: "clone_param", // "parametric" | "shuffle_same" | "independent"
+      examMultiMode: "clone_param", // "clone_param" | "shuffle_same" | "independent"
       activeExamVariantIdx: "ALL", // "ALL" | number (0..N-1)
       examViewMode: "key", // "paper" | "key" | "solution"
       examLayoutMode: "1up", // "1up" | "2up"
@@ -2987,7 +2989,7 @@ function doPost(e) {
           return new Set(qObj ? [qObj.CauHoi] : []);
         });
 
-        const alsoShuffle = !!document.getElementById("examShuffleOrderCheck")?.checked;
+        const alsoShuffle = !!(document.getElementById("examShuffleOrderCheck")?.checked || document.getElementById("matrixShuffleOrderCheck")?.checked);
         const variants = [{ code: computeCodeAt(baseCode, 0), items: baseItems }];
         for (let i = 1; i < n; i++) {
           const code = computeCodeAt(baseCode, i);
@@ -3046,9 +3048,9 @@ function doPost(e) {
     function generateExamFromMatrix() {
       try {
       const doShuffleChoices = document.getElementById("optShuffleChoices").checked;
-      const mode = document.getElementById("matrixMultiModeSelect").value || "parametric";
+      const mode = document.getElementById("matrixMultiModeSelect").value || "clone_param";
       state.examMultiMode = mode;
-      const useParam = (mode === "clone_param" || mode === "parametric") && canUseParametricForCurrentScope();
+      const useParam = mode === "clone_param" && canUseParametricForCurrentScope();
       const totalRequested = Object.values(state.matrixCounts).reduce((a, b) => a + (Number(b) || 0), 0);
       const { pickedQs, shortages } = pickQuestionsForCurrentMatrix();
 
@@ -4953,11 +4955,17 @@ function doPost(e) {
         state.examMultiMode = e.target.value;
         document.getElementById("matrixMultiModeSelect").value = state.examMultiMode;
       });
-            document.getElementById("btnBuildMultiCodes").addEventListener("click", () => {
+            const matShufCb = document.getElementById("matrixShuffleOrderCheck");
+      const exShufCb = document.getElementById("examShuffleOrderCheck");
+      if (matShufCb && exShufCb) {
+        matShufCb.addEventListener("change", () => { exShufCb.checked = matShufCb.checked; });
+        exShufCb.addEventListener("change", () => { matShufCb.checked = exShufCb.checked; });
+      }
+      document.getElementById("btnBuildMultiCodes").addEventListener("click", () => {
         const count = Math.max(1, Math.min(24, parseInt(document.getElementById("examCodeCountInput").value, 10) || 1));
         const mode = document.getElementById("examMultiModeSelect").value || state.examMultiMode;
         const allVars = getActiveExamVariants();
-        if (!allVars.length && !state.examItems.length && mode !== "parametric" && mode !== "clone_param") {
+        if (!allVars.length && !state.examItems.length && mode !== "clone_param") {
           showToast("Hãy sinh đề từ Ma trận trước!", "warn");
           return;
         }
